@@ -9,13 +9,22 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/receipt_scanner.dart';
 import '../util/money.dart';
 import 'form_fields.dart';
 
 class TransactionForm extends StatefulWidget {
-  const TransactionForm({super.key, required this.db, this.existing});
+  const TransactionForm({
+    super.key,
+    required this.db,
+    this.existing,
+    this.scanner,
+  });
 
   final AppDatabase db;
+
+  /// Reads receipts. Tests pass a fake; null means the real ML Kit scanner.
+  final ReceiptScanner? scanner;
 
   /// When set, the form edits this transaction instead of creating one.
   final Transaction? existing;
@@ -32,6 +41,7 @@ class _TransactionFormState extends State<TransactionForm> {
   late DateTime _date;
   int? _categoryId;
   bool _saving = false;
+  bool _scanning = false;
 
   bool get _isEdit => widget.existing != null;
 
@@ -127,6 +137,72 @@ class _TransactionFormState extends State<TransactionForm> {
     );
   }
 
+  // GOAL: fill the form from a receipt photo.
+  // HOW:  ask camera or gallery, read the photo on the phone, then copy any
+  //       values found into the fields. Nothing is saved: the user checks
+  //       the values and taps Save as usual.
+  // RESULT: amount, date and note pre-filled in a few seconds.
+  Future<void> _scanReceipt() async {
+    final source = await showModalBottomSheet<ReceiptSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(ctx, ReceiptSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Choose a photo'),
+              onTap: () => Navigator.pop(ctx, ReceiptSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    setState(() => _scanning = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final guess = await (widget.scanner ?? ReceiptScanner()).scan(source);
+      if (guess == null || !mounted) return; // cancelled
+      if (guess.isEmpty) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text("Couldn't read this receipt. Enter it by hand."),
+          ),
+        );
+        return;
+      }
+      setState(() {
+        _kind = TxKind.expense;
+        if (guess.totalCents != null && guess.totalCents! <= maxAmountCents) {
+          _amount.text = centsToInput(guess.totalCents!);
+        }
+        if (guess.date != null) _date = guess.date!;
+        if (guess.merchant != null && _note.text.trim().isEmpty) {
+          _note.text = guess.merchant!;
+        }
+      });
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Check the values, pick a category and save.'),
+        ),
+      );
+    } catch (_) {
+      // Never show raw errors (they could contain file paths); keep it simple.
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Couldn't read the photo. Try again.")),
+      );
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
   Future<void> _delete() async {
     if (await confirmDelete(context, 'Delete this entry?')) {
       await widget.db.deleteTransaction(widget.existing!.id);
@@ -140,6 +216,19 @@ class _TransactionFormState extends State<TransactionForm> {
       appBar: AppBar(
         title: Text(_isEdit ? 'Edit entry' : 'New entry'),
         actions: [
+          if (!_isEdit)
+            IconButton(
+              key: const Key('scanButton'),
+              tooltip: 'Scan receipt',
+              icon: _scanning
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.document_scanner_outlined),
+              onPressed: _scanning ? null : _scanReceipt,
+            ),
           if (_isEdit)
             IconButton(
               tooltip: 'Delete',

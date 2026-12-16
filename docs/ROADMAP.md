@@ -6,9 +6,9 @@ Each step ends with something usable on the phone.
 |---|---|---|
 | 1 | Encrypted local database, quick expense/income entry, monthly list and totals | Done |
 | 2 | Monthly budget per category with alerts, recurring bills | Done |
-| 3 | Charts: spending by category, trends over months | In review |
-| 4 | Receipt scanning on the phone (camera + Google ML Kit text recognition, offline) | Next |
-| 5 | App lock (fingerprint / PIN), hide content in the recent-apps screen, encrypted export and import file | |
+| 3 | Charts: spending by category, trends over months | Done |
+| 4 | Receipt scanning on the phone (camera app + Google ML Kit text recognition, offline) | In review |
+| 5 | App lock (fingerprint / PIN), hide content in the recent-apps screen, encrypted export and import file | Next |
 | 6 | Study and build end-to-end encrypted sync to a laptop | |
 | 7 | Shared expenses with another person | |
 | – | Laptop version (Windows build from the same code) | When useful |
