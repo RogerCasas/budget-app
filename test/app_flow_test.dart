@@ -108,4 +108,51 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('the charts tab shows the donut and the bars', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      final food = (await db.watchCategories(TxKind.expense).first).firstWhere(
+        (c) => c.name == 'Groceries',
+      );
+      final salary = (await db.watchCategories(TxKind.income).first).first;
+      await db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: 4000,
+          kind: TxKind.expense,
+          categoryId: food.id,
+          date: DateTime(now.year, now.month, 1),
+        ),
+      );
+      await db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: 6000,
+          kind: TxKind.income,
+          categoryId: salary.id,
+          date: DateTime(now.year, now.month, 1),
+        ),
+      );
+    });
+
+    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Charts'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('categoryDonut')), findsOneWidget);
+    expect(find.textContaining('100 %'), findsOneWidget); // one category
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('savedSummary')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.byKey(const Key('monthlyBars')), findsOneWidget);
+    // 6 months: 60 € income and 40 € spent in one of them.
+    expect(find.textContaining('Saved: 3,33'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }
