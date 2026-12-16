@@ -22,10 +22,11 @@ against it.
 | T1 | Another app on the phone reads our data | A malicious app tries to open our database file | Android app sandbox: our files live in app-private storage no other app can read. No content providers, no exported components besides the launcher screen. | Done |
 | T2 | Someone copies the database file | Phone connected to a PC with debugging on, a backup, a forensic tool, a rooted phone | Database encrypted at rest (SQLite3MultipleCiphers, ChaCha20-Poly1305, 256-bit random key). The key is stored with Android Keystore protection, never in the file system in plain text. | Done |
 | T3 | Data leaks through cloud backup or phone transfer | Google backup uploads the app data | Backup and device-to-device transfer disabled (`allowBackup=false`, `data_extraction_rules.xml`). | Done |
-| T4 | The app sends data somewhere | A bug, or a compromised library, uploads data | The release app requests **no permissions, not even INTERNET**: Android blocks all network access. CI fails if the APK ever requests a permission. | Done |
+| T4 | The app sends data somewhere | A bug, or a compromised library, uploads data | The release app requests **no INTERNET permission**: Android blocks all network access. Its only permission is USE_BIOMETRIC (app lock). CI fails if the APK requests anything else. | Done |
 | T5 | A compromised dependency (supply chain attack) | A popular package publishes a malicious version | Few dependencies, all well-known; exact versions locked in `pubspec.lock` and enforced in CI; GitHub Actions pinned to commit SHAs; Dependabot for updates (each one reviewed). The encrypted SQLite binary is checked against SHA-256 hashes by the sqlite3 package. Even a bad package cannot phone home without INTERNET (T4). | Done |
 | T6 | Bad input corrupts data or crashes the app | Typing "-5" or huge numbers, very long notes | Strict amount parser (positive, max 2 decimals, max 1,000,000 €), length limits, and the database itself enforces `amount > 0`, valid category (foreign keys) and length limits. All SQL is built by drift with bound parameters, so there is no SQL injection. | Done |
-| T7 | Someone picks up your unlocked phone | A friend opens the app | App lock with fingerprint or PIN; content hidden in the recent-apps screen. | Step 5 |
+| T7 | Someone picks up your unlocked phone | A friend opens the app, or glances at the recent-apps screen | Optional app lock: fingerprint, or the phone's PIN/pattern/password, on opening and after 1 minute in the background. While locked, the app's screens are not even built. `FLAG_SECURE` shows a blank card in recent apps and blocks screenshots and screen recording. | Done |
+| T12 | A backup file is stolen | A backup on Google Drive or a laptop is copied | Backups are encrypted with AES-256-GCM using a key derived from your password with Argon2id (19 MiB, 2 passes: slow to guess on purpose). Any change to the file is detected. A restored file is treated as untrusted: every field is type-checked and the database rules apply, inside one transaction, so a bad file changes nothing. | Done |
 | T8 | A fake app update | Someone builds a modified APK | Release APKs are signed with a private key that only exists in your password manager and as an encrypted GitHub secret. Android refuses updates signed with another key. | Needs the key (docs/RELEASING.md) |
 | T9 | Secrets leak through the public repo | A password or key is committed | `.gitignore` blocks keystores and `key.properties`; turn on GitHub secret scanning and push protection when the repo goes public. | Partly |
 | T10 | Sync server reads or changes data | Step 6 | End-to-end encryption: data is encrypted on the phone before it leaves; the server only stores ciphertext. Designed in step 6. | Step 6 |
@@ -42,6 +43,14 @@ against it.
   ACCESS_NETWORK_STATE permissions that ML Kit's libraries try to add. See
   LEARNING.md 4.1 and 4.3.
 
+- **App lock** needs `USE_BIOMETRIC` (and possibly its old name
+  `USE_FINGERPRINT`). Both are "normal" permissions: granted at install with
+  no prompt, they only allow showing Android's biometric dialog. The app gets
+  a yes/no answer, never the fingerprint.
+- **Backups** use Android's system file dialog (Storage Access Framework),
+  so no storage permission is needed: Android gives the app only the one
+  file you pick or create.
+
 ## Dependencies and why we trust them
 
 | Package | Why | Native code / permissions |
@@ -52,6 +61,9 @@ against it.
 | intl | Date and euro formatting | Pure Dart |
 | fl_chart | Charts (step 3) | Pure Dart, no platform code |
 | image_picker | Camera app / photo picker hand-off (step 4) | Android plugin with a private (non-exported) file provider; no permissions |
+| local_auth | App lock (step 5), official Flutter team plugin | Android plugin; USE_BIOMETRIC only |
+| cryptography | Argon2id and AES-GCM for backups (step 5) | Pure Dart; widely used, implements standard algorithms (no home-made crypto) |
+| flutter_file_dialog | System save/open file dialogs (step 5) | Android plugin; no permissions |
 | google_mlkit_text_recognition | Reads receipts on the phone (step 4) | Google ML Kit, bundled Latin model; its INTERNET and ACCESS_NETWORK_STATE are removed in our manifest |
 
 ## Out of scope (we say it openly)
@@ -61,9 +73,13 @@ against it.
   while you use the app. No app can fully defend against that.
 - **Forgetting your phone's screen lock.** Android Keystore protection is
   strongest when the phone has a PIN, pattern or password. Use one.
-- **Losing the phone without a backup.** Until step 5 (encrypted export),
-  data that exists only on one phone is lost with it. This is the price of
-  "no cloud".
+- **Losing the phone without a backup.** Data that exists only on one phone
+  is lost with it. Make encrypted backups regularly and keep one off the
+  phone. This is the price of "no cloud" (until sync, step 6).
+- **Forgetting the backup password.** Nobody can recover it. That is the
+  point of strong encryption.
+- **Someone who knows your phone PIN** can open the app (the lock accepts
+  the phone PIN as a fallback, by your choice).
 
 ## Rules for every change
 

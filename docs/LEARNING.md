@@ -546,11 +546,151 @@ phone. Those need a device, so they are checked by hand with the APK.
 
 ---
 
+## Step 5: app lock, private recent-apps card, encrypted backups
+
+### 5.1 App lock
+
+**Decision (Roger's choice):** fingerprint, with the phone's PIN, pattern or
+password as fallback. Alternatives were a separate app PIN (no permission,
+but one more secret to remember and to lose) or both.
+
+**How Android biometrics work.** The fingerprint sensor and the matching
+run in a protected part of the phone (the Trusted Execution Environment).
+Apps never receive fingerprint data. We call `local_auth`, Android shows its
+own system dialog (`BiometricPrompt`), and we get back only *true* or
+*false*.
+
+**Permission.** This needs `USE_BIOMETRIC`, our first permission. It is a
+*normal* permission (granted at install, no pop-up) because it gives no
+access to data: it only lets us show that dialog. The CI check now allows
+exactly this one (plus its old name `USE_FINGERPRINT`) and still fails on
+anything else.
+
+**Behaviour.**
+- Off by default; you turn it on in Settings. Turning it on requires one
+  successful unlock first, so nobody locks themselves out on a phone with
+  no working screen lock.
+- When locked, the app's screens are **not built at all** (not just covered),
+  so nothing can leak through accessibility tools.
+- It locks again after **1 minute** in the background. Shorter would lock you
+  out every time you go to the camera app for a receipt; longer leaves more
+  time for someone else.
+- The setting lives in secure storage (Keystore-protected), not a plain file.
+
+**Two Android changes it needed.**
+- `MainActivity` now extends `FlutterFragmentActivity`, because Android's
+  biometric dialog is built on "fragments".
+- `minSdk` went from 24 to **28 (Android 9)**. The biometric library can crash
+  on Android 8 and older with Flutter's default theme, and those versions
+  have had no security updates for years. A security-focused app should not
+  promise safety on a phone that cannot be patched.
+
+**Possible later upgrade:** bind the database key itself to the fingerprint
+(Keystore keys that need user authentication to be used). Then even a
+rooted phone could not decrypt the data without your finger. More complex
+(re-enrolling a fingerprint invalidates the key), so not now.
+
+### 5.2 Hiding content in recent apps (FLAG_SECURE)
+
+Android takes a screenshot of each app for the recent-apps screen. Setting
+`FLAG_SECURE` on our window makes that card blank, and also blocks
+screenshots and screen recording of the app, including by other apps (screen
+recorders, malicious accessibility tools).
+
+- *Trade-off:* you cannot screenshot your charts. Most banking apps make the
+  same choice.
+- *Alternative:* `setRecentsScreenshotEnabled(false)` hides only the
+  recent-apps card, but exists only on Android 13+, so older phones would
+  stay exposed.
+
+### 5.3 Encrypted backups
+
+**Why.** The database key lives in the phone's Keystore and is never backed
+up, so if the phone is lost or reset the data is gone. A backup file solves
+that, but a file outside the app needs its own protection.
+
+**Theory: deriving a key from a password.** A password is short and
+guessable; an encryption key must be 256 random-looking bits. A **key
+derivation function** (KDF) turns one into the other. A good password KDF
+is deliberately *slow and memory-hungry*, so an attacker with a stolen file
+can only try a few guesses per second instead of billions.
+- **Argon2id** (chosen) won the Password Hashing Competition and is OWASP's
+  first recommendation. We use OWASP's minimum: 19 MiB of memory, 2 passes.
+  The memory cost is what defeats graphics cards, which have lots of cores
+  but little memory per core.
+- *Alternatives:* PBKDF2 (older, only time-hard, so graphics cards do well
+  against it), scrypt (good, but Argon2id is the newer standard).
+- A random 16-byte **salt** per file means the same password gives a
+  different key each time, so precomputed tables are useless.
+
+**Theory: authenticated encryption.** **AES-256-GCM** encrypts *and*
+produces a 16-byte tag (MAC). On decryption, if a single bit of the file
+changed, the tag check fails and nothing is returned. The file header
+(format version, Argon2 settings, salt, nonce) is passed as "additional
+authenticated data", so it cannot be tampered with either. A random 12-byte
+**nonce** per file guarantees the same key is never used twice with the same
+nonce, which GCM requires.
+- A wrong password and a damaged file both just fail the tag check, and the
+  app shows one message for both. An attacker learns nothing.
+- We use the well-known `cryptography` package and standard algorithms.
+  Rule: never invent your own cryptography.
+
+**File format.** `BUDGETBK` magic, version, Argon2 settings, salt, nonce,
+ciphertext, tag (see `lib/services/backup_crypto.dart`). Storing the Argon2
+settings in the file lets future versions raise the cost while still opening
+old backups. On reading, absurd settings are refused, so a malicious file
+cannot make the phone allocate gigabytes of memory.
+
+**Where it is saved.** Android's system file dialog (Storage Access
+Framework): you choose phone storage, Google Drive, etc. No storage
+permission is needed, because Android gives the app only the chosen file.
+
+**Restoring safely.** A backup is input from outside, so it is untrusted
+even after decrypting (you might pick someone else's file):
+1. File size limit (50 MB).
+2. drift's `fromJson` checks every field's type; unknown enum values fail.
+3. Backups from a newer app version are refused.
+4. Inside one database **transaction**: delete current data, insert the
+   backup (parents before children). The database rules (amount > 0,
+   existing category, lengths) apply. Any failure rolls everything back, so
+   your current data is untouched.
+5. You confirm "Replace all data?" before it happens.
+
+The key derivation runs on a background **isolate** (Dart's separate
+thread) so the screen does not freeze for the second or two it takes.
+
+### 5.4 Tests added
+
+- `backup_test.dart`: round trip; no plain text in the file; different files
+  for the same input; wrong password; any changed byte (header, body or tag)
+  detected; absurd header settings refused; full export → encrypted file →
+  restore gives identical tables; invalid contents (negative amount, missing
+  category, wrong type, unknown enum, newer version, broken JSON) change
+  nothing.
+- `lock_test.dart`: starts locked only when enabled; failed fingerprint
+  stays locked; relock after 1 minute, not after 30 seconds; cannot enable
+  without a screen lock or without one successful unlock; the locked app
+  builds no data screens; turning the lock on from Settings.
+- `test/helpers.dart`: fake authenticator and settings, because widget tests
+  cannot show a real fingerprint dialog.
+
+Not tested automatically: the real fingerprint dialog, `FLAG_SECURE`, and
+the system file dialogs. Those need a phone: check them with the APK.
+
+---
+
 ## Glossary
 
 - **APK:** the Android app package file.
 - **CI (continuous integration):** automatic checks on every push.
 - **Foreign key:** a column that must match an id in another table.
+- **KDF (key derivation function):** turns a password into an encryption
+  key, slowly on purpose.
+- **Salt / nonce:** random values stored next to the ciphertext so the same
+  password or key never produces the same output twice.
+- **MAC / authentication tag:** a short code that proves the data was not
+  changed.
+- **Isolate:** a Dart thread with its own memory, for heavy work.
 - **Least privilege:** give a program only the access its task needs.
 - **Merged manifest:** the final AndroidManifest.xml built from the app's
   own manifest plus every library's.

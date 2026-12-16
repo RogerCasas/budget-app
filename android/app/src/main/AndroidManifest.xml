@@ -1,8 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- SECURITY: this release manifest asks for NO permissions at all.
-         In particular there is no INTERNET permission, so the installed app
-         physically cannot send your data anywhere. (Debug builds add INTERNET
+    <!-- SECURITY: the release app's only permission is USE_BIOMETRIC (added
+         by the local_auth library for the app lock; granted automatically,
+         it only lets us show Android's fingerprint dialog). In particular
+         there is no INTERNET permission, so the installed app physically
+         cannot send your data anywhere. (Debug builds add INTERNET
          only so the developer tools can connect; see src/debug.)
          Every permission added later must be justified in docs/SECURITY.md. -->
 

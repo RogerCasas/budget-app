@@ -1,0 +1,117 @@
+// Turns all the app's data into JSON for a backup, and restores it.
+//
+// A backup file comes from outside the app, so on restore it is treated as
+// untrusted input: drift's `fromJson` checks every field's type, enum values
+// must exist, and the database's own rules (amount > 0, valid category,
+// lengths) still apply. Everything happens in one database transaction, so
+// a bad file changes nothing at all.
+
+import 'dart:convert';
+
+import 'database.dart';
+
+/// Format of the JSON inside the encrypted file. Bump on breaking changes.
+const backupFormat = 1;
+
+/// Counts shown to the user after a restore.
+class BackupSummary {
+  const BackupSummary(
+    this.categories,
+    this.transactions,
+    this.budgets,
+    this.recurring,
+  );
+  final int categories;
+  final int transactions;
+  final int budgets;
+  final int recurring;
+}
+
+class BackupFormatError implements Exception {
+  const BackupFormatError(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+extension BackupData on AppDatabase {
+  /// Every row of every table, as UTF-8 JSON bytes.
+  Future<List<int>> exportJson() async {
+    final data = {
+      'format': backupFormat,
+      'schemaVersion': schemaVersion,
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'categories': [
+        for (final r in await select(categories).get()) r.toJson(),
+      ],
+      'recurringRules': [
+        for (final r in await select(recurringRules).get()) r.toJson(),
+      ],
+      'transactions': [
+        for (final r in await select(transactions).get()) r.toJson(),
+      ],
+      'budgets': [for (final r in await select(budgets).get()) r.toJson()],
+    };
+    return utf8.encode(jsonEncode(data));
+  }
+
+  // GOAL: replace all data with the backup's, or change nothing.
+  // HOW:  parse and type-check every row first; then, inside a transaction,
+  //       delete the current rows and insert the backup's (parents before
+  //       children, so foreign keys are satisfied). Any error rolls back.
+  // RESULT: the app shows exactly what was in the backup.
+  Future<BackupSummary> importJson(List<int> bytes) async {
+    final Map<String, dynamic> data;
+    final List<Category> cats;
+    final List<RecurringRule> rules;
+    final List<Transaction> txs;
+    final List<Budget> buds;
+    try {
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is! Map<String, dynamic>) throw const FormatException();
+      data = decoded;
+      if (data['format'] != backupFormat) {
+        throw const BackupFormatError(
+          'This backup was made by a different version of the app.',
+        );
+      }
+      final version = data['schemaVersion'];
+      if (version is! int || version > schemaVersion) {
+        throw const BackupFormatError(
+          'This backup was made by a newer version of the app.',
+        );
+      }
+      List<T> rows<T>(String key, T Function(Map<String, dynamic>) parse) => [
+        for (final r in data[key] as List) parse(r as Map<String, dynamic>),
+      ];
+      cats = rows('categories', Category.fromJson);
+      rules = rows('recurringRules', RecurringRule.fromJson);
+      txs = rows('transactions', Transaction.fromJson);
+      buds = rows('budgets', Budget.fromJson);
+    } on BackupFormatError {
+      rethrow;
+    } catch (_) {
+      // Wrong types, missing fields, unknown enum values, broken JSON...
+      throw const BackupFormatError('The backup contents are not valid.');
+    }
+
+    try {
+      await transaction(() async {
+        await delete(budgets).go();
+        await delete(transactions).go();
+        await delete(recurringRules).go();
+        await delete(categories).go();
+        await batch((b) {
+          b.insertAll(categories, cats);
+          b.insertAll(recurringRules, rules);
+          b.insertAll(transactions, txs);
+          b.insertAll(budgets, buds);
+        });
+      });
+    } catch (_) {
+      // A database rule was broken (e.g. negative amount, unknown category).
+      throw const BackupFormatError('The backup contents are not valid.');
+    }
+    return BackupSummary(cats.length, txs.length, buds.length, rules.length);
+  }
+}

@@ -9,11 +9,18 @@ import '../data/database.dart';
 import 'budgets_screen.dart';
 import 'charts_screen.dart';
 import 'home_screen.dart';
+import 'lock_gate.dart';
 import 'recurring_screen.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.db, this.clock = DateTime.now});
+  const AppShell({
+    super.key,
+    required this.db,
+    required this.lock,
+    this.clock = DateTime.now,
+  });
   final AppDatabase db;
+  final LockController lock;
 
   /// Where "today" comes from; tests can pass a fixed date.
   final DateTime Function() clock;
@@ -61,7 +68,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          HomeScreen(db: widget.db),
+          HomeScreen(db: widget.db, lock: widget.lock),
           BudgetsScreen(db: widget.db),
           ChartsScreen(db: widget.db),
           RecurringScreen(db: widget.db),
