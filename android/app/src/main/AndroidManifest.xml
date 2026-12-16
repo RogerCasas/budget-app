@@ -1,9 +1,18 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- SECURITY: this release manifest asks for NO permissions at all.
          In particular there is no INTERNET permission, so the installed app
          physically cannot send your data anywhere. (Debug builds add INTERNET
          only so the developer tools can connect; see src/debug.)
          Every permission added later must be justified in docs/SECURITY.md. -->
+
+    <!-- Google ML Kit (receipt reading) pulls in Google's "datatransport"
+         library, which adds these two permissions to send usage statistics
+         to Google. We remove them: text recognition itself works fully
+         offline with the bundled model, and the statistics upload simply
+         fails. tools:node="remove" deletes them from the merged manifest. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <application
         android:label="Budget"
         android:allowBackup="false"
@@ -45,6 +54,12 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Lets the app find the phone's camera app to take a receipt photo
+             (Android 11+ hides other apps unless declared). This is not a
+             permission: it grants no access to the camera or other apps. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

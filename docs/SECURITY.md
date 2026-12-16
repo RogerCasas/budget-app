@@ -29,7 +29,7 @@ against it.
 | T8 | A fake app update | Someone builds a modified APK | Release APKs are signed with a private key that only exists in your password manager and as an encrypted GitHub secret. Android refuses updates signed with another key. | Needs the key (docs/RELEASING.md) |
 | T9 | Secrets leak through the public repo | A password or key is committed | `.gitignore` blocks keystores and `key.properties`; turn on GitHub secret scanning and push protection when the repo goes public. | Partly |
 | T10 | Sync server reads or changes data | Step 6 | End-to-end encryption: data is encrypted on the phone before it leaves; the server only stores ciphertext. Designed in step 6. | Step 6 |
-| T11 | Camera / photo access abused | Step 4 | Ask for the camera only when you tap "scan"; receipts processed on the phone with ML Kit's bundled model (no upload); photos kept inside the encrypted app storage. | Step 4 |
+| T11 | Camera / photo access abused | A permission lets the app use the camera or read all photos | No camera or storage permission: the phone's camera app or Android's photo picker hands over only the one photo chosen. Read on the phone with ML Kit's bundled model, no upload. ML Kit's network permissions are removed from the manifest. The photo is deleted right after reading; no photo metadata (location) is requested. | Done |
 
 ## Decisions that kept the permission count at zero
 
@@ -37,6 +37,10 @@ against it.
   notifications (which need `POST_NOTIFICATIONS`). See LEARNING.md 2.2.
 - **Recurring bills** are created when the app opens or resumes instead of by
   a background job or alarm. See LEARNING.md 2.3.
+- **Receipt scanning** uses the phone's camera app and photo picker instead
+  of the CAMERA and storage permissions, and removes the INTERNET and
+  ACCESS_NETWORK_STATE permissions that ML Kit's libraries try to add. See
+  LEARNING.md 4.1 and 4.3.
 
 ## Dependencies and why we trust them
 
@@ -47,6 +51,8 @@ against it.
 | path_provider, path | Finds the app-private folder | Android plugin; no permissions |
 | intl | Date and euro formatting | Pure Dart |
 | fl_chart | Charts (step 3) | Pure Dart, no platform code |
+| image_picker | Camera app / photo picker hand-off (step 4) | Android plugin with a private (non-exported) file provider; no permissions |
+| google_mlkit_text_recognition | Reads receipts on the phone (step 4) | Google ML Kit, bundled Latin model; its INTERNET and ACCESS_NETWORK_STATE are removed in our manifest |
 
 ## Out of scope (we say it openly)
 

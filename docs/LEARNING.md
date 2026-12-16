@@ -404,11 +404,141 @@ nothing to the Android manifest.
 
 ---
 
+## Step 4: receipt scanning
+
+### 4.1 The decision: how to get the photo and read it
+
+Roger picked option A from three:
+
+| Option | Photo | Reading | Permissions |
+|---|---|---|---|
+| **A (chosen): phone's camera app + ML Kit** | Our app asks Android to open the normal camera app, or Android's photo picker | Google ML Kit, on the phone | **None** |
+| B: built-in camera + ML Kit | Live camera preview inside our app | ML Kit | CAMERA |
+| C: camera app + Tesseract | Like A | Tesseract (open source) | None, but less accurate |
+
+**Why A.** Android has a standard "take a picture for me" request
+(`ACTION_IMAGE_CAPTURE`). The camera app takes the photo and hands back only
+that one file. Our app never controls the camera, so it needs no CAMERA
+permission. The same idea works for choosing an existing photo: Android's
+**photo picker** shows the gallery in a system screen and gives the app only
+the photo the user taps, so no storage permission is needed either. This is
+the "least privilege" principle: get exactly what you need for the task,
+nothing more. The cost is a slightly less smooth flow (no frame guide).
+
+### 4.2 OCR theory in short
+
+**OCR** (optical character recognition) turns a picture of text into text.
+Modern OCR uses neural networks in two stages: *detection* (find where text
+is, as boxes) and *recognition* (read the characters in each box). ML Kit
+returns text organised as **blocks → lines → elements (words)**, each with a
+bounding box (its rectangle on the photo).
+
+**ML Kit "bundled" vs "unbundled".** The bundled version ships the Latin-script
+model inside our APK (a few MB bigger) and works offline from the first
+launch. The unbundled version downloads the model through Google Play
+services, which would need the network. We use the bundled one
+(`com.google.mlkit:text-recognition`), Latin script only (Spanish, Catalan,
+English...).
+
+### 4.3 Keeping "no internet" true
+
+ML Kit includes Google's *datatransport* library, which sends anonymous usage
+statistics and adds `INTERNET` and `ACCESS_NETWORK_STATE` to the app's
+**merged manifest** (Android merges the manifests of every library into the
+final one). We delete them with `tools:node="remove"` in our own manifest.
+Recognition still works, because the model is local; the statistics upload
+just fails. The CI check that inspects the final APK for permissions proves
+the removal worked on every build.
+
+We also added a `<queries>` entry for `IMAGE_CAPTURE`. Since Android 11 apps
+cannot see which other apps are installed unless they declare what they look
+for. This lets the photo library find the camera app. It is *not* a
+permission and grants no access to anything.
+
+### 4.4 What happens to the photo
+
+- The photo lands in our app-private cache folder (camera result, or a copy
+  of the gallery photo), unreadable by other apps.
+- We read it and **delete it immediately**, in a `finally` block so it is
+  deleted even if reading fails. We do not keep receipt images: less stored
+  data means less that can leak. (Keeping images, encrypted, could be a later
+  feature.)
+- We ask for no photo metadata (`requestFullMetadata: false`), so location
+  data in the photo is never read.
+- We do not resize the photo, because resizing writes a second copy.
+
+### 4.5 Reading a receipt: the parser
+
+The parser (`lib/util/receipt_parser.dart`) is pure Dart, so it is tested
+with plain strings. It works in steps:
+
+1. **Rebuild rows.** On receipts the label and the amount are in different
+   columns ("TOTAL ............ 11,78"), and OCR often returns them as
+   separate lines. Lines whose vertical centres are closer than half a line
+   height are on the same row; we join them left to right.
+2. **Total.** An amount is a number with exactly two decimals ("11,78",
+   "1.234,56"). Requiring two decimals skips quantities, phone numbers and
+   VAT rates. Then, in order of reliability:
+   - rows with a strong keyword (TOTAL, IMPORTE TOTAL, A PAGAR...) that are
+     *not* subtotal, VAT (IVA), discount, cash given (ENTREGADO) or change
+     (CAMBIO) rows; if the row has no amount, look at the next row;
+   - then weaker keywords (IMPORTE, TARJETA);
+   - otherwise the largest amount on the receipt, because the total is
+     never smaller than any single item.
+   When several rows match, the last one wins: totals come after the items.
+3. **Date.** Day-first formats used in Spain (16/12/2026, 16-12-26,
+   16.12.2026) and ISO (2026-12-16). A candidate must be a real calendar date
+   (31/02 is rejected: Dart would silently turn it into 3 March), not in the
+   future and not older than 5 years. That filters out reference numbers
+   that look like dates.
+4. **Shop name.** The first of the top 5 rows that is mostly letters and is
+   not a tax id (NIF/CIF), phone, web address, greeting or street address.
+   Street words only count as an address when the row also has a number, so
+   "Bar La Plaza" stays a name. Capitals are softened ("SUPERMERCADO SOL"
+   → "Supermercado Sol").
+
+**This is heuristics, not magic.** Receipts differ a lot, and OCR misreads
+characters (a "5" read as "S"). That is why the app only *fills in* the form:
+you check, pick a category and save. Anything not found is left as it was.
+
+- *Alternatives:* a machine-learning model trained on receipts (much better,
+  but needs training data or a cloud service, which breaks "nothing leaves
+  the phone"); asking an AI API (same problem, plus cost).
+
+### 4.6 Code structure
+
+- `lib/services/receipt_scanner.dart`: gets the photo, runs ML Kit, deletes
+  the file, calls the parser.
+- `lib/util/receipt_parser.dart`: the pure logic.
+- `TransactionForm` takes an optional `scanner`, so tests pass a fake one
+  and no camera or ML Kit is needed to test the screen ("dependency
+  injection": give an object its helpers instead of letting it create
+  them).
+- Errors show a plain message, never the raw error (which could include file
+  paths).
+
+### 4.7 Tests added
+
+- `receipt_parser_test.dart`: a supermarket receipt and a restaurant bill
+  (subtotal, VAT, cash and change present), amount on the next line, no
+  keyword, impossible/future/old dates, merchant filtering, row grouping.
+- `scan_flow_test.dart`: with a fake scanner, the Scan button fills amount,
+  date and note; an unreadable receipt leaves the form empty with a message.
+
+What is *not* tested automatically: the real camera hand-off and ML Kit on a
+phone. Those need a device, so they are checked by hand with the APK.
+
+---
+
 ## Glossary
 
 - **APK:** the Android app package file.
 - **CI (continuous integration):** automatic checks on every push.
 - **Foreign key:** a column that must match an id in another table.
+- **Least privilege:** give a program only the access its task needs.
+- **Merged manifest:** the final AndroidManifest.xml built from the app's
+  own manifest plus every library's.
+- **OCR:** optical character recognition, reading text from images.
 - **Idempotent:** doing it twice has the same effect as doing it once.
 - **Database transaction:** a group of changes that are saved all together
   or not at all.
