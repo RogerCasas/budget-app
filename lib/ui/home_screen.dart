@@ -56,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         children: [
           _TotalsCard(db: widget.db, month: _month),
+          _BudgetAlerts(db: widget.db, month: _month),
           Expanded(
             child: _MonthList(db: widget.db, month: _month, onTap: _openForm),
           ),
@@ -63,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addButton'),
+        heroTag: 'addEntry', // each tab's button needs its own tag
         onPressed: _openForm,
         icon: const Icon(Icons.add),
         label: const Text('Add'),
@@ -105,6 +107,49 @@ class _TotalsCard extends StatelessWidget {
                 cell('Income', t.incomeCents, Colors.green.shade700),
                 cell('Expenses', t.expenseCents, Colors.red.shade700),
                 cell('Balance', t.balanceCents, null),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Banner listing categories at 80 % of their budget or more this month.
+class _BudgetAlerts extends StatelessWidget {
+  const _BudgetAlerts({required this.db, required this.month});
+  final AppDatabase db;
+  final DateTime month;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<BudgetStatus>>(
+      stream: db.watchBudgetStatus(month),
+      builder: (context, snap) {
+        final alerts = (snap.data ?? const <BudgetStatus>[])
+            .where((s) => s.level != BudgetLevel.ok)
+            .toList();
+        if (alerts.isEmpty) return const SizedBox.shrink();
+        final scheme = Theme.of(context).colorScheme;
+        return Card(
+          key: const Key('budgetAlerts'),
+          color: scheme.errorContainer,
+          margin: const EdgeInsets.symmetric(horizontal: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final s in alerts)
+                  Text(
+                    s.level == BudgetLevel.over
+                        ? '⚠ ${s.category.name}: over budget by '
+                              '${formatCents(s.spentCents - s.limitCents!)}'
+                        : '${s.category.name}: '
+                              '${(s.ratio! * 100).round()} % of budget used',
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
               ],
             ),
           ),
