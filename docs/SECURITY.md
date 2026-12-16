@@ -1,0 +1,64 @@
+# Security
+
+This app holds personal financial data, and the code will be public so
+friends and family can use it. This file says what we protect, from whom, how,
+and what we deliberately do not cover. Every new feature must be checked
+against it.
+
+## What we protect
+
+1. **Your financial data** (amounts, categories, notes, later receipt photos):
+   nobody but you should be able to read or change it.
+2. **Your phone:** the app must not open doors into the rest of the phone
+   (other apps' data, contacts, location, files) or be usable as a stepping
+   stone by an attacker.
+3. **The app itself:** nobody should be able to ship a modified, malicious
+   version that looks like ours.
+
+## Who might attack, and how (threat model)
+
+| # | Threat | Example | Defence | Status |
+|---|---|---|---|---|
+| T1 | Another app on the phone reads our data | A malicious app tries to open our database file | Android app sandbox: our files live in app-private storage no other app can read. No content providers, no exported components besides the launcher screen. | Done |
+| T2 | Someone copies the database file | Phone connected to a PC with debugging on, a backup, a forensic tool, a rooted phone | Database encrypted at rest (SQLite3MultipleCiphers, ChaCha20-Poly1305, 256-bit random key). The key is stored with Android Keystore protection, never in the file system in plain text. | Done |
+| T3 | Data leaks through cloud backup or phone transfer | Google backup uploads the app data | Backup and device-to-device transfer disabled (`allowBackup=false`, `data_extraction_rules.xml`). | Done |
+| T4 | The app sends data somewhere | A bug, or a compromised library, uploads data | The release app requests **no permissions, not even INTERNET**: Android blocks all network access. CI fails if the APK ever requests a permission. | Done |
+| T5 | A compromised dependency (supply chain attack) | A popular package publishes a malicious version | Few dependencies, all well-known; exact versions locked in `pubspec.lock` and enforced in CI; GitHub Actions pinned to commit SHAs; Dependabot for updates (each one reviewed). The encrypted SQLite binary is checked against SHA-256 hashes by the sqlite3 package. Even a bad package cannot phone home without INTERNET (T4). | Done |
+| T6 | Bad input corrupts data or crashes the app | Typing "-5" or huge numbers, very long notes | Strict amount parser (positive, max 2 decimals, max 1,000,000 €), length limits, and the database itself enforces `amount > 0`, valid category (foreign keys) and length limits. All SQL is built by drift with bound parameters, so there is no SQL injection. | Done |
+| T7 | Someone picks up your unlocked phone | A friend opens the app | App lock with fingerprint or PIN; content hidden in the recent-apps screen. | Step 5 |
+| T8 | A fake app update | Someone builds a modified APK | Release APKs are signed with a private key that only exists in your password manager and as an encrypted GitHub secret. Android refuses updates signed with another key. | Needs the key (docs/RELEASING.md) |
+| T9 | Secrets leak through the public repo | A password or key is committed | `.gitignore` blocks keystores and `key.properties`; turn on GitHub secret scanning and push protection when the repo goes public. | Partly |
+| T10 | Sync server reads or changes data | Step 6 | End-to-end encryption: data is encrypted on the phone before it leaves; the server only stores ciphertext. Designed in step 6. | Step 6 |
+| T11 | Camera / photo access abused | Step 4 | Ask for the camera only when you tap "scan"; receipts processed on the phone with ML Kit's bundled model (no upload); photos kept inside the encrypted app storage. | Step 4 |
+
+## Out of scope (we say it openly)
+
+- **A phone that is already fully compromised** (rooted by an attacker, or
+  with malware that has system rights). It can read the screen and memory
+  while you use the app. No app can fully defend against that.
+- **Forgetting your phone's screen lock.** Android Keystore protection is
+  strongest when the phone has a PIN, pattern or password. Use one.
+- **Losing the phone without a backup.** Until step 5 (encrypted export),
+  data that exists only on one phone is lost with it. This is the price of
+  "no cloud".
+
+## Rules for every change
+
+1. **New permission?** Must be justified in this file first, and the CI
+   permission check updated on purpose. Ask for runtime permissions only at
+   the moment they are needed.
+2. **New dependency?** Prefer none. Otherwise: widely used, maintained,
+   minimal permissions; write down why in docs/LEARNING.md.
+3. **Never** log amounts, notes or keys (`print`/`debugPrint`), and never put
+   secrets in the code or the repo.
+4. **Never** build SQL by gluing strings with user input. Use drift queries.
+5. **Never** fall back to an unencrypted database (the app refuses to start
+   instead, see `ensureEncryptionAvailable`).
+6. Data leaves the app only through an action you start (export, sync), and
+   always encrypted.
+
+## Reporting a problem
+
+When the repository is public: please report security problems privately
+through GitHub's "Report a vulnerability" button (Security tab) rather than in
+a public issue.

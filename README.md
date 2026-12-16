@@ -1,2 +1,41 @@
-# budget-app
-Free, private-by-design budget and expense tracker for Android (Flutter)
+# Budget
+
+A free, private budget and expense tracker for Android, built with Flutter.
+
+- **Private by design:** your data stays on your phone, in an encrypted
+  database. The app has no internet permission, no ads, no tracking, no account.
+- **Fast entry:** amount, category, save. Income and expenses, month by month.
+- **Open source:** anyone can read the code and check what it does.
+
+Status: early development (step 1 of the [roadmap](docs/ROADMAP.md)).
+
+## Install on your Android phone
+
+1. Open the latest successful run under the repository's **Actions** tab
+   ("CI" workflow) and download the `budget-app-apk` artifact (a zip file).
+2. Unzip it and copy `app-release.apk` to your phone.
+3. Open it on the phone. Android will ask you to allow installing apps from
+   that source (your file manager or browser). Allow it once, install, and
+   then you can turn that permission off again.
+
+Until a release signing key is set up (see [docs/RELEASING.md](docs/RELEASING.md)),
+each build is signed with a throwaway key, so a newer build cannot update an
+older one: you would have to uninstall first, which deletes the data. Treat
+these builds as test builds.
+
+## Develop
+
+```bash
+flutter pub get
+dart run build_runner build   # regenerate lib/data/database.g.dart after changing tables
+flutter analyze
+flutter test
+flutter run                   # with a phone connected by USB, or an emulator
+```
+
+## Documentation
+
+- [docs/ROADMAP.md](docs/ROADMAP.md): the plan, step by step.
+- [docs/SECURITY.md](docs/SECURITY.md): threat model and security rules.
+- [docs/LEARNING.md](docs/LEARNING.md): theory and the reasoning behind every decision.
+- [docs/RELEASING.md](docs/RELEASING.md): signing key and releases.

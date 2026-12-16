@@ -1,0 +1,99 @@
+# Runs on every push and pull request:
+#   1. static analysis + all tests,
+#   2. builds a release APK you can install on your phone,
+#   3. checks the APK asks for no dangerous permissions (e.g. INTERNET).
+#
+# SECURITY notes:
+# - Third-party actions are pinned to a full commit SHA, not a tag, so a
+#   hijacked tag cannot inject code into our build. Dependabot bumps them.
+# - The workflow token is read-only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Generated code is up to date
+        run: |
+          dart run build_runner build
+          git diff --exit-code -- lib/
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+
+      # The signing key exists only as an encrypted GitHub secret. Pull
+      # requests from forks never receive secrets, so they get a debug-signed
+      # APK. See docs/RELEASING.md.
+      - name: Restore release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.BUDGET_KEYSTORE_BASE64 }}
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "BUDGET_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          BUDGET_KEYSTORE_PASSWORD: ${{ secrets.BUDGET_KEYSTORE_PASSWORD }}
+          BUDGET_KEY_ALIAS: ${{ secrets.BUDGET_KEY_ALIAS }}
+          BUDGET_KEY_PASSWORD: ${{ secrets.BUDGET_KEY_PASSWORD }}
+        run: flutter build apk --release
+
+      - name: APK must not request network or other permissions
+        run: |
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
+          # Allowed: only the app's own internal signature permission that
+          # AndroidX adds (…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION).
+          if grep -E "uses-permission" perms.txt | grep -v "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"; then
+            echo "::error::The APK requests a permission. Justify it in docs/SECURITY.md and update this check."
+            exit 1
+          fi
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: budget-app-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
