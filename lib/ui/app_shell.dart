@@ -1,4 +1,5 @@
-// The app's frame: three tabs at the bottom (Entries, Budgets, Recurring).
+// The app's frame: four tabs at the bottom (Entries, Budgets, Charts,
+// Recurring).
 // It is also where due recurring bills are turned into entries, at start-up
 // and each time the app comes back to the foreground.
 
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import 'budgets_screen.dart';
+import 'charts_screen.dart';
 import 'home_screen.dart';
 import 'recurring_screen.dart';
 
@@ -61,6 +63,7 @@ class _AppShellState extends State<AppShell> {
         children: [
           HomeScreen(db: widget.db),
           BudgetsScreen(db: widget.db),
+          ChartsScreen(db: widget.db),
           RecurringScreen(db: widget.db),
         ],
       ),
@@ -77,6 +80,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.pie_chart_outline),
             selectedIcon: Icon(Icons.pie_chart),
             label: 'Budgets',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
+            label: 'Charts',
           ),
           NavigationDestination(
             icon: Icon(Icons.event_repeat_outlined),

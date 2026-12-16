@@ -148,9 +148,24 @@ class TransactionWithCategory {
   final Category category;
 }
 
+/// Spending in one category over some period, in cents.
+class CategoryTotal {
+  const CategoryTotal(this.category, this.cents);
+  final Category category;
+  final int cents;
+}
+
 /// Totals for one month, in cents.
 class MonthTotals {
-  const MonthTotals({required this.incomeCents, required this.expenseCents});
+  const MonthTotals({
+    required this.incomeCents,
+    required this.expenseCents,
+    this.month,
+  });
+
+  /// First day of the month these totals belong to (set by
+  /// [AppDatabase.watchMonthlyTotals]).
+  final DateTime? month;
   final int incomeCents;
   final int expenseCents;
   int get balanceCents => incomeCents - expenseCents;
@@ -393,6 +408,85 @@ class AppDatabase extends _$AppDatabase {
         }
       }
       return created;
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Charts
+  // ---------------------------------------------------------------------
+
+  // GOAL: how much was spent per category in one month, biggest first.
+  // HOW:  join transactions with categories, keep this month's expenses,
+  //       GROUP BY category and SUM the amounts. Archived categories are
+  //       included, because money spent there is still money spent.
+  // RESULT: the data for the donut chart and its legend.
+  Stream<List<CategoryTotal>> watchSpendingByCategory(DateTime month) {
+    final (start, end) = _monthRange(month);
+    final sum = transactions.amountCents.sum();
+    final query =
+        select(transactions).join([
+            innerJoin(
+              categories,
+              categories.id.equalsExp(transactions.categoryId),
+            ),
+          ])
+          ..addColumns([sum])
+          ..where(
+            transactions.kind.equalsValue(TxKind.expense) &
+                transactions.date.isBiggerOrEqualValue(start) &
+                transactions.date.isSmallerThanValue(end),
+          )
+          ..groupBy([categories.id])
+          ..orderBy([OrderingTerm.desc(sum)]);
+    return query.watch().map(
+      (rows) => [
+        for (final r in rows)
+          CategoryTotal(r.readTable(categories), r.read(sum) ?? 0),
+      ],
+    );
+  }
+
+  // GOAL: income and expense totals for each of the [count] months ending
+  //       with [lastMonth], oldest first, including months with nothing.
+  // HOW:  read the amounts in that date range and add them up per month in
+  //       Dart. Doing it in Dart (not SQL `strftime`) keeps month borders in
+  //       the phone's local time zone, exactly like the rest of the app.
+  //       A person's data is a few thousand rows, so this is instant.
+  // RESULT: the data for the income vs expenses bar chart.
+  Stream<List<MonthTotals>> watchMonthlyTotals(DateTime lastMonth, int count) {
+    final first = DateTime(lastMonth.year, lastMonth.month - count + 1);
+    final end = DateTime(lastMonth.year, lastMonth.month + 1);
+    final query = selectOnly(transactions)
+      ..addColumns([
+        transactions.kind,
+        transactions.amountCents,
+        transactions.date,
+      ])
+      ..where(
+        transactions.date.isBiggerOrEqualValue(first) &
+            transactions.date.isSmallerThanValue(end),
+      );
+    return query.watch().map((rows) {
+      final income = List.filled(count, 0);
+      final expense = List.filled(count, 0);
+      for (final r in rows) {
+        final d = r.read(transactions.date)!;
+        final i = (d.year - first.year) * 12 + d.month - first.month;
+        final cents = r.read(transactions.amountCents)!;
+        if (TxKind.values[r.read(transactions.kind)!] == TxKind.income) {
+          income[i] += cents;
+        } else {
+          expense[i] += cents;
+        }
+      }
+      return [
+        for (var i = 0; i < count; i++)
+          MonthTotals(
+            month: DateTime(first.year, first.month + i),
+            incomeCents: income[i],
+            expenseCents: expense[i],
+          ),
+      ];
     });
   }
 

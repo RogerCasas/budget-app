@@ -323,6 +323,87 @@ hang. The fix is `tester.runAsync(...)` around such calls.
 
 ---
 
+## Step 3: charts
+
+### 3.1 Choosing a chart library
+
+Drawing charts by hand with Flutter's `CustomPainter` is possible but long
+(axes, labels, scaling, spacing). A library is worth it here, so it had to
+pass our dependency rule (docs/SECURITY.md): widely used, maintained, and
+minimal power.
+
+| Option | Verdict |
+|---|---|
+| **fl_chart (chosen)** | The most used Flutter chart package (millions of downloads a month, full pub.dev score), updated in November 2026. **Pure Dart**: no Android or iOS code, so it cannot ask for permissions or touch the phone outside our app's drawing area. Only two small dependencies (`equatable`, `vector_math`). |
+| syncfusion_flutter_charts | Very complete, but a commercial licence: free only under conditions, not a fit for an open-source app shared with others. |
+| graphic / community_charts_flutter | Fine libraries, but much smaller communities, so fewer eyes on the code and slower fixes. |
+| Hand-made `CustomPainter` | No dependency at all; a good learning exercise for later, but weeks of work for polish fl_chart already has. |
+
+The CI permission check still passes, which confirms the library added
+nothing to the Android manifest.
+
+### 3.2 Which charts, and why
+
+1. **Donut chart: spending by category for one month.** Answers "where did
+   my money go?". A donut (a pie with a hole) is easier to read than a pie
+   because you compare arc lengths, and the hole holds the month's total.
+   - Only the 6 biggest categories get their own slice; the rest merge into
+     a grey "Other categories" slice. More than about 7 slices on a phone
+     become thin slivers no one can tell apart. But if only one category
+     would be merged, it is shown on its own (merging one item only hides
+     its name).
+   - The full list with amounts and percentages sits under the chart, since
+     exact numbers are easier to read in a list than in a picture.
+   - *Alternative:* a horizontal bar per category. Better for comparing
+     exact sizes; we may add it if the donut feels too vague.
+2. **Grouped bars: income vs expenses per month (6 or 12 months).** Answers
+   "am I saving, and is it getting better?". Two bars side by side per month
+   (green income, red expenses) make the gap visible.
+   - *Alternative:* a line chart. Lines suit many points (daily data); with
+     6-12 monthly values, bars are clearer and show empty months honestly.
+3. **Monthly averages and savings rate** under the bars: average income,
+   expenses, money saved, and saved as a % of income. Empty months count in
+   the average, so a month without income lowers it, as it should.
+
+### 3.3 The queries
+
+- **Spending by category:** `GROUP BY category` with `SUM(amount_cents)`,
+  filtered to the month's expenses, ordered by the sum. Archived categories
+  are included, because money spent there was still spent.
+- **Totals per month:** we read the rows in the date range and add them up
+  per month **in Dart**, not with SQL's `strftime('%Y-%m', ...)`. Reason:
+  drift stores dates as Unix timestamps (seconds since 1970, in UTC), while
+  the rest of the app thinks in local months. SQL would need `'localtime'`
+  modifiers and could disagree with Dart around midnight on the first of the
+  month; doing it in Dart guarantees the same month borders everywhere. The
+  cost is reading a few thousand small rows, which is instant on a phone.
+  Months with no data are filled with zeros, so the chart has no gaps.
+- Both queries are watched streams like the others, so charts update the
+  moment you add an entry.
+
+### 3.4 Code structure
+
+- Data shaping lives in `lib/util/chart_data.dart` (pure functions:
+  `buildSlices`, `summarize`, `compactEuros`), separate from widgets, so it
+  can be unit-tested without drawing anything.
+- `lib/ui/charts_screen.dart` only turns that data into fl_chart objects:
+  `PieChartData` with `PieChartSectionData` per slice, and `BarChartData`
+  with one `BarChartGroupData` (two `BarChartRodData`) per month.
+- Axis scale: the y axis maximum is the largest value + 10 % headroom, with
+  4 gridlines, so the chart adapts to any income level. Labels are compact
+  ("1,2k €").
+
+### 3.5 Tests added
+
+- `chart_data_test.dart`: slice merging rules, fractions summing to 1,
+  averages with empty months, compact labels.
+- `database_test.dart`: category totals per month (expenses only, archived
+  included, ordering), month totals across a year boundary with empty months.
+- `app_flow_test.dart`: the Charts tab shows the donut, the bars and the
+  correct average saved.
+
+---
+
 ## Glossary
 
 - **APK:** the Android app package file.

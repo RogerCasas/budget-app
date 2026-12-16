@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/data/open_database.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' hide Database;
@@ -187,6 +188,64 @@ void main() {
       final rows = await db.watchMonth(DateTime(2026, 12)).first;
       expect(rows.single.transaction.recurringId, isNull);
       expect(await db.watchRecurring().first, isEmpty);
+    });
+  });
+
+  group('charts', () {
+    Future<void> add(int cents, TxKind k, int cat, DateTime d) =>
+        db.addTransaction(
+          TransactionsCompanion.insert(
+            amountCents: cents,
+            kind: k,
+            categoryId: cat,
+            date: d,
+          ),
+        );
+
+    test(
+      'spending by category: one month, expenses only, biggest first',
+      () async {
+        final cats = await db.watchCategories(TxKind.expense).first;
+        final food = cats.firstWhere((c) => c.name == 'Groceries');
+        final fun = cats.firstWhere((c) => c.name == 'Leisure');
+        final salary = (await db.watchCategories(TxKind.income).first).first;
+
+        await add(1000, TxKind.expense, food.id, DateTime(2026, 12, 1));
+        await add(1500, TxKind.expense, food.id, DateTime(2026, 12, 20));
+        await add(4000, TxKind.expense, fun.id, DateTime(2026, 12, 31));
+        await add(9999, TxKind.expense, fun.id, DateTime(2026, 11, 30));
+        await add(200000, TxKind.income, salary.id, DateTime(2026, 12, 1));
+
+        // Archived categories still count.
+        await (db.update(db.categories)..where((c) => c.id.equals(fun.id)))
+            .write(const CategoriesCompanion(archived: Value(true)));
+
+        final totals = await db
+            .watchSpendingByCategory(DateTime(2026, 12))
+            .first;
+        expect(totals.map((t) => (t.category.name, t.cents)), [
+          ('Leisure', 4000),
+          ('Groceries', 2500),
+        ]);
+      },
+    );
+
+    test('monthly totals include empty months and cross the year', () async {
+      final food = (await db.watchCategories(TxKind.expense).first).first;
+      final salary = (await db.watchCategories(TxKind.income).first).first;
+      await add(500, TxKind.expense, food.id, DateTime(2026, 11, 3));
+      await add(700, TxKind.expense, food.id, DateTime(2027, 1, 31));
+      await add(100000, TxKind.income, salary.id, DateTime(2027, 1, 1));
+      await add(1, TxKind.expense, food.id, DateTime(2027, 2, 1)); // after
+
+      final months = await db.watchMonthlyTotals(DateTime(2027, 1), 3).first;
+      expect(months.map((m) => m.month), [
+        DateTime(2026, 11),
+        DateTime(2026, 12),
+        DateTime(2027, 1),
+      ]);
+      expect(months.map((m) => m.expenseCents), [500, 0, 700]);
+      expect(months.map((m) => m.incomeCents), [0, 0, 100000]);
     });
   });
 
