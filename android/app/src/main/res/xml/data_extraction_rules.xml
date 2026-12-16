@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SECURITY: keep the app's data out of Google cloud backups and out of
+     phone-to-phone transfers (Android 12+). The database key lives in the
+     Android Keystore, which is never backed up, so a restored copy of the
+     database could not be opened anyway. We use our own encrypted
+     export/backup instead (roadmap step 5). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>
