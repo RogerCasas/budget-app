@@ -1,0 +1,12 @@
+# drift settings. `databases` lets `dart run drift_dev make-migrations` save a
+# snapshot of every schema version (drift_schemas/) and generate migration
+# helpers and tests, so upgrades of existing installs are verified.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            app: lib/data/database.dart
+          test_dir: test/drift/
+          schema_dir: drift_schemas/

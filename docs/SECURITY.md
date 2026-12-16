@@ -31,6 +31,13 @@ against it.
 | T10 | Sync server reads or changes data | Step 6 | End-to-end encryption: data is encrypted on the phone before it leaves; the server only stores ciphertext. Designed in step 6. | Step 6 |
 | T11 | Camera / photo access abused | Step 4 | Ask for the camera only when you tap "scan"; receipts processed on the phone with ML Kit's bundled model (no upload); photos kept inside the encrypted app storage. | Step 4 |
 
+## Decisions that kept the permission count at zero
+
+- **Budget alerts** are shown inside the app instead of as phone
+  notifications (which need `POST_NOTIFICATIONS`). See LEARNING.md 2.2.
+- **Recurring bills** are created when the app opens or resumes instead of by
+  a background job or alarm. See LEARNING.md 2.3.
+
 ## Out of scope (we say it openly)
 
 - **A phone that is already fully compromised** (rooted by an attacker, or

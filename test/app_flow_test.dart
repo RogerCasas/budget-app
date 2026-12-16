@@ -47,4 +47,65 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('a budget near its limit shows an alert', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    // Database calls outside the widget tree must run in real async time:
+    // testWidgets uses a fake clock, on which they would never finish.
+    await tester.runAsync(() async {
+      final now = DateTime.now();
+      final food = (await db.watchCategories(TxKind.expense).first).firstWhere(
+        (c) => c.name == 'Groceries',
+      );
+      await db.setBudget(food.id, 10000);
+      await db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: 9000,
+          kind: TxKind.expense,
+          categoryId: food.id,
+          date: DateTime(now.year, now.month, 1),
+        ),
+      );
+    });
+
+    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('budgetAlerts')), findsOneWidget);
+    expect(find.textContaining('90 % of budget used'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a recurring bill set up today is added at once', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Recurring'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('addRecurring')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('amountField')), '800');
+    await tester.ensureVisible(find.text('Housing'));
+    await tester.tap(find.text('Housing'));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('saveRecurring')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('saveRecurring')));
+    await tester.pumpAndSettle();
+
+    // The form closed and the list shows the new rule.
+    expect(find.byKey(const Key('saveRecurring')), findsNothing);
+    expect(find.textContaining('Every month'), findsOneWidget);
+    final rows = await tester.runAsync(
+      () => db.watchMonth(DateTime.now()).first,
+    );
+    expect(rows!.single.transaction.amountCents, 80000);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

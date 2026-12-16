@@ -191,11 +191,146 @@ secret and must never be lost. See docs/RELEASING.md.
 
 ---
 
+## Step 2: budgets, alerts and recurring bills
+
+### 2.1 Budgets: one limit per category, same every month
+
+**Decision:** a `budgets` table whose primary key is the category id, with a
+`limit_cents` column. A category has at most one budget, and it applies to
+every month.
+
+- *Why:* that is how most people think ("300 € a month on groceries") and it
+  needs no monthly set-up.
+- *Alternatives:* a budget per category *per month* (more flexible, e.g. a
+  bigger December budget, but you have to fill it in every month; easy to add
+  later with a `month` column); one overall budget only (too coarse to tell
+  you *where* money goes); "envelope budgeting" with money carried over
+  between months (powerful but more to learn and to build).
+- `ON DELETE CASCADE`: if a category were ever deleted, its budget goes too.
+
+**The status query.** For each expense category we need its limit and what
+was spent this month. That is a `LEFT JOIN` (keep categories that have no
+budget) plus a sub-query that sums the month's expenses. We wrote it as SQL
+with `customSelect`, because it reads more clearly than the Dart query
+builder here. It is still safe: values are passed as bound `Variable`s, never
+pasted into the SQL text. `readsFrom` tells drift which tables to watch, so
+the result updates live like the other queries.
+
+### 2.2 Alerts: inside the app, no notification permission
+
+**Thresholds:** warning from **80 %** of the limit, "over" above **100 %**
+(green, orange and red bars). 80 % is a common choice in budgeting apps: early
+enough to react, late enough not to nag.
+
+**Where alerts show:**
+
+1. Right after saving an expense, a message such as "Groceries: 85 % of the
+   monthly budget used" (red if over).
+2. A banner on the Entries screen listing every category at 80 % or more.
+3. Coloured progress bars on the Budgets screen.
+
+**Decision: no phone notifications for now.** Notifications would need the
+`POST_NOTIFICATIONS` permission (Android 13+) and a plugin, and alerts that
+arrive when the app is closed would need background work or exact alarms
+(more permissions). Our rule is "no permission without a strong reason"
+(docs/SECURITY.md). Since a budget can only change when *you* add an expense
+in the app, the moment you need the alert is exactly when you are in the app.
+Notifications can be reconsidered later (e.g. "rent is due tomorrow").
+
+### 2.3 Recurring bills
+
+**Data:** a `recurring_rules` table: amount, kind, category, note, frequency
+(weekly, monthly, yearly), start date and `generated_count` (how many entries
+were already created). Transactions got a new nullable `recurring_id` column
+so we know which entries came from a rule.
+
+**Key idea: compute dates from the start, never from the last date.** If rent
+is due on the 31st and we stored "next date" and added one month each time,
+we would go 31 Jan → 28 Feb → 28 Mar → 28 Apr... and lose the 31st forever.
+Instead occurrence *n* is "start date + n months", clamped to the last day of
+short months: 31 Jan, 28 Feb, **31 Mar**, 30 Apr. Same for 29 February in
+yearly rules. Weekly rules add calendar days, not 7 × 24 hours, so a
+daylight-saving change does not shift the time. This lives in
+`lib/data/recurrence.dart`, a small pure function with its own tests.
+
+**When entries are created:** when the app starts and every time it comes
+back to the foreground (`AppLifecycleListener`), `generateDueRecurring`
+creates every occurrence up to today, so after two weeks without opening the
+app all missed bills appear at once.
+
+- *Alternative:* a background job (Android WorkManager) that runs daily even
+  when the app is closed. Rejected for now: more code, battery use and
+  permissions, for no visible benefit, because you only see entries when the
+  app is open anyway.
+- **Database transaction:** all inserts and the counter update happen inside
+  `transaction(...)`. If the app crashed halfway, SQLite rolls everything
+  back, so a bill can never be added twice or half-counted. Running it twice
+  in a row adds nothing the second time (it is *idempotent*), which a test
+  checks.
+- **Editing:** amount, category and name can change at any time and affect
+  future entries only. Start date and frequency are locked once entries
+  exist, because they define which dates were already created.
+- **Deleting a rule keeps past entries** (`ON DELETE SET NULL` on
+  `recurring_id`): stopping Netflix should not erase what you already paid.
+
+### 2.4 Database migration (v1 → v2)
+
+Phones that installed step 1 have a version 1 database with real data. The
+new version must upgrade it in place without losing anything.
+
+- `schemaVersion` went from 1 to 2. When drift opens a v1 file it runs
+  `onUpgrade`, which creates the two new tables and adds the new column.
+- We used drift's **make-migrations** tool (`dart run drift_dev
+  make-migrations`, configured in `build.yaml`). It saves a JSON snapshot of
+  each schema version in `drift_schemas/`, generates `database.steps.dart`
+  (the `stepByStep` helper, which gives each step the *old* schema, so a
+  migration never accidentally relies on a column added later), and
+  generates tests.
+- `test/drift/app/migration_test.dart` creates a real v1 database with a
+  category and an entry, upgrades it, checks the final schema matches what a
+  fresh install would create, and checks the data is unchanged.
+- Only adding tables and columns is the easy kind of migration. Changing a
+  column type would need copying data into a new table; drift has helpers.
+
+### 2.5 Screens
+
+- A **bottom navigation bar** with three tabs: Entries, Budgets, Recurring.
+  `IndexedStack` keeps each tab alive, so switching tabs keeps scroll position
+  and state.
+- Shared form pieces (amount field, expense/income switch, category chips,
+  delete confirmation) moved to `lib/ui/form_fields.dart`, so the entry form
+  and the recurring form behave the same and validation lives in one place.
+- A bug the tests caught: each tab has a floating "+" button, and Flutter
+  animates such buttons between screens using a "hero tag". Two buttons with
+  the same default tag in one screen crash the transition, so each now has
+  its own tag.
+
+### 2.6 Tests added
+
+- `recurrence_test.dart`: 31st of the month, year end, 29 February, daylight
+  saving.
+- `database_test.dart`: budget levels exactly at 80 %, 100 % and 100,01 %;
+  updating and removing a budget; missed recurring entries created once and
+  only once; deleting a rule keeps its entries.
+- `migration_test.dart`: v1 → v2 schema and data.
+- `app_flow_test.dart`: the budget banner appears at 90 %; creating a monthly
+  bill through the screens adds today's entry.
+
+**Testing lesson:** widget tests run on a fake clock so animations finish
+instantly. Database work started directly by the test (not by a button)
+uses real timers and never finishes on that fake clock, which made a test
+hang. The fix is `tester.runAsync(...)` around such calls.
+
+---
+
 ## Glossary
 
 - **APK:** the Android app package file.
 - **CI (continuous integration):** automatic checks on every push.
 - **Foreign key:** a column that must match an id in another table.
+- **Idempotent:** doing it twice has the same effect as doing it once.
+- **Database transaction:** a group of changes that are saved all together
+  or not at all.
 - **Keystore (Android):** system service that keeps cryptographic keys out of
   apps' reach.
 - **Migration:** code that upgrades an existing database to a new structure.

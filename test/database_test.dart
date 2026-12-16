@@ -93,6 +93,103 @@ void main() {
     expect(await db.watchMonth(DateTime(2026, 12)).first, isEmpty);
   });
 
+  group('budgets', () {
+    test('status shows limit, spending and alert level', () async {
+      final cats = await db.watchCategories(TxKind.expense).first;
+      final food = cats.firstWhere((c) => c.name == 'Groceries');
+      await db.setBudget(food.id, 10000); // 100 €
+      Future<void> spend(int cents) => db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: cents,
+          kind: TxKind.expense,
+          categoryId: food.id,
+          date: DateTime(2026, 12, 10),
+        ),
+      );
+      Future<BudgetStatus> status() async =>
+          (await db.watchBudgetStatus(DateTime(2026, 12)).first).firstWhere(
+            (s) => s.category.id == food.id,
+          );
+
+      await spend(5000);
+      expect((await status()).level, BudgetLevel.ok);
+      await spend(3000); // 80 €: warning starts exactly at 80 %
+      expect((await status()).level, BudgetLevel.warning);
+      await spend(2000); // 100 €: still within budget
+      expect((await status()).level, BudgetLevel.warning);
+      await spend(1); // 100,01 €: over
+      final s = await status();
+      expect(s.level, BudgetLevel.over);
+      expect(s.spentCents, 10001);
+      expect(s.limitCents, 10000);
+
+      // Other months and categories without budget are not affected.
+      final jan = await db.watchBudgetStatus(DateTime(2027, 1)).first;
+      expect(jan.firstWhere((s) => s.category.id == food.id).spentCents, 0);
+    });
+
+    test('setBudget updates and removes', () async {
+      final food = (await db.watchCategories(TxKind.expense).first).first;
+      await db.setBudget(food.id, 100);
+      await db.setBudget(food.id, 200);
+      var s = (await db.watchBudgetStatus(DateTime(2026, 12)).first).firstWhere(
+        (s) => s.category.id == food.id,
+      );
+      expect(s.limitCents, 200);
+      await db.setBudget(food.id, null);
+      s = (await db.watchBudgetStatus(DateTime(2026, 12)).first).firstWhere(
+        (s) => s.category.id == food.id,
+      );
+      expect(s.limitCents, isNull);
+      expect(s.level, BudgetLevel.ok);
+    });
+  });
+
+  group('recurring', () {
+    test('creates every missed entry once, and only once', () async {
+      final housing = (await db.watchCategories(TxKind.expense).first)
+          .firstWhere((c) => c.name == 'Housing');
+      await db.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: 80000,
+          kind: TxKind.expense,
+          categoryId: housing.id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2026, 10, 31),
+        ),
+      );
+
+      // Opening the app on 15 Dec: Oct 31, Nov 30 are due; Dec 31 is not.
+      expect(await db.generateDueRecurring(DateTime(2026, 12, 15)), 2);
+      // Opening again the same day adds nothing.
+      expect(await db.generateDueRecurring(DateTime(2026, 12, 15, 20)), 0);
+      // On 31 Dec the December rent is added.
+      expect(await db.generateDueRecurring(DateTime(2026, 12, 31, 8)), 1);
+
+      final nov = await db.watchMonth(DateTime(2026, 11)).first;
+      expect(nov.single.transaction.date, DateTime(2026, 11, 30));
+      expect(nov.single.transaction.recurringId, isNotNull);
+    });
+
+    test('deleting a rule keeps the entries it created', () async {
+      final cat = (await db.watchCategories(TxKind.income).first).first;
+      final id = await db.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: 200000,
+          kind: TxKind.income,
+          categoryId: cat.id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2026, 12, 1),
+        ),
+      );
+      await db.generateDueRecurring(DateTime(2026, 12, 2));
+      await db.deleteRecurring(id);
+      final rows = await db.watchMonth(DateTime(2026, 12)).first;
+      expect(rows.single.transaction.recurringId, isNull);
+      expect(await db.watchRecurring().first, isEmpty);
+    });
+  });
+
   group('encryption', () {
     test('the bundled SQLite supports encryption', () {
       final raw = sqlite3.openInMemory();

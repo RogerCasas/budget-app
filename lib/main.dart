@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
 import 'data/open_database.dart';
-import 'ui/home_screen.dart';
+import 'ui/app_shell.dart';
 
 Future<void> main() async {
   // Plugins (secure storage, file paths) need the Flutter engine running.
@@ -61,7 +61,7 @@ class _BudgetAppState extends State<BudgetApp> {
               body: Center(child: CircularProgressIndicator()),
             );
           }
-          return HomeScreen(db: snap.data!);
+          return AppShell(db: snap.data!);
         },
       ),
     );
