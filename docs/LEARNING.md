@@ -532,6 +532,13 @@ include, so R8 stopped with "missing class". `android/app/proguard-rules.pro`
 tells R8 (`-dontwarn`) that those classes are intentionally absent; the app
 only ever asks for the Latin recogniser. This only showed up in the release
 APK build on GitHub, which is why CI builds a real APK and not just tests.
+A second failure followed: Android **lint** (a tool that looks for common
+Android mistakes during release builds) crashed inside the image_picker
+plugin with an error in lint's own code. That is a tool bug, not a problem
+in the app, so we turned off lint's release-build check
+(`checkReleaseBuilds = false`, with a comment to re-enable it later). Our
+Dart code is still checked by `flutter analyze`.
+
 Lesson: wait for every check before merging.
 
 What is *not* tested automatically: the real camera hand-off and ML Kit on a

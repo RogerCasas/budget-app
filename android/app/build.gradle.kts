@@ -43,6 +43,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // Android lint's "vital" check crashes inside the image_picker plugin
+    // with a NoSuchMethodError in lint's own Java parser (a bug in the lint
+    // tool, not in our code or the plugin's). Turning off this check for
+    // release builds is the standard workaround. Our own code is still
+    // checked by `flutter analyze` in CI. Re-enable when lint is fixed.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     signingConfigs {
         if (releaseStoreFile != null) {
             create("release") {
