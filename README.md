@@ -7,9 +7,9 @@ A free, private budget and expense tracker for Android, built with Flutter.
 - **Fast entry:** amount, category, save. Income and expenses, month by month.
 - **Open source:** anyone can read the code and check what it does.
 
-Status: early development (step 4 of the [roadmap](docs/ROADMAP.md)).
+Status: early development (step 5 of the [roadmap](docs/ROADMAP.md)).
 
-## Install on your Android phone
+## Install on your Android phone (Android 9 or newer)
 
 1. Open the latest successful run under the repository's **Actions** tab
    ("CI" workflow) and download the `budget-app-apk` artifact (a zip file).

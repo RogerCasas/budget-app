@@ -77,13 +77,20 @@ jobs:
           BUDGET_KEY_PASSWORD: ${{ secrets.BUDGET_KEY_PASSWORD }}
         run: flutter build apk --release
 
-      - name: APK must not request network or other permissions
+      - name: APK must not request network or other unexpected permissions
         run: |
           AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           "$AAPT2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
-          # Allowed: only the app's own internal signature permission that
-          # AndroidX adds (…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION).
-          if grep -E "uses-permission" perms.txt | grep -v "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"; then
+          # Allowed (each justified in docs/SECURITY.md):
+          # - the app's own internal signature permission AndroidX adds
+          #   (…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION);
+          # - USE_BIOMETRIC (app lock; USE_FINGERPRINT is its old name that
+          #   AndroidX may add for older Android versions).
+          # Anything else, INTERNET above all, fails the build.
+          if grep -E "uses-permission" perms.txt \
+            | grep -v -e "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" \
+                      -e "'android.permission.USE_BIOMETRIC'" \
+                      -e "'android.permission.USE_FINGERPRINT'"; then
             echo "::error::The APK requests a permission. Justify it in docs/SECURITY.md and update this check."
             exit 1
           fi

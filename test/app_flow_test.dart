@@ -6,12 +6,14 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers.dart';
+
 void main() {
   testWidgets('add an expense and see it in the month list', (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: noLock()));
     await tester.pumpAndSettle();
     expect(find.text('No entries this month yet.'), findsOneWidget);
 
@@ -36,7 +38,7 @@ void main() {
   testWidgets('an invalid amount is rejected', (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: noLock()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('addButton')));
     await tester.pumpAndSettle();
@@ -69,7 +71,7 @@ void main() {
       );
     });
 
-    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: noLock()));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('budgetAlerts')), findsOneWidget);
     expect(find.textContaining('90 % of budget used'), findsOneWidget);
@@ -81,7 +83,7 @@ void main() {
   testWidgets('a recurring bill set up today is added at once', (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: noLock()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Recurring'));
@@ -136,7 +138,7 @@ void main() {
       );
     });
 
-    await tester.pumpWidget(BudgetApp(openDb: () async => db));
+    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: noLock()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Charts'));
     await tester.pumpAndSettle();

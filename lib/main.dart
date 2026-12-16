@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
 import 'data/open_database.dart';
+import 'services/app_lock.dart';
 import 'ui/app_shell.dart';
+import 'ui/lock_gate.dart';
 
 Future<void> main() async {
   // Plugins (secure storage, file paths) need the Flutter engine running.
@@ -13,10 +15,13 @@ Future<void> main() async {
 }
 
 class BudgetApp extends StatefulWidget {
-  const BudgetApp({super.key, this.openDb = openAppDatabase});
+  const BudgetApp({super.key, this.openDb = openAppDatabase, this.lock});
 
   /// How to get the database. Tests pass an in-memory one.
   final Future<AppDatabase> Function() openDb;
+
+  /// The app lock. Tests pass one with a fake fingerprint check.
+  final LockController? lock;
 
   @override
   State<BudgetApp> createState() => _BudgetAppState();
@@ -25,6 +30,9 @@ class BudgetApp extends StatefulWidget {
 class _BudgetAppState extends State<BudgetApp> {
   // Opened once and kept: build() can run many times.
   late final Future<AppDatabase> _db = widget.openDb();
+  late final LockController _lock =
+      widget.lock ??
+      LockController(authenticator: Authenticator(), settings: LockSettings());
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +69,10 @@ class _BudgetAppState extends State<BudgetApp> {
               body: Center(child: CircularProgressIndicator()),
             );
           }
-          return AppShell(db: snap.data!);
+          return LockGate(
+            controller: _lock,
+            child: AppShell(db: snap.data!, lock: _lock),
+          );
         },
       ),
     );

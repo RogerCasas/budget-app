@@ -7,11 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
+import 'lock_gate.dart';
+import 'settings_screen.dart';
 import 'transaction_form.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.db});
+  const HomeScreen({super.key, required this.db, required this.lock});
   final AppDatabase db;
+  final LockController lock;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,6 +55,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            key: const Key('settingsButton'),
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    SettingsScreen(db: widget.db, lock: widget.lock),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
