@@ -56,6 +56,11 @@ android {
 
     buildTypes {
         release {
+            // Extra shrinker rules (see the file for why).
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Without a release key we fall back to the debug key so local
             // test builds still work. Such APKs are for testing only: each
             // machine has a different debug key, so they cannot update each

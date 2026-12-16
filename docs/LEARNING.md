@@ -525,6 +525,15 @@ you check, pick a category and save. Anything not found is left as it was.
 - `scan_flow_test.dart`: with a fake scanner, the Scan button fills amount,
   date and note; an unreadable receipt leaves the form empty with a message.
 
+**A build failure we hit.** Release builds run **R8**, a tool that shrinks
+the app by deleting unused code. The ML Kit plugin refers to Chinese,
+Devanagari, Japanese and Korean recognisers that we deliberately do not
+include, so R8 stopped with "missing class". `android/app/proguard-rules.pro`
+tells R8 (`-dontwarn`) that those classes are intentionally absent; the app
+only ever asks for the Latin recogniser. This only showed up in the release
+APK build on GitHub, which is why CI builds a real APK and not just tests.
+Lesson: wait for every check before merging.
+
 What is *not* tested automatically: the real camera hand-off and ML Kit on a
 phone. Those need a device, so they are checked by hand with the APK.
 
