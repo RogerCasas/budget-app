@@ -2146,6 +2146,18 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _percentBpMeta = const VerificationMeta(
+    'percentBp',
+  );
+  @override
+  late final GeneratedColumn<int> percentBp = GeneratedColumn<int>(
+    'percent_bp',
+    aliasedName,
+    true,
+    check: () => const CustomExpression<bool>('percent_bp BETWEEN 1 AND 10000'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     syncId,
@@ -2153,6 +2165,7 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     deleted,
     categoryId,
     limitCents,
+    percentBp,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2198,6 +2211,12 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     } else if (isInserting) {
       context.missing(_limitCentsMeta);
     }
+    if (data.containsKey('percent_bp')) {
+      context.handle(
+        _percentBpMeta,
+        percentBp.isAcceptableOrUnknown(data['percent_bp']!, _percentBpMeta),
+      );
+    }
     return context;
   }
 
@@ -2227,6 +2246,10 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
         DriftSqlType.int,
         data['${effectivePrefix}limit_cents'],
       )!,
+      percentBp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}percent_bp'],
+      ),
     );
   }
 
@@ -2242,12 +2265,19 @@ class Budget extends DataClass implements Insertable<Budget> {
   final bool deleted;
   final int categoryId;
   final int limitCents;
+
+  /// Schema v6: a budget as a share of the month's income, in hundredths
+  /// of a percent (10 % = 1000). Null means a fixed budget of [limitCents].
+  /// For a percentage budget, limitCents keeps the amount it was worth
+  /// when saved, so a device with an older app still has a sensible limit.
+  final int? percentBp;
   const Budget({
     required this.syncId,
     required this.changedAt,
     required this.deleted,
     required this.categoryId,
     required this.limitCents,
+    this.percentBp,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2257,6 +2287,9 @@ class Budget extends DataClass implements Insertable<Budget> {
     map['deleted'] = Variable<bool>(deleted);
     map['category_id'] = Variable<int>(categoryId);
     map['limit_cents'] = Variable<int>(limitCents);
+    if (!nullToAbsent || percentBp != null) {
+      map['percent_bp'] = Variable<int>(percentBp);
+    }
     return map;
   }
 
@@ -2267,6 +2300,9 @@ class Budget extends DataClass implements Insertable<Budget> {
       deleted: Value(deleted),
       categoryId: Value(categoryId),
       limitCents: Value(limitCents),
+      percentBp: percentBp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(percentBp),
     );
   }
 
@@ -2281,6 +2317,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       deleted: serializer.fromJson<bool>(json['deleted']),
       categoryId: serializer.fromJson<int>(json['categoryId']),
       limitCents: serializer.fromJson<int>(json['limitCents']),
+      percentBp: serializer.fromJson<int?>(json['percentBp']),
     );
   }
   @override
@@ -2292,6 +2329,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       'deleted': serializer.toJson<bool>(deleted),
       'categoryId': serializer.toJson<int>(categoryId),
       'limitCents': serializer.toJson<int>(limitCents),
+      'percentBp': serializer.toJson<int?>(percentBp),
     };
   }
 
@@ -2301,12 +2339,14 @@ class Budget extends DataClass implements Insertable<Budget> {
     bool? deleted,
     int? categoryId,
     int? limitCents,
+    Value<int?> percentBp = const Value.absent(),
   }) => Budget(
     syncId: syncId ?? this.syncId,
     changedAt: changedAt ?? this.changedAt,
     deleted: deleted ?? this.deleted,
     categoryId: categoryId ?? this.categoryId,
     limitCents: limitCents ?? this.limitCents,
+    percentBp: percentBp.present ? percentBp.value : this.percentBp,
   );
   Budget copyWithCompanion(BudgetsCompanion data) {
     return Budget(
@@ -2319,6 +2359,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       limitCents: data.limitCents.present
           ? data.limitCents.value
           : this.limitCents,
+      percentBp: data.percentBp.present ? data.percentBp.value : this.percentBp,
     );
   }
 
@@ -2329,14 +2370,21 @@ class Budget extends DataClass implements Insertable<Budget> {
           ..write('changedAt: $changedAt, ')
           ..write('deleted: $deleted, ')
           ..write('categoryId: $categoryId, ')
-          ..write('limitCents: $limitCents')
+          ..write('limitCents: $limitCents, ')
+          ..write('percentBp: $percentBp')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(syncId, changedAt, deleted, categoryId, limitCents);
+  int get hashCode => Object.hash(
+    syncId,
+    changedAt,
+    deleted,
+    categoryId,
+    limitCents,
+    percentBp,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2345,7 +2393,8 @@ class Budget extends DataClass implements Insertable<Budget> {
           other.changedAt == this.changedAt &&
           other.deleted == this.deleted &&
           other.categoryId == this.categoryId &&
-          other.limitCents == this.limitCents);
+          other.limitCents == this.limitCents &&
+          other.percentBp == this.percentBp);
 }
 
 class BudgetsCompanion extends UpdateCompanion<Budget> {
@@ -2354,12 +2403,14 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   final Value<bool> deleted;
   final Value<int> categoryId;
   final Value<int> limitCents;
+  final Value<int?> percentBp;
   const BudgetsCompanion({
     this.syncId = const Value.absent(),
     this.changedAt = const Value.absent(),
     this.deleted = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.limitCents = const Value.absent(),
+    this.percentBp = const Value.absent(),
   });
   BudgetsCompanion.insert({
     this.syncId = const Value.absent(),
@@ -2367,6 +2418,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     this.deleted = const Value.absent(),
     this.categoryId = const Value.absent(),
     required int limitCents,
+    this.percentBp = const Value.absent(),
   }) : limitCents = Value(limitCents);
   static Insertable<Budget> custom({
     Expression<String>? syncId,
@@ -2374,6 +2426,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     Expression<bool>? deleted,
     Expression<int>? categoryId,
     Expression<int>? limitCents,
+    Expression<int>? percentBp,
   }) {
     return RawValuesInsertable({
       if (syncId != null) 'sync_id': syncId,
@@ -2381,6 +2434,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
       if (deleted != null) 'deleted': deleted,
       if (categoryId != null) 'category_id': categoryId,
       if (limitCents != null) 'limit_cents': limitCents,
+      if (percentBp != null) 'percent_bp': percentBp,
     });
   }
 
@@ -2390,6 +2444,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     Value<bool>? deleted,
     Value<int>? categoryId,
     Value<int>? limitCents,
+    Value<int?>? percentBp,
   }) {
     return BudgetsCompanion(
       syncId: syncId ?? this.syncId,
@@ -2397,6 +2452,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
       deleted: deleted ?? this.deleted,
       categoryId: categoryId ?? this.categoryId,
       limitCents: limitCents ?? this.limitCents,
+      percentBp: percentBp ?? this.percentBp,
     );
   }
 
@@ -2418,6 +2474,9 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     if (limitCents.present) {
       map['limit_cents'] = Variable<int>(limitCents.value);
     }
+    if (percentBp.present) {
+      map['percent_bp'] = Variable<int>(percentBp.value);
+    }
     return map;
   }
 
@@ -2428,7 +2487,8 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
           ..write('changedAt: $changedAt, ')
           ..write('deleted: $deleted, ')
           ..write('categoryId: $categoryId, ')
-          ..write('limitCents: $limitCents')
+          ..write('limitCents: $limitCents, ')
+          ..write('percentBp: $percentBp')
           ..write(')'))
         .toString();
   }
@@ -4353,6 +4413,7 @@ typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
   Value<bool> deleted,
   Value<int> categoryId,
   required int limitCents,
+  Value<int?> percentBp,
 });
 typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
   Value<String> syncId,
@@ -4360,6 +4421,7 @@ typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
   Value<bool> deleted,
   Value<int> categoryId,
   Value<int> limitCents,
+  Value<int?> percentBp,
 });
 
 final class $$BudgetsTableReferences
@@ -4410,6 +4472,11 @@ class $$BudgetsTableFilterComposer
 
   ColumnFilters<int> get limitCents => $composableBuilder(
     column: $table.limitCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get percentBp => $composableBuilder(
+    column: $table.percentBp,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4466,6 +4533,11 @@ class $$BudgetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get percentBp => $composableBuilder(
+    column: $table.percentBp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4512,6 +4584,9 @@ class $$BudgetsTableAnnotationComposer
     column: $table.limitCents,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get percentBp =>
+      $composableBuilder(column: $table.percentBp, builder: (column) => column);
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -4570,12 +4645,14 @@ class $$BudgetsTableTableManager
                 Value<bool> deleted = const Value.absent(),
                 Value<int> categoryId = const Value.absent(),
                 Value<int> limitCents = const Value.absent(),
+                Value<int?> percentBp = const Value.absent(),
               }) => BudgetsCompanion(
                 syncId: syncId,
                 changedAt: changedAt,
                 deleted: deleted,
                 categoryId: categoryId,
                 limitCents: limitCents,
+                percentBp: percentBp,
               ),
           createCompanionCallback:
               ({
@@ -4584,12 +4661,14 @@ class $$BudgetsTableTableManager
                 Value<bool> deleted = const Value.absent(),
                 Value<int> categoryId = const Value.absent(),
                 required int limitCents,
+                Value<int?> percentBp = const Value.absent(),
               }) => BudgetsCompanion.insert(
                 syncId: syncId,
                 changedAt: changedAt,
                 deleted: deleted,
                 categoryId: categoryId,
                 limitCents: limitCents,
+                percentBp: percentBp,
               ),
           withReferenceMapper: (p0) => p0
               .map(

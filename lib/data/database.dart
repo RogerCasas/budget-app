@@ -111,6 +111,14 @@ class Budgets extends Table with SyncColumns {
   IntColumn get limitCents =>
       integer().check(const CustomExpression<bool>('limit_cents > 0'))();
 
+  /// Schema v6: a budget as a share of the month's income, in hundredths
+  /// of a percent (10 % = 1000). Null means a fixed budget of [limitCents].
+  /// For a percentage budget, limitCents keeps the amount it was worth
+  /// when saved, so a device with an older app still has a sensible limit.
+  IntColumn get percentBp => integer().nullable().check(
+    const CustomExpression<bool>('percent_bp BETWEEN 1 AND 10000'),
+  )();
+
   @override
   Set<Column> get primaryKey => {categoryId};
 }
@@ -161,20 +169,37 @@ class SyncMeta extends Table {
 
 /// One expense category with its budget (if any) and what was spent.
 class BudgetStatus {
-  BudgetStatus(this.category, this.limitCents, this.spentCents);
+  BudgetStatus(
+    this.category,
+    this.limitCents,
+    this.spentCents, {
+    this.percentBp,
+  });
   final Category category;
 
-  /// Null when the category has no budget.
+  /// Null when the category has no budget. For a percentage budget, the
+  /// month's amount (0 while the month has no income).
   final int? limitCents;
   final int spentCents;
 
+  /// Set for a percentage budget: 1000 = 10 %.
+  final int? percentBp;
+
   /// Spent as a fraction of the limit (0.85 = 85 %), or null without budget.
-  double? get ratio => limitCents == null ? null : spentCents / limitCents!;
+  double? get ratio => limitCents == null
+      ? null
+      : limitCents! <= 0
+      ? 0
+      : spentCents / limitCents!;
 
   BudgetLevel get level => levelFor(spentCents, limitCents);
 
   static BudgetLevel levelFor(int spentCents, int? limitCents) {
-    if (limitCents == null || spentCents < limitCents * warnRatio) {
+    // A limit of 0 is a percentage budget in a month without income yet:
+    // no alerts, rather than "over budget" on the first coffee.
+    if (limitCents == null ||
+        limitCents <= 0 ||
+        spentCents < limitCents * warnRatio) {
       return BudgetLevel.ok;
     }
     return spentCents <= limitCents ? BudgetLevel.warning : BudgetLevel.over;
@@ -230,7 +255,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump this and add a step in [migration] whenever a table changes.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -358,6 +383,12 @@ class AppDatabase extends _$AppDatabase {
           schema.recurringRules,
           schema.recurringRules.ruleWeekday,
         );
+      },
+      // GOAL: budgets can be a percentage of income.
+      // HOW:  one new nullable column; existing budgets get NULL = fixed.
+      // RESULT: existing budgets are unchanged.
+      from5To6: (m, schema) async {
+        await m.addColumn(schema.budgets, schema.budgets.percentBp);
       },
     ),
     // SQLite does not enforce foreign keys unless asked, per connection.
@@ -531,13 +562,15 @@ class AppDatabase extends _$AppDatabase {
   // GOAL: for every active expense category, its budget and the month's
   //       spending, as one live list.
   // HOW:  a hand-written SQL query (drift still binds the parameters
-  //       safely and knows which tables to watch via `readsFrom`).
+  //       safely and knows which tables to watch via `readsFrom`). For
+  //       percentage budgets, the limit is computed from the month's income
+  //       (see monthIncomeForBudgets).
   // RESULT: the budgets screen and the home banner rebuild after every save.
   Stream<List<BudgetStatus>> watchBudgetStatus(DateTime month) {
     final (start, end) = _monthRange(month);
     return customSelect(
       '''
-      SELECT c.*, b.limit_cents AS budget_limit,
+      SELECT c.*, b.limit_cents AS budget_limit, b.percent_bp AS budget_pct,
         COALESCE((SELECT SUM(t.amount_cents) FROM transactions t
                   WHERE t.category_id = c.id AND t.kind = ? AND t.deleted = 0
                     AND t.date >= ? AND t.date < ?), 0) AS spent
@@ -552,24 +585,87 @@ class AppDatabase extends _$AppDatabase {
         Variable.withDateTime(end),
         Variable.withInt(TxKind.expense.index),
       ],
-      readsFrom: {categories, budgets, transactions},
-    ).watch().map(
-      (rows) => [
+      readsFrom: {categories, budgets, transactions, recurringRules},
+    ).watch().asyncMap((rows) async {
+      final hasPercent = rows.any(
+        (r) => r.readNullable<int>('budget_pct') != null,
+      );
+      final income = hasPercent ? await monthIncomeForBudgets(month) : 0;
+      return [
         for (final r in rows)
-          BudgetStatus(
+          _status(
             categories.map(r.data),
             r.readNullable<int>('budget_limit'),
+            r.readNullable<int>('budget_pct'),
             r.read<int>('spent'),
+            income,
           ),
-      ],
+      ];
+    });
+  }
+
+  BudgetStatus _status(
+    Category c,
+    int? limit,
+    int? percentBp,
+    int spent,
+    int income,
+  ) {
+    if (limit == null || percentBp == null) {
+      return BudgetStatus(c, limit, spent);
+    }
+    return BudgetStatus(
+      c,
+      percentOf(income, percentBp),
+      spent,
+      percentBp: percentBp,
     );
+  }
+
+  // GOAL: the income a percentage budget is a share of.
+  // HOW:  income entries already in this month, plus recurring income still
+  //       due later this month (a salary on the last Friday). Without the
+  //       second part, a budget would be 0 until payday.
+  // RESULT: "Invest 10 %" shows its full amount from the 1st of the month.
+  Future<int> monthIncomeForBudgets(DateTime month) async {
+    final (start, end) = _monthRange(month);
+    final booked = await customSelect(
+      'SELECT COALESCE(SUM(amount_cents), 0) AS s FROM transactions '
+      'WHERE kind = ? AND deleted = 0 AND date >= ? AND date < ?',
+      variables: [
+        Variable.withInt(TxKind.income.index),
+        Variable.withDateTime(start),
+        Variable.withDateTime(end),
+      ],
+      readsFrom: {transactions},
+    ).getSingle();
+    var total = booked.read<int>('s');
+    final rules =
+        await (select(recurringRules)..where(
+              (r) =>
+                  r.deleted.equals(false) & r.kind.equalsValue(TxKind.income),
+            ))
+            .get();
+    for (final rule in rules) {
+      // Entries from generatedCount on are not created yet.
+      for (var n = rule.generatedCount; ; n++) {
+        final d = rule.dateOf(n);
+        if (!d.isBefore(end)) break;
+        if (!d.isBefore(start)) total += rule.amountCents;
+      }
+    }
+    return total;
   }
 
   /// Sets a category's monthly budget, or removes it when [limitCents] is
   /// null.
   ///
   /// Removing only marks the budget deleted, so the other device learns it.
-  Future<void> setBudget(int categoryId, int? limitCents) async {
+  Future<void> setBudget(
+    int categoryId,
+    int? limitCents, {
+    int? percentBp,
+  }) async {
     final changedAt = await stamp();
     if (limitCents == null) {
       await (update(budgets)..where(
@@ -589,6 +685,7 @@ class AppDatabase extends _$AppDatabase {
         BudgetsCompanion.insert(
           categoryId: Value(categoryId),
           limitCents: limitCents,
+          percentBp: Value(percentBp),
           // One budget per category, on every device: derive the id from
           // the category's, so two devices setting one merge into one row.
           syncId: Value('budget:${category.syncId}'),
@@ -836,3 +933,6 @@ extension RecurringRuleDates on RecurringRule {
     weekday: ruleWeekday ?? DateTime.friday,
   );
 }
+
+/// [percentBp] of [cents] (1000 = 10 %), rounded to the nearest cent.
+int percentOf(int cents, int percentBp) => (cents * percentBp + 5000) ~/ 10000;

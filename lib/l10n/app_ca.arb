@@ -183,5 +183,13 @@
   "ruleWeekdayLabel": "Dia de la setmana",
   "startingFromLabel": "A partir de",
   "firstEntryOn": "Primer moviment: {date}",
-  "frequencyWithRule": "{frequency} ({rule})"
+  "frequencyWithRule": "{frequency} ({rule})",
+  "budgetAmountMode": "Import",
+  "budgetPercentMode": "% d'ingressos",
+  "percentLabel": "Percentatge dels ingressos del mes",
+  "percentInvalid": "Escriu un percentatge del 0,01 al 100",
+  "percentPreview": "{amount} aquest mes, de {income} d'ingressos",
+  "percentHelp": "Tots els ingressos del mes, inclosos els periòdics que encara han d'arribar.",
+  "budgetNoIncomeYet": "Encara no hi ha ingressos aquest mes",
+  "categoryWithPercent": "{name} · {percent} %"
 }

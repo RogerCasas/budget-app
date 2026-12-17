@@ -491,5 +491,33 @@
         "type": "String"
       }
     }
+  },
+  "budgetAmountMode": "Amount",
+  "budgetPercentMode": "% of income",
+  "percentLabel": "Percentage of the month's income",
+  "percentInvalid": "Enter a percentage from 0.01 to 100",
+  "percentPreview": "{amount} this month, from {income} of income",
+  "@percentPreview": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "percentHelp": "All income of the month, including recurring income still to come.",
+  "budgetNoIncomeYet": "No income this month yet",
+  "categoryWithPercent": "{name} · {percent} %",
+  "@categoryWithPercent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
   }
 }

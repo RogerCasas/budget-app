@@ -146,6 +146,85 @@ void main() {
     });
   });
 
+  group('percentage budgets (feedback 3)', () {
+    test('percentOf rounds to the nearest cent', () {
+      expect(percentOf(250000, 1000), 25000); // 10 % of 2.500 €
+      expect(percentOf(333, 1000), 33); // 33,3 cents -> 33
+      expect(percentOf(335, 1000), 34); // 33,5 cents -> 34
+      expect(percentOf(0, 1000), 0);
+    });
+
+    test('a percentage budget follows all of the month\'s income', () async {
+      final leisure = (await db.watchCategories(TxKind.expense).first)
+          .firstWhere((c) => c.name == 'Leisure');
+      final incomeCats = await db.watchCategories(TxKind.income).first;
+      Future<void> earn(int cents, int cat, DateTime d) => db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: cents,
+          kind: TxKind.income,
+          categoryId: cat,
+          date: d,
+        ),
+      );
+      Future<BudgetStatus> status() async =>
+          (await db.watchBudgetStatus(DateTime(2026, 12)).first).firstWhere(
+            (s) => s.category.id == leisure.id,
+          );
+
+      await db.setBudget(leisure.id, 1, percentBp: 1000); // 10 %
+      // No income yet: limit 0 and no alarm, even after spending.
+      await db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: 500,
+          kind: TxKind.expense,
+          categoryId: leisure.id,
+          date: DateTime(2026, 12, 2),
+        ),
+      );
+      var s = await status();
+      expect(s.limitCents, 0);
+      expect(s.level, BudgetLevel.ok);
+      expect(s.percentBp, 1000);
+
+      // Salary plus a second income source: both count.
+      await earn(200000, incomeCats[0].id, DateTime(2026, 12, 1));
+      await earn(50000, incomeCats[1].id, DateTime(2026, 12, 5));
+      // Income from another month does not.
+      await earn(999900, incomeCats[0].id, DateTime(2026, 11, 30));
+      s = await status();
+      expect(s.limitCents, 25000); // 10 % of 2.500 €
+      expect(s.level, BudgetLevel.ok);
+    });
+
+    test('recurring income still to come this month counts', () async {
+      final leisure = (await db.watchCategories(TxKind.expense).first)
+          .firstWhere((c) => c.name == 'Leisure');
+      final salary = (await db.watchCategories(TxKind.income).first).first;
+      // Salary on the last Friday, set up in November: December's is
+      // not created yet on 10 December.
+      await db.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: 200000,
+          kind: TxKind.income,
+          categoryId: salary.id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2026, 11, 1),
+          dayRule: const Value(DayRule.lastWeekday),
+          ruleWeekday: const Value(DateTime.friday),
+        ),
+      );
+      await db.generateDueRecurring(DateTime(2026, 12, 10)); // November's
+      expect(await db.monthIncomeForBudgets(DateTime(2026, 12)), 200000);
+      // November: already booked, not counted twice.
+      expect(await db.monthIncomeForBudgets(DateTime(2026, 11)), 200000);
+
+      await db.setBudget(leisure.id, 1, percentBp: 1000);
+      final s = (await db.watchBudgetStatus(DateTime(2026, 12)).first)
+          .firstWhere((s) => s.category.id == leisure.id);
+      expect(s.limitCents, 20000);
+    });
+  });
+
   group('recurring', () {
     test('creates every missed entry once, and only once', () async {
       final housing = (await db.watchCategories(TxKind.expense).first)

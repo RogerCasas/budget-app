@@ -12,6 +12,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -299,4 +300,44 @@ void main() {
       );
     },
   );
+
+  // GOAL: existing budgets stay fixed amounts after v6's percentages.
+  test('migration from v5 to v6 keeps budgets as fixed amounts', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.categories, const [
+          v5.CategoriesData(
+            id: 1,
+            name: 'Leisure',
+            kind: 0,
+            iconKey: 'leisure',
+            colorValue: 0xFF000000,
+            archived: 0,
+            syncId: 'cat-1',
+            changedAt: '',
+            deleted: 0,
+          ),
+        ]);
+        batch.insertAll(oldDb.budgets, const [
+          v5.BudgetsData(
+            categoryId: 1,
+            limitCents: 20000,
+            syncId: 'budget:cat-1',
+            changedAt: '',
+            deleted: 0,
+          ),
+        ]);
+      },
+      validateItems: (newDb) async {
+        final b = (await newDb.select(newDb.budgets).get()).single;
+        expect(b.limitCents, 20000);
+        expect(b.percentBp, isNull);
+      },
+    );
+  });
 }

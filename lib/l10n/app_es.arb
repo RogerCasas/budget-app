@@ -183,5 +183,13 @@
   "ruleWeekdayLabel": "Día de la semana",
   "startingFromLabel": "A partir de",
   "firstEntryOn": "Primer movimiento: {date}",
-  "frequencyWithRule": "{frequency} ({rule})"
+  "frequencyWithRule": "{frequency} ({rule})",
+  "budgetAmountMode": "Importe",
+  "budgetPercentMode": "% de ingresos",
+  "percentLabel": "Porcentaje de los ingresos del mes",
+  "percentInvalid": "Escribe un porcentaje del 0,01 al 100",
+  "percentPreview": "{amount} este mes, de {income} de ingresos",
+  "percentHelp": "Todos los ingresos del mes, incluidos los periódicos que aún han de llegar.",
+  "budgetNoIncomeYet": "Aún no hay ingresos este mes",
+  "categoryWithPercent": "{name} · {percent} %"
 }
