@@ -423,4 +423,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catOtherIncome => 'Other income';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get licenses => 'Open-source licenses';
+
+  @override
+  String get licensesSubtitle =>
+      'Free and open source, under the Apache 2.0 license.';
 }

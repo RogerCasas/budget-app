@@ -809,6 +809,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other income'**
   String get catOtherIncome;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get licenses;
+
+  /// No description provided for @licensesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and open source, under the Apache 2.0 license.'**
+  String get licensesSubtitle;
 }
 
 class _AppLocalizationsDelegate

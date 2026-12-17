@@ -425,4 +425,14 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get catOtherIncome => 'Altres ingressos';
+
+  @override
+  String get about => 'Quant a';
+
+  @override
+  String get licenses => 'Llicències de codi obert';
+
+  @override
+  String get licensesSubtitle =>
+      'Gratuïta i de codi obert, amb llicència Apache 2.0.';
 }

@@ -809,6 +809,36 @@ dialog's "reason" text is likewise passed in from the screen.
 3. Use it in the screen. Commit the ARB files and the regenerated
    `lib/l10n/app_localizations*.dart`.
 
+## Step 5c: choosing a license
+
+**Why a license at all.** By law, whoever writes code owns its copyright
+automatically. A public repository *without* a license is "all rights
+reserved": people may look at the code, but have no right to copy, change or
+share it, not even friends installing the APK. A license is the owner's
+written permission, given once to everyone.
+
+**Options considered** (your choice: Apache 2.0):
+
+| License | In one line | Why / why not |
+|---|---|---|
+| MIT | Do anything, keep my name, no warranty | Shortest and most common; no patent clause |
+| **Apache 2.0** | Like MIT, plus a patent grant and "say what you changed" | Chosen: same freedom for friends and family, and contributors cannot later sue users over patents in code they gave |
+| GPL 3.0 | Copies and changed versions must stay open source | Stops closed forks, but the app uses Google's ML Kit, which is free but closed source; mixing GPL with it is a grey area |
+
+**What Apache 2.0 asks of anyone who redistributes the app:** include the
+license text, keep copyright notices, mark files they changed. It gives no
+warranty ("AS IS"), which protects you if a bug loses someone's data.
+
+**Our side of the deal.** The app ships other people's libraries (MIT, BSD,
+Apache), and their licenses also say "keep the notice". Flutter collects
+every package's LICENSE file at build time; Settings → *Open-source
+licenses* shows them all (Flutter's `showLicensePage`), with ours on top.
+
+**Files:** `LICENSE` (the standard, unmodified Apache 2.0 text, so GitHub
+recognises it and shows "Apache-2.0" on the repository page) and a License
+section in the README. Changing the license later is possible for future
+versions, but copies already shared keep the license they came with.
+
 ---
 
 ## Glossary

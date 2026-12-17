@@ -41,3 +41,11 @@ flutter run                   # with a phone connected by USB, or an emulator
 - [docs/SECURITY.md](docs/SECURITY.md): threat model and security rules.
 - [docs/LEARNING.md](docs/LEARNING.md): theory and the reasoning behind every decision.
 - [docs/RELEASING.md](docs/RELEASING.md): signing key and releases.
+
+## License
+
+Copyright 2026 Roger Casas. Licensed under the [Apache License 2.0](LICENSE):
+you may use, change and share this app freely, including in your own
+projects, as long as you keep the copyright and license notice and say what
+you changed. It comes with no warranty. The licenses of the libraries it
+uses are listed in the app under Settings → Open-source licenses.

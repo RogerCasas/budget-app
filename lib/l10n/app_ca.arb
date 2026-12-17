@@ -117,5 +117,8 @@
   "catEducation": "Formació",
   "catOther": "Altres",
   "catSalary": "Nòmina",
-  "catOtherIncome": "Altres ingressos"
+  "catOtherIncome": "Altres ingressos",
+  "about": "Quant a",
+  "licenses": "Llicències de codi obert",
+  "licensesSubtitle": "Gratuïta i de codi obert, amb llicència Apache 2.0."
 }
