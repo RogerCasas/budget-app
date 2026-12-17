@@ -435,4 +435,175 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firstDateLabel => 'Primera fecha';
+
+  @override
+  String get syncTitle => 'Sincronización';
+
+  @override
+  String get syncTile => 'Sincronizar con tus dispositivos';
+
+  @override
+  String get syncTileSubtitle =>
+      'Móvil y ordenadores en la misma wifi, cifrado';
+
+  @override
+  String syncListening(String address) {
+    return 'Deja esta pantalla abierta mientras tus otros dispositivos sincronizan. Este ordenador está en $address.';
+  }
+
+  @override
+  String get syncNoAddress =>
+      'Este ordenador no está conectado a una red doméstica.';
+
+  @override
+  String syncPortBusy(int port) {
+    return 'No se pueden esperar dispositivos en el puerto $port. ¿Tienes la app abierta dos veces?';
+  }
+
+  @override
+  String get syncPairPhone => 'Vincular un móvil';
+
+  @override
+  String get syncPairPhoneSubtitle => 'Muestra un código QR durante 2 minutos';
+
+  @override
+  String get syncPairComputer => 'Vincular con un ordenador';
+
+  @override
+  String get syncPairComputerPhone =>
+      'Haz una foto de su código QR o escribe su dirección';
+
+  @override
+  String get syncPairComputerTyped =>
+      'Escribe la dirección que muestra el otro ordenador';
+
+  @override
+  String get syncQrTitle => 'Haz una foto de este código con el móvil';
+
+  @override
+  String syncQrHelp(String address) {
+    return 'En el móvil: Ajustes › Sincronización › Vincular con un ordenador. O escribe allí esta dirección: $address';
+  }
+
+  @override
+  String syncExpiresIn(int seconds) {
+    return 'El código funciona $seconds segundos más';
+  }
+
+  @override
+  String get syncExpired => 'El código ha caducado.';
+
+  @override
+  String get syncNewCode => 'Nuevo código';
+
+  @override
+  String syncConfirmTitle(String name) {
+    return '¿Vincular con $name?';
+  }
+
+  @override
+  String syncConfirmBody(String name) {
+    return 'Acepta solo si $name muestra este mismo código:';
+  }
+
+  @override
+  String get syncAccept => 'Vincular';
+
+  @override
+  String get syncPhoto => 'Hacer una foto del código QR';
+
+  @override
+  String get syncTypeAddress => 'Escribir la dirección';
+
+  @override
+  String get syncAddressLabel => 'Dirección del ordenador';
+
+  @override
+  String get syncPortLabel => 'Puerto';
+
+  @override
+  String get syncAddressInvalid =>
+      'Escribe una dirección de la red doméstica, como 192.168.1.23';
+
+  @override
+  String get syncPortInvalid => 'Escribe un número del 1 al 65535';
+
+  @override
+  String get syncConnect => 'Conectar';
+
+  @override
+  String get syncCompareTitle => 'Compara los códigos';
+
+  @override
+  String get syncCompareBody => '¿El otro ordenador muestra este código?';
+
+  @override
+  String get syncCodesMatch => 'Sí, coinciden';
+
+  @override
+  String get syncCodesDiffer => 'No';
+
+  @override
+  String get syncWaiting => 'Acepta la vinculación en el ordenador…';
+
+  @override
+  String syncPaired(String name) {
+    return 'Vinculado con $name';
+  }
+
+  @override
+  String get syncPairFailed =>
+      'La vinculación ha fallado. Muestra un código nuevo en el ordenador y vuelve a intentarlo.';
+
+  @override
+  String get syncQrNotFound =>
+      'No se ha encontrado ningún código en la foto. Prueba un poco más cerca.';
+
+  @override
+  String get syncDevices => 'Dispositivos vinculados';
+
+  @override
+  String get syncNoDevices => 'Aún no hay dispositivos vinculados.';
+
+  @override
+  String get syncNow => 'Sincronizar ahora';
+
+  @override
+  String syncAt(String address) {
+    return 'En $address';
+  }
+
+  @override
+  String get syncConnectsHere => 'Se conecta a este ordenador';
+
+  @override
+  String get syncForget => 'Olvidar';
+
+  @override
+  String syncForgetTitle(String name) {
+    return '¿Olvidar $name?';
+  }
+
+  @override
+  String get syncForgetBody =>
+      'Los dos dispositivos dejarán de sincronizar. Los datos que ya tiene cada uno se quedan.';
+
+  @override
+  String syncUnreachable(String name) {
+    return 'No se ha podido conectar con $name. Abre en él la pantalla de sincronización y comprueba que ambos estáis en la misma wifi.';
+  }
+
+  @override
+  String get syncFailed =>
+      'La sincronización ha fallado. Vuelve a intentarlo o vincula de nuevo los dispositivos.';
+
+  @override
+  String syncDone(String name, int sent, int received) {
+    return 'Sincronizado con $name: $sent enviados, $received recibidos';
+  }
+
+  @override
+  String syncReceived(String name, int count) {
+    return '$name ha sincronizado: $count cambios recibidos';
+  }
 }

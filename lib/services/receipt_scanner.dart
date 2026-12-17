@@ -5,7 +5,8 @@
 //   picker. Our app has no camera or storage permission: Android hands us
 //   only the one picture the user chose.
 // - Text recognition runs on the phone with ML Kit's bundled model. Nothing
-//   is uploaded (the app has no internet permission at all).
+//   is uploaded (the app only goes online for home Wi-Fi sync, and ML
+//   Kit's statistics upload is removed from the manifest).
 // - The photo is deleted as soon as it has been read. We keep only the
 //   numbers the user confirms.
 

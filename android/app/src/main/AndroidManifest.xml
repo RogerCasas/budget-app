@@ -1,19 +1,25 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- SECURITY: the release app's only permission is USE_BIOMETRIC (added
+    <!-- SECURITY: the release app's permissions are USE_BIOMETRIC (added
          by the local_auth library for the app lock; granted automatically,
-         it only lets us show Android's fingerprint dialog). In particular
-         there is no INTERNET permission, so the installed app physically
-         cannot send your data anywhere. (Debug builds add INTERNET
-         only so the developer tools can connect; see src/debug.)
-         Every permission added later must be justified in docs/SECURITY.md. -->
+         it only lets us show Android's fingerprint dialog) and, since sync
+         (step 6d), INTERNET. Android has no "local network only"
+         permission: INTERNET is what lets an app open any connection, so
+         the limit to home addresses is enforced in our own code
+         (isHomeAddress in lib/sync/identity.dart, checked on both sides)
+         and by pinned certificates. The app connects only when you press
+         "Sync now" or pair (automatic sync, step 6f, will be opt-in).
+         Every permission must be justified in docs/SECURITY.md, and CI
+         fails if any other permission appears. -->
 
-    <!-- Google ML Kit (receipt reading) pulls in Google's "datatransport"
-         library, which adds these two permissions to send usage statistics
-         to Google. We remove them: text recognition itself works fully
-         offline with the bundled model, and the statistics upload simply
-         fails. tools:node="remove" deletes them from the merged manifest. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Google ML Kit (receipt and QR reading) pulls in Google's
+         "datatransport" library, which wants to send usage statistics to
+         Google. Now that the app has INTERNET, we block that by:
+         1. removing ACCESS_NETWORK_STATE, which datatransport adds;
+         2. removing its only upload route, the "CCT backend" (see the
+            <service> entry below). Text and QR recognition work fully
+            offline with the bundled models. CI checks both are gone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <application
         android:label="Budget"
@@ -44,6 +50,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Removes datatransport's upload backend (CctBackendFactory). With
+             no backend registered, ML Kit's statistics have nowhere to go
+             and are dropped on the phone. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="merge">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -833,6 +833,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'First date'**
   String get firstDateLabel;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with your devices'**
+  String get syncTile;
+
+  /// No description provided for @syncTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone and computers on the same Wi-Fi, encrypted'**
+  String get syncTileSubtitle;
+
+  /// No description provided for @syncListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this screen open while your other devices sync. This computer is at {address}.'**
+  String syncListening(String address);
+
+  /// No description provided for @syncNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer is not connected to a home network.'**
+  String get syncNoAddress;
+
+  /// No description provided for @syncPortBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not wait for devices on port {port}. Is the app open twice?'**
+  String syncPortBusy(int port);
+
+  /// No description provided for @syncPairPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a phone'**
+  String get syncPairPhone;
+
+  /// No description provided for @syncPairPhoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a QR code for 2 minutes'**
+  String get syncPairPhoneSubtitle;
+
+  /// No description provided for @syncPairComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with a computer'**
+  String get syncPairComputer;
+
+  /// No description provided for @syncPairComputerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of its QR code, or type its address'**
+  String get syncPairComputerPhone;
+
+  /// No description provided for @syncPairComputerTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address the other computer shows'**
+  String get syncPairComputerTyped;
+
+  /// No description provided for @syncQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of this code with your phone'**
+  String get syncQrTitle;
+
+  /// No description provided for @syncQrHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the phone: Settings › Sync › Pair with a computer. Or type this address there: {address}'**
+  String syncQrHelp(String address);
+
+  /// No description provided for @syncExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works for {seconds} more seconds'**
+  String syncExpiresIn(int seconds);
+
+  /// No description provided for @syncExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired.'**
+  String get syncExpired;
+
+  /// No description provided for @syncNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'New code'**
+  String get syncNewCode;
+
+  /// No description provided for @syncConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with {name}?'**
+  String syncConfirmTitle(String name);
+
+  /// No description provided for @syncConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only accept if {name} shows this same code:'**
+  String syncConfirmBody(String name);
+
+  /// No description provided for @syncAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get syncAccept;
+
+  /// No description provided for @syncPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of the QR code'**
+  String get syncPhoto;
+
+  /// No description provided for @syncTypeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address'**
+  String get syncTypeAddress;
+
+  /// No description provided for @syncAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer\'s address'**
+  String get syncAddressLabel;
+
+  /// No description provided for @syncPortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get syncPortLabel;
+
+  /// No description provided for @syncAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a home network address, like 192.168.1.23'**
+  String get syncAddressInvalid;
+
+  /// No description provided for @syncPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 65535'**
+  String get syncPortInvalid;
+
+  /// No description provided for @syncConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get syncConnect;
+
+  /// No description provided for @syncCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the codes'**
+  String get syncCompareTitle;
+
+  /// No description provided for @syncCompareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the other computer show this code?'**
+  String get syncCompareBody;
+
+  /// No description provided for @syncCodesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, they match'**
+  String get syncCodesMatch;
+
+  /// No description provided for @syncCodesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get syncCodesDiffer;
+
+  /// No description provided for @syncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the pairing on the computer…'**
+  String get syncWaiting;
+
+  /// No description provided for @syncPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired with {name}'**
+  String syncPaired(String name);
+
+  /// No description provided for @syncPairFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing failed. Show a new code on the computer and try again.'**
+  String get syncPairFailed;
+
+  /// No description provided for @syncQrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No pairing code found in the photo. Try again a little closer.'**
+  String get syncQrNotFound;
+
+  /// No description provided for @syncDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired devices'**
+  String get syncDevices;
+
+  /// No description provided for @syncNoDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired devices yet.'**
+  String get syncNoDevices;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At {address}'**
+  String syncAt(String address);
+
+  /// No description provided for @syncConnectsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects to this computer'**
+  String get syncConnectsHere;
+
+  /// No description provided for @syncForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get syncForget;
+
+  /// No description provided for @syncForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget {name}?'**
+  String syncForgetTitle(String name);
+
+  /// No description provided for @syncForgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The two devices will stop syncing. The data already on each one stays there.'**
+  String get syncForgetBody;
+
+  /// No description provided for @syncUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach {name}. Open the Sync screen on it and check that both are on the same Wi-Fi.'**
+  String syncUnreachable(String name);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. Try again, or pair the devices again.'**
+  String get syncFailed;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced with {name}: {sent} sent, {received} received'**
+  String syncDone(String name, int sent, int received);
+
+  /// No description provided for @syncReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} synced: {count} changes received'**
+  String syncReceived(String name, int count);
 }
 
 class _AppLocalizationsDelegate
