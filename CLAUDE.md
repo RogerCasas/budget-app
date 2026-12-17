@@ -10,6 +10,10 @@
   `dart run build_runner build`, then `dart run drift_dev make-migrations`,
   write the new `fromXToY` step in `onUpgrade`, extend
   test/drift/app/migration_test.dart, and commit all generated files.
+- Sync (schema v4): every write to a synced table sets `changedAt` from
+  `db.stamp()`; deleting sets `deleted = true` (never a real DELETE); every
+  query filters `deleted = false`. New tables that sync use `SyncColumns`
+  and must be handled in lib/data/sync_changes.dart.
 - Every visible text goes in lib/l10n/app_en.arb AND app_es.arb AND
   app_ca.arb (test/language_test.dart fails otherwise); never hard-code
   text in widgets. Commit the regenerated app_localizations*.dart.

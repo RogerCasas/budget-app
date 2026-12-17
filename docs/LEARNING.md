@@ -839,6 +839,118 @@ recognises it and shows "Apache-2.0" on the repository page) and a License
 section in the README. Changing the license later is possible for future
 versions, but copies already shared keep the license they came with.
 
+## Step 6a: change tracking, the first part of sync
+
+The full sync plan (pairing, encryption, Windows app) is in the sync design
+doc. Step 6a builds the part that needs no network at all: every row learns
+*who it is* on every device and *when it last changed*, and two databases
+can merge. Everything here is tested with two in-memory databases playing
+"phone" and "laptop".
+
+### Theory: why integer ids are not enough
+
+Until now each row had an `id` that SQLite counts up: 1, 2, 3... The phone's
+entry 7 and the laptop's entry 7 are different entries. So each row now also
+gets a **syncId**: 128 random bits written as 32 hex characters. Random, not
+counted, so two devices never invent the same one (the chance is about
+1 in 10^38). The integer `id` stays for local links, because it is small and
+fast; when rows travel, links are rewritten as syncIds
+(`categorySyncId`), and the receiver turns them back into its own ids.
+
+Some ids are chosen on purpose instead of randomly:
+
+| Row | syncId | Why |
+|---|---|---|
+| Starter category | `builtin:groceries` | Both devices create "Groceries" on first start; the same id makes sync merge them instead of showing two |
+| Budget | `budget:<category syncId>` | One budget per category, on every device |
+| Entry made by a recurring bill | `rec:<bill syncId>:2027-01-01` | If phone and laptop both create January's rent before syncing, it is the same row, not two |
+
+### Theory: which edit is newer? Hybrid logical clocks
+
+"Newest wins" needs a time stamp, but phone clocks are not exact and can
+even jump back (manual change, time zone bugs). A **hybrid logical clock**
+(HLC) mixes the wall clock with a counter:
+
+- A stamp is `milliseconds-counter-deviceId`, e.g.
+  `001767614400000-0000-3f9a1c2b4d5e6f70`.
+- Each new stamp is bigger than every stamp this device has **made or seen**:
+  if the wall clock is behind, the counter goes up instead.
+- When a change arrives from another device, the clock *observes* its stamp,
+  so the next local edit is newer than it. This preserves cause and effect:
+  if you edit on the laptop *after* seeing the phone's edit, the laptop's
+  edit wins.
+- Numbers are zero-padded, so comparing two stamps **as text** compares them
+  in time order. An exact tie (same millisecond and counter) is broken by
+  the device id, so both devices pick the same winner.
+
+*Alternatives:* plain wall-clock time (breaks when a clock is wrong), a
+simple counter per device ("vector clocks", exact but the stamps grow with
+every device and are harder to explain). HLC is what databases like
+CockroachDB use, and it is about 80 lines here (`lib/data/sync_clock.dart`).
+
+### Theory: deletes are tombstones
+
+If the phone simply erased a row, the next sync would look like "the laptop
+has a row the phone lacks", and the laptop would send it back. So deleting
+now sets `deleted = true` with a new stamp. That marked row is a
+**tombstone**: it travels like any other change and tells the other device
+to hide the row too. Every query (lists, totals, charts, budgets, recurring
+bills) now ignores deleted rows. Clearing old tombstones (for example after
+90 days, once every paired device has seen them) comes with step 6d.
+
+### The merge rule: last writer wins, per row
+
+`applyChanges` (in `lib/data/sync_changes.dart`):
+
+1. Rows are applied parents first: categories, recurring bills, entries,
+   budgets, so a link always points at something that exists.
+2. For each incoming row, find ours with the same syncId. If ours has the
+   same or a newer stamp, keep ours. Otherwise replace it, or insert it.
+3. Everything runs in **one database transaction**. One bad row (negative
+   amount, link to an unknown category, wrong type, bad stamp, unknown
+   table) and nothing at all changes. Data from another device is treated
+   as untrusted input, exactly like a backup file.
+4. Applying the same list twice changes nothing (it is **idempotent**), so
+   a sync cut halfway can simply run again.
+
+The recurring bill's `generatedCount` is not synced and not stamped: each
+device counts for itself, and the fixed `rec:` ids stop duplicates.
+
+*Alternatives considered:* merging field by field (keep the phone's new
+amount *and* the laptop's new note: fairer, much more code for something
+rare for one person), and CRDTs (data types that always merge, used by
+collaborative editors: heavy for four small tables).
+
+### The migration (schema v4)
+
+SQLite cannot add a `UNIQUE` column to a table that already has rows,
+because every row would need a different value at once. drift's
+`alterTable` rebuilds each table instead: create the new table, copy every
+row while filling the new columns, drop the old one, rename. The copy fills
+a random syncId with SQLite's own `randomblob(16)`, the special ids above,
+and the oldest possible stamp (`000000000000000-0000-<device>`), so any edit
+made after the update wins. A new small table, `sync_meta`, stores this
+device's random id. The migration test builds a real v3 database with a
+category, bill, entries and a budget, upgrades it and checks every id,
+stamp and link.
+
+Old backups (schema 1-3) get the same treatment when restored, so they are
+ready to sync too.
+
+### Tests added
+
+- `sync_test.dart` (18 tests): stamp order and ties; the clock never goes
+  backwards and jumps past stamps it has seen; starter categories merge; an
+  entry travels with its category link; the newest edit wins on both
+  devices; deletes travel and do not come back; syncing twice changes
+  nothing; one budget per category across devices; a recurring bill created
+  on both devices is not doubled; a new category and its entries arrive
+  together; six kinds of bad input are rejected with nothing changed; an
+  old backup restores ready to sync.
+- `migration_test.dart`: v3 to v4.
+- Tests use a fake clock that is moved by hand, so "which edit is newer" is
+  certain and the tests never depend on timing.
+
 ---
 
 ## Glossary
@@ -870,3 +982,10 @@ versions, but copies already shared keep the license they came with.
   (texts and formats per language).
 - **Locale:** a language, optionally with a region (`ca`, `es_ES`).
 - **ARB file:** JSON file holding one language's texts for Flutter.
+- **syncId:** a row's id shared by all devices (random, 128 bits).
+- **HLC (hybrid logical clock):** a time stamp that mixes the wall clock with
+  a counter so it never goes backwards and orders edits across devices.
+- **Tombstone:** a row marked deleted instead of erased, so the delete can
+  be synced.
+- **Last writer wins:** when two versions conflict, keep the one with the
+  newest stamp.

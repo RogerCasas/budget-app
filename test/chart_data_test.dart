@@ -11,6 +11,9 @@ Category _cat(int id, String name) => Category(
   iconKey: 'other',
   colorValue: 0xFF000000 + id,
   archived: false,
+  syncId: 'test',
+  changedAt: '',
+  deleted: false,
 );
 
 void main() {
