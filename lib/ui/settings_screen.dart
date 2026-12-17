@@ -10,6 +10,7 @@ import '../services/backup_crypto.dart';
 import '../services/backup_service.dart';
 import '../services/update_checker.dart';
 import '../sync/sync_setup.dart';
+import 'categories_screen.dart';
 import 'lock_gate.dart';
 import 'sync_screen.dart';
 
@@ -206,6 +207,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: Text(l.appLockSubtitle),
               value: widget.lock.enabled,
               onChanged: _toggleLock,
+            ),
+            ListTile(
+              key: const Key('categoriesTile'),
+              leading: const Icon(Icons.category_outlined),
+              title: Text(l.categoriesTile),
+              subtitle: Text(l.categoriesTileSubtitle),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CategoriesScreen(db: widget.db),
+                ),
+              ),
             ),
             _Header(l.syncTitle),
             ListTile(

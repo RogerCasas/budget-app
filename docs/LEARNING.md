@@ -1508,6 +1508,51 @@ the APK. Once the repository is public, it just works.
 and older releases, a development build, broken or hostile replies, errors
 (404, 500, no connection), and the once-a-day rule with a fake clock.
 
+## Feedback from the phone (F4 to F7)
+
+**F4, the Save button.** Since Android 15, apps draw *under* the
+navigation bar (edge to edge), and the system tells the app how tall that
+bar is (`MediaQuery.viewPadding.bottom`). Our forms used a fixed 16 px
+padding, so the button could end up under the bar. `formPadding()` in
+`lib/ui/form_fields.dart` adds that height plus extra room. Alternative: a
+button pinned to the bottom of the screen; it would always be visible but
+takes space from the form on small phones, and the keyboard covers it.
+
+**F7, order within a day.** One change in the database query
+(`watchMonth`): after the date, sort by kind (income is stored as 1,
+expense as 0, so descending puts income first), then by amount, largest
+first. Dates are stored without a time, so "same day" is exact.
+
+**F6, the Investment category.** New starter categories normally need a
+schema migration. Instead, `ensureStarterCategories()` runs when the app
+opens and inserts any missing starter category with SQLite's
+`INSERT OR IGNORE`, keyed by its fixed sync id (`builtin:investment`). Why
+it is safe: if the row exists (even as a deleted tombstone), nothing
+happens, so a deletion is respected; two devices adding it create the same
+id, so sync merges them; it carries the oldest possible stamp, so any real
+edit wins. It counts as an expense for now, like every other category
+(open question: show it apart, since it is money you keep). Icon: `toll`,
+Material's stack-of-coins icon. A "Sport" starter category came in the
+same way (you decided it deserves its own, apart from Leisure).
+
+**Turning categories on and off.** Settings › Categories has a switch per
+category, so the pickers only show what you use. It reuses the `archived`
+flag the database already had (the pickers already hide archived
+categories), so no schema change. Off is not delete: old entries keep
+their category, the charts still show them, and you can turn it back on.
+The switch writes a fresh `changedAt`, so it syncs. The last category of a
+kind cannot be turned off, or there would be nothing to pick. Alternative:
+deleting categories; that needs a rule for the entries that use them
+(move them? delete them?), which a switch avoids.
+
+**F5, sorting recurring items.** A sort menu (the icon in the top bar):
+next date soonest or latest first, amount highest or lowest first, name.
+The sorting is a pure function (`sortRecurring`), so it is tested without
+any screen. The choice is kept while the app is open. Not done yet:
+dragging items into your own order, which needs a stored position per item
+(a schema change and a synced field); and remembering the choice after the
+app closes.
+
 ---
 
 ## Glossary

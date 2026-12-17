@@ -51,9 +51,52 @@ String scheduleLabel(AppLocalizations l, RecurringRule rule) {
   );
 }
 
-class RecurringScreen extends StatelessWidget {
+/// How the recurring list is ordered (feedback F5).
+enum RecurringSort { nextFirst, nextLast, amountHigh, amountLow, name }
+
+// GOAL: order the recurring list the way you pick in the sort menu.
+// HOW:  compute each row's next date and display name once, then sort a
+//       copy with one comparison per option; ties fall back to the next
+//       date so the order never jumps around.
+// RESULT: a new list; the database order is left alone.
+List<(RecurringRule, Category)> sortRecurring(
+  List<(RecurringRule, Category)> rows,
+  RecurringSort sort,
+  String Function(RecurringRule, Category) nameOf,
+) {
+  DateTime next(RecurringRule r) => r.dateOf(r.generatedCount);
+  int byNext((RecurringRule, Category) a, (RecurringRule, Category) b) =>
+      next(a.$1).compareTo(next(b.$1));
+  final out = [...rows];
+  out.sort((a, b) {
+    final c = switch (sort) {
+      RecurringSort.nextFirst => byNext(a, b),
+      RecurringSort.nextLast => byNext(b, a),
+      RecurringSort.amountHigh => b.$1.amountCents.compareTo(a.$1.amountCents),
+      RecurringSort.amountLow => a.$1.amountCents.compareTo(b.$1.amountCents),
+      RecurringSort.name => nameOf(
+        a.$1,
+        a.$2,
+      ).toLowerCase().compareTo(nameOf(b.$1, b.$2).toLowerCase()),
+    };
+    return c != 0 ? c : byNext(a, b);
+  });
+  return out;
+}
+
+class RecurringScreen extends StatefulWidget {
   const RecurringScreen({super.key, required this.db});
   final AppDatabase db;
+
+  @override
+  State<RecurringScreen> createState() => _RecurringScreenState();
+}
+
+class _RecurringScreenState extends State<RecurringScreen> {
+  // Remembered while the app is open (static), so switching tabs keeps it.
+  static RecurringSort _sort = RecurringSort.nextFirst;
+
+  AppDatabase get db => widget.db;
 
   void _open(BuildContext context, [RecurringRule? rule]) {
     Navigator.of(context).push(
@@ -67,14 +110,42 @@ class RecurringScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.tabRecurring)),
+      appBar: AppBar(
+        title: Text(l.tabRecurring),
+        actions: [
+          PopupMenuButton<RecurringSort>(
+            key: const Key('sortRecurring'),
+            icon: const Icon(Icons.sort),
+            tooltip: l.sortBy,
+            initialValue: _sort,
+            onSelected: (s) => setState(() => _sort = s),
+            itemBuilder: (_) => [
+              for (final (s, label) in [
+                (RecurringSort.nextFirst, l.sortNextFirst),
+                (RecurringSort.nextLast, l.sortNextLast),
+                (RecurringSort.amountHigh, l.sortAmountHigh),
+                (RecurringSort.amountLow, l.sortAmountLow),
+                (RecurringSort.name, l.sortName),
+              ])
+                CheckedPopupMenuItem(
+                  value: s,
+                  checked: s == _sort,
+                  child: Text(label),
+                ),
+            ],
+          ),
+        ],
+      ),
       body: StreamBuilder<List<(RecurringRule, Category)>>(
         stream: db.watchRecurring(),
         builder: (context, snap) {
-          final rows = snap.data;
-          if (rows == null) {
+          final data = snap.data;
+          if (data == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          String nameOf(RecurringRule r, Category c) =>
+              r.note.isEmpty ? c.displayName(l) : r.note;
+          final rows = sortRecurring(data, _sort, nameOf);
           if (rows.isEmpty) {
             return Padding(
               padding: const EdgeInsets.all(16),
@@ -262,7 +333,7 @@ class _RecurringFormState extends State<RecurringForm> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: formPadding(context),
           children: [
             KindSelector(
               value: _kind,

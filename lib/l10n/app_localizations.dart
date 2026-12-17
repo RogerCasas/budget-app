@@ -786,6 +786,78 @@ abstract class AppLocalizations {
   /// **'Education'**
   String get catEducation;
 
+  /// No description provided for @catInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get catInvestment;
+
+  /// No description provided for @catSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get catSport;
+
+  /// No description provided for @categoriesTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTile;
+
+  /// No description provided for @categoriesTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which categories to show'**
+  String get categoriesTileSubtitle;
+
+  /// No description provided for @categoriesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.'**
+  String get categoriesIntro;
+
+  /// No description provided for @categoryLastOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one category on for each kind.'**
+  String get categoryLastOne;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortNextFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Next date: soonest first'**
+  String get sortNextFirst;
+
+  /// No description provided for @sortNextLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Next date: latest first'**
+  String get sortNextLast;
+
+  /// No description provided for @sortAmountHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: highest first'**
+  String get sortAmountHigh;
+
+  /// No description provided for @sortAmountLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: lowest first'**
+  String get sortAmountLow;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (A–Z)'**
+  String get sortName;
+
   /// No description provided for @catOther.
   ///
   /// In en, this message translates to:

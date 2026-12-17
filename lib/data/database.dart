@@ -457,6 +457,67 @@ class AppDatabase extends _$AppDatabase {
   //       Values are bound parameters, never pasted into the SQL.
   // RESULT: "Groceries" shows as "Supermercat" in Catalan; a category the
   //       user typed themselves keeps exactly what they typed.
+  // GOAL: give older installs the starter categories added later (the
+  //       "Investment" category, feedback F6) without a schema change.
+  // HOW:  insert each starter category with its fixed syncId
+  //       ("builtin:investment") and the oldest possible stamp, and let
+  //       SQLite ignore it if that syncId already exists. A category you
+  //       deleted is kept as a hidden tombstone, so it is not brought back,
+  //       and two devices adding it merge into one row when they sync.
+  // RESULT: every device has the same starter categories; nothing you
+  //       created or changed is touched.
+  Future<void> ensureStarterCategories() async {
+    final zero = Hlc.zero(await deviceId());
+    for (final c in defaultCategories) {
+      await into(categories).insert(
+        c.copyWith(
+          syncId: Value('builtin:${c.builtinKey.value}'),
+          changedAt: Value(zero),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+    }
+  }
+
+  /// Every category, on or off, for the Categories screen: expenses
+  /// first, then income, each alphabetical.
+  Stream<List<Category>> watchAllCategories() =>
+      (select(categories)
+            ..where((c) => c.deleted.equals(false))
+            ..orderBy([
+              (c) => OrderingTerm.asc(c.kind),
+              (c) => OrderingTerm.asc(c.name),
+            ]))
+          .watch();
+
+  // GOAL: let you hide categories you never use (and show them again).
+  // HOW:  "off" reuses the existing `archived` flag, which the pickers
+  //       already filter out, so no schema change. Like every synced write
+  //       it sets a fresh `changedAt`, so the choice reaches your other
+  //       devices. The last category of a kind cannot be turned off, or
+  //       you could not add that kind of entry any more.
+  // RESULT: true if changed, false if it was the last one left on.
+  Future<bool> setCategoryEnabled(Category c, bool enabled) async {
+    if (!enabled) {
+      final on =
+          await (select(categories)..where(
+                (x) =>
+                    x.kind.equalsValue(c.kind) &
+                    x.archived.equals(false) &
+                    x.deleted.equals(false),
+              ))
+              .get();
+      if (on.length <= 1 && on.any((x) => x.id == c.id)) return false;
+    }
+    await (update(categories)..where((x) => x.id.equals(c.id))).write(
+      CategoriesCompanion(
+        archived: Value(!enabled),
+        changedAt: Value(await stamp()),
+      ),
+    );
+    return true;
+  }
+
   Future<void> fillBuiltinKeys() async {
     for (final c in defaultCategories) {
       await customUpdate(
@@ -513,8 +574,15 @@ class AppDatabase extends _$AppDatabase {
                 transactions.date.isBiggerOrEqualValue(start) &
                 transactions.date.isSmallerThanValue(end),
           )
+          // Newest day first. Within a day (dates are stored without a
+          // time): income before expenses (TxKind.income is stored as 1,
+          // expense as 0, so descending puts income first), then the
+          // largest amount first (feedback F7). The id keeps equal rows
+          // in a stable order.
           ..orderBy([
             OrderingTerm.desc(transactions.date),
+            OrderingTerm.desc(transactions.kind),
+            OrderingTerm.desc(transactions.amountCents),
             OrderingTerm.desc(transactions.id),
           ]);
     return query.watch().map(
@@ -902,7 +970,9 @@ final defaultCategories = <CategoriesCompanion>[
   _cat('Health', TxKind.expense, 'health', 0xFFF44336, 'health'),
   _cat('Shopping', TxKind.expense, 'shopping', 0xFF9C27B0, 'shopping'),
   _cat('Leisure', TxKind.expense, 'leisure', 0xFFE91E63, 'leisure'),
+  _cat('Sport', TxKind.expense, 'sport', 0xFF00BCD4, 'sport'),
   _cat('Education', TxKind.expense, 'school', 0xFF3F51B5, 'education'),
+  _cat('Investment', TxKind.expense, 'coins', 0xFFFFA000, 'investment'),
   _cat('Other', TxKind.expense, 'other', 0xFF9E9E9E, 'other'),
   _cat('Salary', TxKind.income, 'work', 0xFF009688, 'salary'),
   _cat('Other income', TxKind.income, 'savings', 0xFF8BC34A, 'otherIncome'),

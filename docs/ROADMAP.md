@@ -22,14 +22,16 @@ Each step ends with something usable on the phone.
 | F1 | Feedback: date fields look like the other fields (outlined box, calendar icon) in the entry and recurring forms | Done |
 | F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | Done |
 | F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | Done |
-| F4 | Feedback: the Save button is cut off at the bottom of the form on the phone and sometimes hard to tap; move it up | Next |
-| F5 | Feedback: order recurring items by hand (drag) or by a chosen sort: amount high to low or low to high, date in the month first to last or last to first | Next |
-| F6 | Feedback: an "Investment" category (icon: a stack of coins); decide whether "Sport" gets its own category or stays under Leisure | Next |
-| F7 | Feedback: inside each day of the list, income first, then expenses, each from the largest amount to the smallest | Next |
+| F4 | Feedback: the Save button is cut off at the bottom of the form on the phone and sometimes hard to tap; move it up | In review |
+| F5 | Feedback: order recurring items by hand (drag) or by a chosen sort: amount high to low or low to high, date in the month first to last or last to first | In review |
+| F6 | Feedback: an "Investment" category (icon: a stack of coins); decide whether "Sport" gets its own category or stays under Leisure | In review |
+| F6+ | Feedback: a "Sport" category, and a switch per category in Settings › Categories to hide the ones you don't use | In review |
+| F7 | Feedback: inside each day of the list, income first, then expenses, each from the largest amount to the smallest | In review |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
+| K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Before the next Flutter update |
 | A | Full security and privacy audit at every level, before v1.0.0 (extends step 6e) | Before going public |
 | – | Make the repository public for friends and family, as v1.0.0 | After the audit (A) |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After the repo is public and the app in daily use |
@@ -97,9 +99,10 @@ Planned together for the next round: F4, F5, F6, F7. Not started yet.
   databases; existing databases get it through a migration that adds it
   only if no category with that name exists (and it must sync without
   creating duplicates on two devices: give it a fixed sync id). For Sport:
-  options are its own category, or leave it in Leisure. Since you can
-  already create your own categories, a starter "Sport" category is only
-  worth it if most people would want it; to decide together. Also check
+  options are its own category, or leave it in Leisure. The app has no
+  screen yet to create or rename categories, so for now a "Sport"
+  category could only come as a starter one; to decide together (a
+  "manage categories" screen would be the more general answer). Also check
   whether investments should count as spending in the charts and the
   "left this month" totals, or be shown apart (it is money you keep).
 - **F7, order within a day.** The list is ordered by date, newest first.
@@ -110,5 +113,7 @@ Planned together for the next round: F4, F5, F6, F7. Not started yet.
   repository public: a complete review of vulnerabilities, privacy and
   security at every level (app code, storage, sync network, dependencies,
   build and release pipeline, GitHub settings, Android and desktop
-  platform settings), with findings and fixes written down.
+  platform settings), with findings and fixes written down. Include item
+  K: check whether flutter_file_dialog (latest 3.3.6, Nov 2026) has
+  migrated to Built-in Kotlin, and otherwise replace it.
 
