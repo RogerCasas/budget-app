@@ -63,6 +63,10 @@ jobs:
   android:
     needs: test
     runs-on: ubuntu-latest
+    # A step's `if` cannot see that step's own env, and secrets can't be
+    # used in `if` at all, so whether the key exists is worked out here.
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.BUDGET_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,7 +87,7 @@ jobs:
       - name: Restore release signing key
         env:
           KEYSTORE_B64: ${{ secrets.BUDGET_KEYSTORE_BASE64 }}
-        if: env.KEYSTORE_B64 != ''
+        if: env.HAS_SIGNING_KEY == 'true'
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "BUDGET_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
