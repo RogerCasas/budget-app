@@ -43,3 +43,45 @@ storePassword=...
 keyAlias=budget
 keyPassword=...
 ```
+
+## Publish a version
+
+1. Make sure the four secrets above exist. The release fails on purpose
+   without them: an APK signed with a throwaway key could never be updated.
+2. On GitHub: **Actions › Release › Run workflow**, branch `main`, and type
+   the version, for example `0.2.0` (major.minor.patch, digits only).
+3. About 20 minutes later the version appears under **Releases**, with:
+   - `budget-<version>.apk` for Android,
+   - `budget-<version>-windows.zip` and `budget-<version>-linux.tar.gz`,
+   - `SHA256SUMS.txt`, to check a download wasn't changed
+     (`sha256sum -c SHA256SUMS.txt`).
+
+Every build (CI, pull request or release) gets a build number from the
+clock (`scripts/build_args.sh`), so a newer APK always installs over an
+older one. The version name is only what people see.
+
+## Automatic updates on the phone: Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) is a free, open-source
+Android app that watches a project's GitHub Releases and installs new APKs.
+The budget app itself never goes online to look for updates.
+
+1. Install Obtainium from its GitHub Releases page (or F-Droid / IzzyOnDroid).
+2. **Add app**, paste `https://github.com/RogerCasas/budget-app`.
+3. While the repository is private, Obtainium needs a GitHub token to see
+   the releases: create a *fine-grained* token with **read-only access to
+   Contents of this repository only**, and paste it in Obtainium's settings
+   for GitHub. Once the repository is public, no token is needed.
+4. Obtainium checks in the background and asks before installing (Android
+   always shows its own "Update this app?" prompt the first time).
+
+The first install after the permanent key exists must replace the
+test builds, which were signed with throwaway keys: export a backup
+(Settings › Create a backup), uninstall, install the release, restore the
+backup. From then on every update keeps your data.
+
+## On Windows and Linux
+
+Your data is stored outside the app folder (Windows: `%APPDATA%`, Linux:
+`~/.local/share`), so updating is: download the new zip or tar.gz and unpack
+it over the old folder.

@@ -1358,6 +1358,52 @@ colour, but Material's own dark grey text already looks almost the same.
 The logo also appears on the lock screen and on the Licenses page, on its
 white tile so it reads in dark mode too.
 
+## Releases and automatic updates
+
+**The problem.** Every new APK meant uninstalling the old one, which
+deletes your data. Two things cause it:
+
+1. *Signing.* Android installs an update only if it is signed with the same
+   key as the installed app. CI builds were signed with a throwaway key
+   until you create the permanent one (RELEASING.md).
+2. *Version code.* Android also refuses an update whose internal number
+   (`versionCode`) is lower than the installed one. Ours was always 1.
+
+**Version codes from the clock.** `scripts/build_args.sh` sets the build
+number to the minutes since 1 January 2026. Time only goes forward, so any
+build is "newer" than everything built before it, whether it came from a
+pull request, main, or a release. Alternatives considered: the CI run
+number (each workflow counts separately, so a release could get a lower
+number than a CI build you installed), and the number of commits (can go
+down after a squash merge). Windows limits each part of a version to
+65,535, so Windows builds skip the number: there, unpacking the new folder
+over the old one is the update.
+
+**A Release workflow.** `.github/workflows/release.yml` runs when you press
+*Run workflow* and type a version. It:
+
+1. checks the version is like `1.2.0` and that it runs from main;
+2. runs the whole of `ci.yml` (tests, builds, permission checks) as a
+   *reusable workflow*, so a release can never skip a check that normal CI
+   does. It also refuses to build an APK without the permanent key;
+3. renames the files with the version, writes their SHA-256 checksums, and
+   creates the `vX.Y.Z` tag and the GitHub Release on the exact commit
+   that was built.
+
+Only that last job has permission to write to the repository, and only for
+the time it runs. The version typed into the form is checked before use and
+passed as an environment variable, never pasted into a script: text pasted
+into a script could be run as a command ("script injection").
+
+**Obtainium instead of an in-app updater.** An updater inside the app would
+need to contact github.com, breaking our rule that the app only talks to
+your home network. Obtainium is a separate, open-source app made for
+exactly this: it watches GitHub Releases and installs new APKs. Android
+still checks the signature, so even a fake release could not replace the
+app without your key. Google Play was the other option: a $25 fee, a review
+of every update, and a privacy policy, which is more than an app for
+friends and family needs.
+
 ---
 
 ## Glossary

@@ -23,6 +23,7 @@ Each step ends with something usable on the phone.
 | F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | In review |
 | F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | Next |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
+| R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | In review |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
 | – | Make the repository public for friends and family | After the release signing key |
 

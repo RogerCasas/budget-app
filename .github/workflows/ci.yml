@@ -4,6 +4,8 @@
 #   3. checks the APK asks only for the permissions we justified, and that
 #      ML Kit's statistics upload is removed,
 #   4. builds the Windows (laptop) and Linux (desktop) versions.
+# release.yml also runs it (workflow_call) with a version number, to build
+# the files of a GitHub Release.
 #
 # SECURITY notes:
 # - Third-party actions are pinned to a full commit SHA, not a tag, so a
@@ -16,12 +18,26 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version name for a release build, e.g. 1.2.0"
+        type: string
+        required: true
+
+# Release builds get their version name ("1.2.0"); scripts/build_args.sh
+# checks it and adds a build number that always goes up. Passed through
+# env, never pasted into scripts, so an input can't inject shell code.
+env:
+  BUILD_NAME: ${{ inputs.version }}
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # github.workflow is the caller's name ("Release") inside a release, so
+  # a release never cancels, or is cancelled by, a normal CI run.
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -72,12 +88,20 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "BUDGET_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
+      - name: Releases must be signed with the permanent key
+        if: env.BUILD_NAME != '' && env.BUDGET_KEYSTORE_PATH == ''
+        run: |
+          echo "::error::No release signing key in the repository secrets (docs/RELEASING.md). A release signed with a throwaway key could never be updated."
+          exit 1
+
       - name: Build release APK
         env:
           BUDGET_KEYSTORE_PASSWORD: ${{ secrets.BUDGET_KEYSTORE_PASSWORD }}
           BUDGET_KEY_ALIAS: ${{ secrets.BUDGET_KEY_ALIAS }}
           BUDGET_KEY_PASSWORD: ${{ secrets.BUDGET_KEY_PASSWORD }}
-        run: flutter build apk --release
+        run: |
+          ARGS=$(bash scripts/build_args.sh)
+          flutter build apk --release $ARGS
 
       - name: APK must request only the justified permissions
         run: |
@@ -130,7 +154,10 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build windows --release
+      - shell: bash
+        run: |
+          ARGS=$(bash scripts/build_args.sh windows)
+          flutter build windows --release $ARGS
 
       # The app is a folder (Budget.exe + DLLs + data); zip it as is.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -156,7 +183,9 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build linux --release
+      - run: |
+          ARGS=$(bash scripts/build_args.sh)
+          flutter build linux --release $ARGS
       # Keep the file permissions (the executable bit) by packing a tar.
       - run: tar -czf budget-app-linux.tar.gz -C build/linux/x64/release bundle
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

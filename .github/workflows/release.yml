@@ -1,0 +1,85 @@
+# Publishes a new version as a GitHub Release (APK, Windows zip, Linux
+# tar.gz and their SHA-256 checksums). Obtainium on the phone watches these
+# releases and installs updates. See docs/RELEASING.md.
+#
+# How to release: Actions > Release > Run workflow > type the version
+# (e.g. 1.2.0). Only runs from main.
+#
+# SECURITY notes:
+# - The build itself is ci.yml (same tests and permission checks), with a
+#   read-only token. Only the final job may write, and only releases.
+# - The version is checked (digits and dots) before it is used anywhere.
+# - Release APKs must be signed with the permanent key (ci.yml fails
+#   otherwise), so every release can update the one before.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 1.2.0 (must be higher than the last one)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Version is like 1.2.0 and we are on main
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a version like 1.2.0"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Releases are made from main only."
+            exit 1
+          fi
+
+  build:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ inputs.version }}
+    # The signing key secrets; GitHub never shows them in logs.
+    secrets: inherit
+
+  # GOAL: one release with every file and its checksum.
+  # HOW:  download what the build jobs uploaded, give the files versioned
+  #       names, list their SHA-256 hashes, then create tag vX.Y.Z on the
+  #       exact commit that was built, with the files attached.
+  # RESULT: github.com/RogerCasas/budget-app/releases shows the version.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: budget-app-*
+          path: dist
+      - name: Name the files
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir out
+          cp dist/budget-app-apk/app-release.apk "out/budget-$VERSION.apk"
+          (cd dist/budget-app-windows && zip -qr "../../out/budget-$VERSION-windows.zip" .)
+          cp dist/budget-app-linux/budget-app-linux.tar.gz "out/budget-$VERSION-linux.tar.gz"
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v$VERSION" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Budget $VERSION" \
+            --generate-notes
