@@ -220,7 +220,10 @@ class _TransactionFormState extends State<TransactionForm> {
       appBar: AppBar(
         title: Text(_isEdit ? l.editEntry : l.newEntry),
         actions: [
-          if (!_isEdit)
+          // ML Kit only exists on phones: no Scan button on Windows.
+          // (Tests pass a fake scanner, which works anywhere.)
+          if (!_isEdit &&
+              (widget.scanner != null || ReceiptScanner.isAvailable))
             IconButton(
               key: const Key('scanButton'),
               tooltip: l.scanReceipt,

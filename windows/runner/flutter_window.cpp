@@ -4,6 +4,11 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// Older Windows SDK headers may not define it yet.
+#ifndef WDA_EXCLUDEFROMCAPTURE
+#define WDA_EXCLUDEFROMCAPTURE 0x00000011
+#endif
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -13,6 +18,13 @@ bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
     return false;
   }
+
+  // GOAL: keep amounts out of screenshots and screen recordings, like
+  //       FLAG_SECURE on Android.
+  // HOW:  ask Windows to leave this window out of every capture (Windows 10
+  //       version 2004 and newer; older versions show it black instead).
+  // RESULT: screen recorders and screenshot tools see an empty window.
+  SetWindowDisplayAffinity(GetHandle(), WDA_EXCLUDEFROMCAPTURE);
 
   RECT frame = GetClientArea();
 
