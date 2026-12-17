@@ -10,6 +10,9 @@
   `dart run build_runner build`, then `dart run drift_dev make-migrations`,
   write the new `fromXToY` step in `onUpgrade`, extend
   test/drift/app/migration_test.dart, and commit all generated files.
+- Every visible text goes in lib/l10n/app_en.arb AND app_es.arb AND
+  app_ca.arb (test/language_test.dart fails otherwise); never hard-code
+  text in widgets. Commit the regenerated app_localizations*.dart.
 - Widget tests: wrap database calls made directly by the test in
   `tester.runAsync`, or they hang on the fake clock.
 - Before pushing: `dart format lib test`, `flutter analyze`, `flutter test`.

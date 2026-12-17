@@ -1,10 +1,13 @@
 // App entry point: open the encrypted database, then show the home screen.
 
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
 import 'data/open_database.dart';
+import 'l10n/app_localizations.dart';
 import 'services/app_lock.dart';
+import 'services/language.dart';
 import 'ui/app_shell.dart';
 import 'ui/lock_gate.dart';
 
@@ -15,13 +18,21 @@ Future<void> main() async {
 }
 
 class BudgetApp extends StatefulWidget {
-  const BudgetApp({super.key, this.openDb = openAppDatabase, this.lock});
+  const BudgetApp({
+    super.key,
+    this.openDb = openAppDatabase,
+    this.lock,
+    this.language,
+  });
 
   /// How to get the database. Tests pass an in-memory one.
   final Future<AppDatabase> Function() openDb;
 
   /// The app lock. Tests pass one with a fake fingerprint check.
   final LockController? lock;
+
+  /// The language choice. Tests pass one that does not need a phone.
+  final LanguageController? language;
 
   @override
   State<BudgetApp> createState() => _BudgetAppState();
@@ -33,11 +44,40 @@ class _BudgetAppState extends State<BudgetApp> {
   late final LockController _lock =
       widget.lock ??
       LockController(authenticator: Authenticator(), settings: LockSettings());
+  late final LanguageController _language =
+      widget.language ?? LanguageController(LanguageSettings());
+
+  @override
+  void initState() {
+    super.initState();
+    _language.load();
+  }
 
   @override
   Widget build(BuildContext context) {
+    // GOAL: switch language instantly when it is changed in Settings.
+    // HOW:  rebuild MaterialApp whenever the LanguageController changes;
+    //       `locale: null` means "follow the phone".
+    // RESULT: every screen, date and Android dialog uses the new language.
+    return ListenableBuilder(
+      listenable: _language,
+      builder: (context, _) => _app(),
+    );
+  }
+
+  Widget _app() {
     return MaterialApp(
-      title: 'Budget',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      locale: _language.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      // Our own texts plus the built-in Material/Cupertino/Widgets ones
+      // (date picker, "OK"/"Cancel" buttons) in the same language.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Dates (DateFormat) use the app's language too, e.g. "desembre".
+      builder: (context, child) {
+        Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
+        return child!;
+      },
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
@@ -57,7 +97,7 @@ class _BudgetAppState extends State<BudgetApp> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Could not open your data safely.\n\n'
+                    '${AppLocalizations.of(context).openError}\n\n'
                     '${snap.error}',
                   ),
                 ),
@@ -71,7 +111,7 @@ class _BudgetAppState extends State<BudgetApp> {
           }
           return LockGate(
             controller: _lock,
-            child: AppShell(db: snap.data!, lock: _lock),
+            child: AppShell(db: snap.data!, lock: _lock, language: _language),
           );
         },
       ),

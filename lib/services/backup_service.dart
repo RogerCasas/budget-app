@@ -47,7 +47,7 @@ class BackupService {
     final f = File(path);
     try {
       if (await f.length() > maxBackupBytes) {
-        throw const BackupDecryptError('This file is too big to be a backup.');
+        throw const BackupDecryptError(BackupProblem.tooBig);
       }
       return await f.readAsBytes();
     } finally {

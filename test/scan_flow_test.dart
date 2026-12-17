@@ -1,6 +1,7 @@
 // Widget test: the Scan button fills the entry form from a (fake) receipt.
 
 import 'package:budget_app/data/database.dart';
+import 'package:budget_app/l10n/app_localizations.dart';
 import 'package:budget_app/services/receipt_scanner.dart';
 import 'package:budget_app/ui/transaction_form.dart';
 import 'package:budget_app/util/receipt_parser.dart';
@@ -24,6 +25,8 @@ class FakeScanner extends ReceiptScanner {
 Future<void> openForm(WidgetTester tester, AppDatabase db, ReceiptScanner s) =>
     tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: TransactionForm(db: db, scanner: s),
       ),
     );

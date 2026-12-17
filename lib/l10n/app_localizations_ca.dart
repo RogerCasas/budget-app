@@ -1,0 +1,428 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Catalan Valencian (`ca`).
+class AppLocalizationsCa extends AppLocalizations {
+  AppLocalizationsCa([String locale = 'ca']) : super(locale);
+
+  @override
+  String get appTitle => 'Pressupost';
+
+  @override
+  String get previousMonth => 'Mes anterior';
+
+  @override
+  String get nextMonth => 'Mes següent';
+
+  @override
+  String get settings => 'Configuració';
+
+  @override
+  String get add => 'Afegeix';
+
+  @override
+  String get income => 'Ingressos';
+
+  @override
+  String get expenses => 'Despeses';
+
+  @override
+  String get balance => 'Balanç';
+
+  @override
+  String overBudgetBy(String category, String amount) {
+    return '⚠ $category: $amount per sobre del pressupost';
+  }
+
+  @override
+  String budgetUsedShort(String category, int percent) {
+    return '$category: $percent % del pressupost utilitzat';
+  }
+
+  @override
+  String get noEntriesThisMonth => 'Encara no hi ha moviments aquest mes.';
+
+  @override
+  String get openError =>
+      'No s\'han pogut obrir les teves dades de manera segura.';
+
+  @override
+  String addedRecurring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'S\'han afegit $count moviments periòdics',
+      one: 'S\'ha afegit 1 moviment periòdic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tabEntries => 'Moviments';
+
+  @override
+  String get tabBudgets => 'Pressupostos';
+
+  @override
+  String get tabCharts => 'Gràfics';
+
+  @override
+  String get tabRecurring => 'Periòdics';
+
+  @override
+  String get pickCategory => 'Tria una categoria';
+
+  @override
+  String budgetOverSnack(
+    String category,
+    int percent,
+    String spent,
+    String limit,
+  ) {
+    return '$category: pressupost superat ($percent %, $spent de $limit)';
+  }
+
+  @override
+  String budgetUsedSnack(String category, int percent) {
+    return '$category: $percent % del pressupost mensual utilitzat';
+  }
+
+  @override
+  String get takePhoto => 'Fes una foto';
+
+  @override
+  String get choosePhoto => 'Tria una foto';
+
+  @override
+  String get scanCheck => 'Revisa els valors, tria una categoria i desa.';
+
+  @override
+  String get scanUnreadable =>
+      'No s\'ha pogut llegir aquest tiquet. Introdueix-lo a mà.';
+
+  @override
+  String get scanFailed => 'No s\'ha pogut llegir la foto. Torna-ho a provar.';
+
+  @override
+  String get deleteEntryQuestion => 'Vols eliminar aquest moviment?';
+
+  @override
+  String get editEntry => 'Edita el moviment';
+
+  @override
+  String get newEntry => 'Nou moviment';
+
+  @override
+  String get scanReceipt => 'Escaneja el tiquet';
+
+  @override
+  String get delete => 'Elimina';
+
+  @override
+  String get category => 'Categoria';
+
+  @override
+  String get noteOptional => 'Nota (opcional)';
+
+  @override
+  String get save => 'Desa';
+
+  @override
+  String get amount => 'Import';
+
+  @override
+  String get amountInvalid => 'Introdueix un import entre 0,01 i 1.000.000 €';
+
+  @override
+  String get expense => 'Despesa';
+
+  @override
+  String get incomeOne => 'Ingrés';
+
+  @override
+  String get cancel => 'Cancel·la';
+
+  @override
+  String budgetsTitle(String month) {
+    return 'Pressupostos · $month';
+  }
+
+  @override
+  String get allBudgets => 'Tots els pressupostos';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent\nde $limit';
+  }
+
+  @override
+  String get budgetsIntro =>
+      'Toca una categoria per posar-li un límit mensual. Rebràs un avís al 80 % i si el superes.';
+
+  @override
+  String categoryBudgetTitle(String category) {
+    return 'Pressupost mensual: $category';
+  }
+
+  @override
+  String get limit => 'Límit';
+
+  @override
+  String get remove => 'Treu';
+
+  @override
+  String noBudgetSpent(String amount) {
+    return 'Sense pressupost · $amount gastat';
+  }
+
+  @override
+  String get everyWeek => 'Cada setmana';
+
+  @override
+  String get everyMonth => 'Cada mes';
+
+  @override
+  String get everyYear => 'Cada any';
+
+  @override
+  String get recurringIntro =>
+      'Afegeix despeses i ingressos que es repeteixen, com el lloguer o la nòmina. S\'afegeixen als teus moviments automàticament en la seva data.';
+
+  @override
+  String frequencyNext(String frequency, String date) {
+    return '$frequency · proper $date';
+  }
+
+  @override
+  String get stopRecurringQuestion =>
+      'Vols aturar aquest moviment periòdic? Els que ja s\'han afegit es mantenen.';
+
+  @override
+  String get editRecurring => 'Edita el periòdic';
+
+  @override
+  String get newRecurring => 'Nou periòdic';
+
+  @override
+  String get repeats => 'Es repeteix';
+
+  @override
+  String firstDate(String date) {
+    return 'Primera data: $date';
+  }
+
+  @override
+  String get scheduleFixed => 'Fixa un cop afegits moviments';
+
+  @override
+  String get recurringName => 'Nom (p. ex. Lloguer, Netflix)';
+
+  @override
+  String get spendingByCategory => 'Despesa per categoria';
+
+  @override
+  String get incomeVsExpenses => 'Ingressos vs. despeses';
+
+  @override
+  String monthsShort(int count) {
+    return '$count m';
+  }
+
+  @override
+  String get noExpensesThisMonth => 'No hi ha despeses aquest mes.';
+
+  @override
+  String get spent => 'Gastat';
+
+  @override
+  String monthlyAverage(int count) {
+    return 'Mitjana mensual de $count mesos';
+  }
+
+  @override
+  String avgIncome(String amount) {
+    return 'Ingressos: $amount';
+  }
+
+  @override
+  String avgExpenses(String amount) {
+    return 'Despeses: $amount';
+  }
+
+  @override
+  String avgSaved(String amount) {
+    return 'Estalviat: $amount';
+  }
+
+  @override
+  String avgSavedRate(String amount, int percent) {
+    return 'Estalviat: $amount ($percent % dels ingressos)';
+  }
+
+  @override
+  String get otherCategories => 'Altres categories';
+
+  @override
+  String get lockEnableFailed =>
+      'No s\'ha pogut activar el bloqueig. Configura primer una empremta o un bloqueig de pantalla a la configuració del mòbil.';
+
+  @override
+  String get backupSaved => 'Còpia desada.';
+
+  @override
+  String get backupFailed => 'No s\'ha pogut crear la còpia.';
+
+  @override
+  String get replaceAllQuestion => 'Vols substituir totes les dades?';
+
+  @override
+  String get replaceAllBody =>
+      'Tot el que hi ha ara a l\'app se substituirà per la còpia. No es pot desfer.';
+
+  @override
+  String get replace => 'Substitueix';
+
+  @override
+  String restored(int entries, int categories) {
+    return 'S\'han restaurat $entries moviments i $categories categories.';
+  }
+
+  @override
+  String get restoreFailed => 'No s\'ha pogut restaurar aquesta còpia.';
+
+  @override
+  String get security => 'Seguretat';
+
+  @override
+  String get appLock => 'Bloqueig de l\'app';
+
+  @override
+  String get appLockSubtitle =>
+      'Demana l\'empremta o el PIN del mòbil en obrir l\'app i després d\'1 minut en segon pla';
+
+  @override
+  String get backupSection => 'Còpia de seguretat';
+
+  @override
+  String get createBackup => 'Crea una còpia xifrada';
+
+  @override
+  String get createBackupSubtitle =>
+      'Protegida amb contrasenya. Desa-la on vulguis, p. ex. Google Drive o el teu ordinador.';
+
+  @override
+  String get restoreBackup => 'Restaura una còpia';
+
+  @override
+  String get restoreBackupSubtitle => 'Substitueix totes les dades de l\'app';
+
+  @override
+  String get backupPassword => 'Contrasenya de la còpia';
+
+  @override
+  String get enterBackupPassword => 'Introdueix la contrasenya de la còpia';
+
+  @override
+  String backupPasswordHint(int min) {
+    return 'Fes servir almenys $min caràcters i desa-la al teu gestor de contrasenyes. Sense ella la còpia no es podrà obrir mai, ni tan sols nosaltres.';
+  }
+
+  @override
+  String get password => 'Contrasenya';
+
+  @override
+  String passwordMin(int min) {
+    return 'Almenys $min caràcters';
+  }
+
+  @override
+  String get enterPassword => 'Introdueix la contrasenya';
+
+  @override
+  String get repeatPassword => 'Repeteix la contrasenya';
+
+  @override
+  String get passwordsMismatch => 'Les contrasenyes no coincideixen';
+
+  @override
+  String get ok => 'D\'acord';
+
+  @override
+  String get appLocked => 'Pressupost està bloquejat';
+
+  @override
+  String get unlock => 'Desbloqueja';
+
+  @override
+  String get unlockReason => 'Desbloqueja Pressupost';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'Idioma del mòbil';
+
+  @override
+  String get errNotBackup => 'Aquest fitxer no és una còpia de Pressupost.';
+
+  @override
+  String get errNewerVersion =>
+      'Aquesta còpia es va fer amb una versió més nova de l\'app.';
+
+  @override
+  String get errDifferentVersion =>
+      'Aquesta còpia es va fer amb una altra versió de l\'app.';
+
+  @override
+  String get errDamaged => 'El fitxer de còpia està malmès.';
+
+  @override
+  String get errWrongPassword =>
+      'Contrasenya incorrecta o fitxer de còpia malmès.';
+
+  @override
+  String get errTooBig => 'El fitxer és massa gran per ser una còpia.';
+
+  @override
+  String get errInvalidContents => 'El contingut de la còpia no és vàlid.';
+
+  @override
+  String get catGroceries => 'Supermercat';
+
+  @override
+  String get catEatingOut => 'Restaurants';
+
+  @override
+  String get catHousing => 'Habitatge';
+
+  @override
+  String get catBills => 'Factures i subministraments';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catHealth => 'Salut';
+
+  @override
+  String get catShopping => 'Compres';
+
+  @override
+  String get catLeisure => 'Oci';
+
+  @override
+  String get catEducation => 'Formació';
+
+  @override
+  String get catOther => 'Altres';
+
+  @override
+  String get catSalary => 'Nòmina';
+
+  @override
+  String get catOtherIncome => 'Altres ingressos';
+}

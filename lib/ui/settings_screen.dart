@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/backup_data.dart';
 import '../data/database.dart';
+import '../l10n/app_localizations.dart';
+import '../services/language.dart';
 import '../services/backup_crypto.dart';
 import '../services/backup_service.dart';
 import 'lock_gate.dart';
@@ -13,10 +15,12 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     required this.db,
     required this.lock,
+    required this.language,
     this.backup,
   });
   final AppDatabase db;
   final LockController lock;
+  final LanguageController language;
 
   /// Tests pass a fake; null means the real one.
   final BackupService? backup;
@@ -36,10 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ok = await widget.lock.setEnabled(on);
     if (!mounted) return;
     if (!ok) {
-      _say(
-        'Could not turn on the lock. Set up a fingerprint or screen lock '
-        'in your phone settings first.',
-      );
+      _say(AppLocalizations.of(context).lockEnableFailed);
     }
     setState(() {});
   }
@@ -53,9 +54,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _busy = true);
     try {
       final saved = await _backup.export(password);
-      if (saved) _say('Backup saved.');
+      if (saved && mounted) _say(AppLocalizations.of(context).backupSaved);
     } catch (_) {
-      _say('Could not create the backup.');
+      if (mounted) _say(AppLocalizations.of(context).backupFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -72,20 +73,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Replace all data?'),
-        content: const Text(
-          'Everything currently in the app will be replaced by the backup. '
-          'This cannot be undone.',
-        ),
+        title: Text(AppLocalizations.of(ctx).replaceAllQuestion),
+        content: Text(AppLocalizations.of(ctx).replaceAllBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(ctx).cancel),
           ),
           FilledButton(
             key: const Key('confirmRestore'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Replace'),
+            child: Text(AppLocalizations.of(ctx).replace),
           ),
         ],
       ),
@@ -94,57 +92,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _busy = true);
     try {
       final s = await _backup.restore(file, password);
-      _say(
-        'Restored ${s.transactions} entries and ${s.categories} categories.',
-      );
+      if (mounted) {
+        _say(
+          AppLocalizations.of(context).restored(s.transactions, s.categories),
+        );
+      }
     } on BackupDecryptError catch (e) {
-      _say(e.message);
+      if (mounted) _say(_problemText(e.reason));
     } on BackupFormatError catch (e) {
-      _say(e.message);
+      if (mounted) _say(_problemText(e.reason));
     } catch (_) {
-      _say('Could not restore this backup.');
+      if (mounted) _say(AppLocalizations.of(context).restoreFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  String _problemText(BackupProblem p) {
+    final l = AppLocalizations.of(context);
+    return switch (p) {
+      BackupProblem.notBackup => l.errNotBackup,
+      BackupProblem.newerVersion => l.errNewerVersion,
+      BackupProblem.differentVersion => l.errDifferentVersion,
+      BackupProblem.damaged => l.errDamaged,
+      BackupProblem.wrongPassword => l.errWrongPassword,
+      BackupProblem.tooBig => l.errTooBig,
+      BackupProblem.invalidContents => l.errInvalidContents,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l.settings)),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(
           children: [
             if (_busy) const LinearProgressIndicator(),
-            const _Header('Security'),
+            _Header(l.language),
+            // GOAL: change language instantly.
+            // HOW:  the LanguageController notifies the app, which rebuilds
+            //       with the new locale; the choice is saved for next time.
+            // RESULT: no restart needed.
+            RadioGroup<String>(
+              groupValue: widget.language.code,
+              onChanged: (code) async {
+                await widget.language.set(code!);
+                if (mounted) setState(() {});
+              },
+              child: Column(
+                children: [
+                  for (final entry in {
+                    'system': l.languageSystem,
+                    ...supportedLanguages,
+                  }.entries)
+                    RadioListTile<String>(
+                      key: Key('language_${entry.key}'),
+                      value: entry.key,
+                      title: Text(entry.value),
+                    ),
+                ],
+              ),
+            ),
+            _Header(l.security),
             SwitchListTile(
               key: const Key('lockSwitch'),
               secondary: const Icon(Icons.fingerprint),
-              title: const Text('App lock'),
-              subtitle: const Text(
-                'Ask for fingerprint or phone PIN when opening the app and '
-                'after 1 minute in the background',
-              ),
+              title: Text(l.appLock),
+              subtitle: Text(l.appLockSubtitle),
               value: widget.lock.enabled,
               onChanged: _toggleLock,
             ),
-            const _Header('Backup'),
+            _Header(l.backupSection),
             ListTile(
               key: const Key('exportTile'),
               leading: const Icon(Icons.upload_file),
-              title: const Text('Create encrypted backup'),
-              subtitle: const Text(
-                'Protected by a password. Save it anywhere, e.g. Google Drive '
-                'or your computer.',
-              ),
+              title: Text(l.createBackup),
+              subtitle: Text(l.createBackupSubtitle),
               onTap: _export,
             ),
             ListTile(
               key: const Key('restoreTile'),
               leading: const Icon(Icons.restore),
-              title: const Text('Restore from backup'),
-              subtitle: const Text('Replaces all data in the app'),
+              title: Text(l.restoreBackup),
+              subtitle: Text(l.restoreBackupSubtitle),
               onTap: _restore,
             ),
           ],
@@ -192,21 +225,18 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(widget.confirm ? 'Backup password' : 'Enter backup password'),
+      title: Text(widget.confirm ? l.backupPassword : l.enterBackupPassword),
       content: Form(
         key: _form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.confirm)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Use at least $minBackupPasswordLength characters and keep '
-                  'it in your password manager. Without it the backup can '
-                  'never be opened, not even by us.',
-                ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(l.backupPasswordHint(minBackupPasswordLength)),
               ),
             TextFormField(
               key: const Key('passwordField'),
@@ -214,12 +244,12 @@ class _PasswordDialogState extends State<_PasswordDialog> {
               obscureText: true,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(labelText: 'Password'),
+              decoration: InputDecoration(labelText: l.password),
               validator: (v) =>
                   widget.confirm && (v ?? '').length < minBackupPasswordLength
-                  ? 'At least $minBackupPasswordLength characters'
+                  ? l.passwordMin(minBackupPasswordLength)
                   : (v ?? '').isEmpty
-                  ? 'Enter the password'
+                  ? l.enterPassword
                   : null,
             ),
             if (widget.confirm)
@@ -229,9 +259,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
                 obscureText: true,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(labelText: 'Repeat password'),
-                validator: (v) =>
-                    v != _pw.text ? 'The passwords do not match' : null,
+                decoration: InputDecoration(labelText: l.repeatPassword),
+                validator: (v) => v != _pw.text ? l.passwordsMismatch : null,
               ),
           ],
         ),
@@ -239,7 +268,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           key: const Key('passwordOk'),
@@ -248,7 +277,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
               Navigator.pop(context, _pw.text);
             }
           },
-          child: const Text('OK'),
+          child: Text(l.ok),
         ),
       ],
     );

@@ -31,7 +31,12 @@ const otherSliceColor = 0xFFBDBDBD;
 //       grey "Other categories" slice. Ten thin slivers are unreadable on a
 //       phone; the full list is still shown in the legend below the chart.
 // RESULT: at most maxSlices + 1 slices whose fractions add up to 1.
-List<Slice> buildSlices(List<CategoryTotal> totals, {int maxSlices = 6}) {
+List<Slice> buildSlices(
+  List<CategoryTotal> totals, {
+  int maxSlices = 6,
+  String Function(Category)? nameOf,
+  String otherLabel = 'Other categories',
+}) {
   final positive = totals.where((t) => t.cents > 0).toList()
     ..sort((a, b) => b.cents.compareTo(a.cents));
   final total = positive.fold(0, (sum, t) => sum + t.cents);
@@ -44,7 +49,7 @@ List<Slice> buildSlices(List<CategoryTotal> totals, {int maxSlices = 6}) {
   return [
     for (final t in shown)
       Slice(
-        label: t.category.name,
+        label: nameOf?.call(t.category) ?? t.category.name,
         cents: t.cents,
         colorValue: t.category.colorValue,
         fraction: t.cents / total,
@@ -52,7 +57,7 @@ List<Slice> buildSlices(List<CategoryTotal> totals, {int maxSlices = 6}) {
       ),
     if (rest > 0)
       Slice(
-        label: 'Other categories',
+        label: otherLabel,
         cents: rest,
         colorValue: otherSliceColor,
         fraction: rest / total,

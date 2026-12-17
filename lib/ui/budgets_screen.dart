@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/category_names.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
 import 'form_fields.dart';
@@ -15,11 +17,12 @@ class BudgetsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final now = DateTime.now();
     final month = DateTime(now.year, now.month);
     return Scaffold(
       appBar: AppBar(
-        title: Text('Budgets · ${DateFormat.yMMMM().format(month)}'),
+        title: Text(l.budgetsTitle(DateFormat.yMMMM().format(month))),
       ),
       body: StreamBuilder<List<BudgetStatus>>(
         stream: db.watchBudgetStatus(month),
@@ -37,24 +40,24 @@ class BudgetsScreen extends StatelessWidget {
                 Card(
                   margin: const EdgeInsets.all(12),
                   child: ListTile(
-                    title: const Text('All budgets'),
+                    title: Text(l.allBudgets),
                     subtitle: _ProgressBar(
                       ratio: totalSpent / totalLimit,
                       level: BudgetStatus.levelFor(totalSpent, totalLimit),
                     ),
                     trailing: Text(
-                      '${formatCents(totalSpent)}\nof ${formatCents(totalLimit)}',
+                      l.spentOfLimit(
+                        formatCents(totalSpent),
+                        formatCents(totalLimit),
+                      ),
                       textAlign: TextAlign.end,
                     ),
                   ),
                 )
               else
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'Tap a category to give it a monthly limit. '
-                    "You'll get a warning at 80 % and when you go over.",
-                  ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l.budgetsIntro),
                 ),
               for (final r in rows)
                 _BudgetTile(status: r, onTap: () => _edit(context, r)),
@@ -74,24 +77,28 @@ class BudgetsScreen extends StatelessWidget {
     final result = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${s.category.name} monthly budget'),
+        title: Text(
+          AppLocalizations.of(ctx).categoryBudgetTitle(
+            s.category.displayName(AppLocalizations.of(ctx)),
+          ),
+        ),
         content: Form(
           key: formKey,
           child: AmountField(
             controller: controller,
             autofocus: true,
-            label: 'Limit',
+            label: AppLocalizations.of(ctx).limit,
           ),
         ),
         actions: [
           if (s.limitCents != null)
             TextButton(
               onPressed: () => Navigator.pop(ctx, -1),
-              child: const Text('Remove'),
+              child: Text(AppLocalizations.of(ctx).remove),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(ctx).cancel),
           ),
           FilledButton(
             key: const Key('saveBudget'),
@@ -100,7 +107,7 @@ class BudgetsScreen extends StatelessWidget {
                 Navigator.pop(ctx, parseAmountToCents(controller.text));
               }
             },
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(ctx).save),
           ),
         ],
       ),
@@ -118,6 +125,7 @@ class _BudgetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final c = status.category;
     return ListTile(
       onTap: onTap,
@@ -125,15 +133,17 @@ class _BudgetTile extends StatelessWidget {
         backgroundColor: Color(c.colorValue).withValues(alpha: 0.15),
         child: Icon(iconFor(c.iconKey), color: Color(c.colorValue)),
       ),
-      title: Text(c.name),
+      title: Text(c.displayName(l)),
       subtitle: status.limitCents == null
-          ? Text('No budget · ${formatCents(status.spentCents)} spent')
+          ? Text(l.noBudgetSpent(formatCents(status.spentCents)))
           : _ProgressBar(ratio: status.ratio!, level: status.level),
       trailing: status.limitCents == null
           ? const Icon(Icons.add)
           : Text(
-              '${formatCents(status.spentCents)}\n'
-              'of ${formatCents(status.limitCents!)}',
+              l.spentOfLimit(
+                formatCents(status.spentCents),
+                formatCents(status.limitCents!),
+              ),
               textAlign: TextAlign.end,
             ),
     );

@@ -85,6 +85,17 @@ class $CategoriesTable extends Categories
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _builtinKeyMeta = const VerificationMeta(
+    'builtinKey',
+  );
+  @override
+  late final GeneratedColumn<String> builtinKey = GeneratedColumn<String>(
+    'builtin_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -93,6 +104,7 @@ class $CategoriesTable extends Categories
     iconKey,
     colorValue,
     archived,
+    builtinKey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -139,6 +151,12 @@ class $CategoriesTable extends Categories
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
       );
     }
+    if (data.containsKey('builtin_key')) {
+      context.handle(
+        _builtinKeyMeta,
+        builtinKey.isAcceptableOrUnknown(data['builtin_key']!, _builtinKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -174,6 +192,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      builtinKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}builtin_key'],
+      ),
     );
   }
 
@@ -203,6 +225,12 @@ class Category extends DataClass implements Insertable<Category> {
 
   /// Archived categories are hidden from pickers but kept for old records.
   final bool archived;
+
+  /// Set for the starter categories (e.g. 'groceries'), null for categories
+  /// the user creates. The app shows built-in categories in the chosen
+  /// language using this key, so "Groceries" becomes "Supermercat" in
+  /// Catalan (schema v3). See lib/l10n/category_names.dart.
+  final String? builtinKey;
   const Category({
     required this.id,
     required this.name,
@@ -210,6 +238,7 @@ class Category extends DataClass implements Insertable<Category> {
     required this.iconKey,
     required this.colorValue,
     required this.archived,
+    this.builtinKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -222,6 +251,9 @@ class Category extends DataClass implements Insertable<Category> {
     map['icon_key'] = Variable<String>(iconKey);
     map['color_value'] = Variable<int>(colorValue);
     map['archived'] = Variable<bool>(archived);
+    if (!nullToAbsent || builtinKey != null) {
+      map['builtin_key'] = Variable<String>(builtinKey);
+    }
     return map;
   }
 
@@ -233,6 +265,9 @@ class Category extends DataClass implements Insertable<Category> {
       iconKey: Value(iconKey),
       colorValue: Value(colorValue),
       archived: Value(archived),
+      builtinKey: builtinKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(builtinKey),
     );
   }
 
@@ -250,6 +285,7 @@ class Category extends DataClass implements Insertable<Category> {
       iconKey: serializer.fromJson<String>(json['iconKey']),
       colorValue: serializer.fromJson<int>(json['colorValue']),
       archived: serializer.fromJson<bool>(json['archived']),
+      builtinKey: serializer.fromJson<String?>(json['builtinKey']),
     );
   }
   @override
@@ -264,6 +300,7 @@ class Category extends DataClass implements Insertable<Category> {
       'iconKey': serializer.toJson<String>(iconKey),
       'colorValue': serializer.toJson<int>(colorValue),
       'archived': serializer.toJson<bool>(archived),
+      'builtinKey': serializer.toJson<String?>(builtinKey),
     };
   }
 
@@ -274,6 +311,7 @@ class Category extends DataClass implements Insertable<Category> {
     String? iconKey,
     int? colorValue,
     bool? archived,
+    Value<String?> builtinKey = const Value.absent(),
   }) => Category(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -281,6 +319,7 @@ class Category extends DataClass implements Insertable<Category> {
     iconKey: iconKey ?? this.iconKey,
     colorValue: colorValue ?? this.colorValue,
     archived: archived ?? this.archived,
+    builtinKey: builtinKey.present ? builtinKey.value : this.builtinKey,
   );
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
@@ -292,6 +331,9 @@ class Category extends DataClass implements Insertable<Category> {
           ? data.colorValue.value
           : this.colorValue,
       archived: data.archived.present ? data.archived.value : this.archived,
+      builtinKey: data.builtinKey.present
+          ? data.builtinKey.value
+          : this.builtinKey,
     );
   }
 
@@ -303,14 +345,15 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('kind: $kind, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorValue: $colorValue, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('builtinKey: $builtinKey')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, name, kind, iconKey, colorValue, archived);
+      Object.hash(id, name, kind, iconKey, colorValue, archived, builtinKey);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -320,7 +363,8 @@ class Category extends DataClass implements Insertable<Category> {
           other.kind == this.kind &&
           other.iconKey == this.iconKey &&
           other.colorValue == this.colorValue &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.builtinKey == this.builtinKey);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
@@ -330,6 +374,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<String> iconKey;
   final Value<int> colorValue;
   final Value<bool> archived;
+  final Value<String?> builtinKey;
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -337,6 +382,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.iconKey = const Value.absent(),
     this.colorValue = const Value.absent(),
     this.archived = const Value.absent(),
+    this.builtinKey = const Value.absent(),
   });
   CategoriesCompanion.insert({
     this.id = const Value.absent(),
@@ -345,6 +391,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     required String iconKey,
     required int colorValue,
     this.archived = const Value.absent(),
+    this.builtinKey = const Value.absent(),
   }) : name = Value(name),
        kind = Value(kind),
        iconKey = Value(iconKey),
@@ -356,6 +403,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<String>? iconKey,
     Expression<int>? colorValue,
     Expression<bool>? archived,
+    Expression<String>? builtinKey,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -364,6 +412,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (iconKey != null) 'icon_key': iconKey,
       if (colorValue != null) 'color_value': colorValue,
       if (archived != null) 'archived': archived,
+      if (builtinKey != null) 'builtin_key': builtinKey,
     });
   }
 
@@ -374,6 +423,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Value<String>? iconKey,
     Value<int>? colorValue,
     Value<bool>? archived,
+    Value<String?>? builtinKey,
   }) {
     return CategoriesCompanion(
       id: id ?? this.id,
@@ -382,6 +432,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       iconKey: iconKey ?? this.iconKey,
       colorValue: colorValue ?? this.colorValue,
       archived: archived ?? this.archived,
+      builtinKey: builtinKey ?? this.builtinKey,
     );
   }
 
@@ -408,6 +459,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (builtinKey.present) {
+      map['builtin_key'] = Variable<String>(builtinKey.value);
+    }
     return map;
   }
 
@@ -419,7 +473,8 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('kind: $kind, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorValue: $colorValue, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('builtinKey: $builtinKey')
           ..write(')'))
         .toString();
   }
@@ -1729,6 +1784,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String iconKey,
   required int colorValue,
   Value<bool> archived,
+  Value<String?> builtinKey,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<int> id,
@@ -1737,6 +1793,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> iconKey,
   Value<int> colorValue,
   Value<bool> archived,
+  Value<String?> builtinKey,
 });
 
 final class $$CategoriesTableReferences
@@ -1836,6 +1893,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<bool> get archived => $composableBuilder(
     column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get builtinKey => $composableBuilder(
+    column: $table.builtinKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1953,6 +2015,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get builtinKey => $composableBuilder(
+    column: $table.builtinKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -1983,6 +2050,11 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<String> get builtinKey => $composableBuilder(
+    column: $table.builtinKey,
+    builder: (column) => column,
+  );
 
   Expression<T> recurringRulesRefs<T extends Object>(
     Expression<T> Function($$RecurringRulesTableAnnotationComposer a) f,
@@ -2098,6 +2170,7 @@ class $$CategoriesTableTableManager
                 Value<String> iconKey = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<String?> builtinKey = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
                 name: name,
@@ -2105,6 +2178,7 @@ class $$CategoriesTableTableManager
                 iconKey: iconKey,
                 colorValue: colorValue,
                 archived: archived,
+                builtinKey: builtinKey,
               ),
           createCompanionCallback:
               ({
@@ -2114,6 +2188,7 @@ class $$CategoriesTableTableManager
                 required String iconKey,
                 required int colorValue,
                 Value<bool> archived = const Value.absent(),
+                Value<String?> builtinKey = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
                 name: name,
@@ -2121,6 +2196,7 @@ class $$CategoriesTableTableManager
                 iconKey: iconKey,
                 colorValue: colorValue,
                 archived: archived,
+                builtinKey: builtinKey,
               ),
           withReferenceMapper: (p0) => p0
               .map(

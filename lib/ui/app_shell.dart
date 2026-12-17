@@ -10,6 +10,8 @@ import 'budgets_screen.dart';
 import 'charts_screen.dart';
 import 'home_screen.dart';
 import 'lock_gate.dart';
+import '../l10n/app_localizations.dart';
+import '../services/language.dart';
 import 'recurring_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -17,10 +19,12 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.db,
     required this.lock,
+    required this.language,
     this.clock = DateTime.now,
   });
   final AppDatabase db;
   final LockController lock;
+  final LanguageController language;
 
   /// Where "today" comes from; tests can pass a fixed date.
   final DateTime Function() clock;
@@ -54,21 +58,24 @@ class _AppShellState extends State<AppShell> {
     final n = await widget.db.generateDueRecurring(widget.clock());
     if (n > 0 && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Added $n recurring ${n == 1 ? 'entry' : 'entries'}'),
-        ),
+        SnackBar(content: Text(AppLocalizations.of(context).addedRecurring(n))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       // IndexedStack keeps each tab alive, so switching keeps its state.
       body: IndexedStack(
         index: _tab,
         children: [
-          HomeScreen(db: widget.db, lock: widget.lock),
+          HomeScreen(
+            db: widget.db,
+            lock: widget.lock,
+            language: widget.language,
+          ),
           BudgetsScreen(db: widget.db),
           ChartsScreen(db: widget.db),
           RecurringScreen(db: widget.db),
@@ -77,26 +84,26 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
-            label: 'Entries',
+            label: l.tabEntries,
           ),
           NavigationDestination(
             icon: Icon(Icons.pie_chart_outline),
             selectedIcon: Icon(Icons.pie_chart),
-            label: 'Budgets',
+            label: l.tabBudgets,
           ),
           NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),
             selectedIcon: Icon(Icons.bar_chart),
-            label: 'Charts',
+            label: l.tabCharts,
           ),
           NavigationDestination(
             icon: Icon(Icons.event_repeat_outlined),
             selectedIcon: Icon(Icons.event_repeat),
-            label: 'Recurring',
+            label: l.tabRecurring,
           ),
         ],
       ),

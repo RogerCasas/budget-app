@@ -1,0 +1,291 @@
+{
+  "@@locale": "en",
+  "appTitle": "Budget",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "settings": "Settings",
+  "add": "Add",
+  "income": "Income",
+  "expenses": "Expenses",
+  "balance": "Balance",
+  "overBudgetBy": "⚠ {category}: over budget by {amount}",
+  "@overBudgetBy": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUsedShort": "{category}: {percent} % of budget used",
+  "@budgetUsedShort": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "noEntriesThisMonth": "No entries this month yet.",
+  "openError": "Could not open your data safely.",
+  "addedRecurring": "{count, plural, =1{Added 1 recurring entry} other{Added {count} recurring entries}}",
+  "@addedRecurring": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabEntries": "Entries",
+  "tabBudgets": "Budgets",
+  "tabCharts": "Charts",
+  "tabRecurring": "Recurring",
+  "pickCategory": "Pick a category",
+  "budgetOverSnack": "{category}: over budget ({percent} %, {spent} of {limit})",
+  "@budgetOverSnack": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUsedSnack": "{category}: {percent} % of the monthly budget used",
+  "@budgetUsedSnack": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "takePhoto": "Take a photo",
+  "choosePhoto": "Choose a photo",
+  "scanCheck": "Check the values, pick a category and save.",
+  "scanUnreadable": "Couldn't read this receipt. Enter it by hand.",
+  "scanFailed": "Couldn't read the photo. Try again.",
+  "deleteEntryQuestion": "Delete this entry?",
+  "editEntry": "Edit entry",
+  "newEntry": "New entry",
+  "scanReceipt": "Scan receipt",
+  "delete": "Delete",
+  "category": "Category",
+  "noteOptional": "Note (optional)",
+  "save": "Save",
+  "amount": "Amount",
+  "amountInvalid": "Enter an amount between 0,01 and 1.000.000 €",
+  "expense": "Expense",
+  "incomeOne": "Income",
+  "cancel": "Cancel",
+  "budgetsTitle": "Budgets · {month}",
+  "@budgetsTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "allBudgets": "All budgets",
+  "spentOfLimit": "{spent}\nof {limit}",
+  "@spentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsIntro": "Tap a category to give it a monthly limit. You'll get a warning at 80 % and when you go over.",
+  "categoryBudgetTitle": "{category} monthly budget",
+  "@categoryBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "limit": "Limit",
+  "remove": "Remove",
+  "noBudgetSpent": "No budget · {amount} spent",
+  "@noBudgetSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "everyWeek": "Every week",
+  "everyMonth": "Every month",
+  "everyYear": "Every year",
+  "recurringIntro": "Add bills and income that repeat, like rent or your salary. They are added to your entries automatically on their date.",
+  "frequencyNext": "{frequency} · next {date}",
+  "@frequencyNext": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stopRecurringQuestion": "Stop this recurring entry? Entries already added stay.",
+  "editRecurring": "Edit recurring",
+  "newRecurring": "New recurring",
+  "repeats": "Repeats",
+  "firstDate": "First date: {date}",
+  "@firstDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleFixed": "Fixed once entries were added",
+  "recurringName": "Name (e.g. Rent, Netflix)",
+  "spendingByCategory": "Spending by category",
+  "incomeVsExpenses": "Income vs expenses",
+  "monthsShort": "{count} m",
+  "@monthsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noExpensesThisMonth": "No expenses this month.",
+  "spent": "Spent",
+  "monthlyAverage": "Monthly average over {count} months",
+  "@monthlyAverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "avgIncome": "Income: {amount}",
+  "@avgIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "avgExpenses": "Expenses: {amount}",
+  "@avgExpenses": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "avgSaved": "Saved: {amount}",
+  "@avgSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "avgSavedRate": "Saved: {amount} ({percent} % of income)",
+  "@avgSavedRate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "otherCategories": "Other categories",
+  "lockEnableFailed": "Could not turn on the lock. Set up a fingerprint or screen lock in your phone settings first.",
+  "backupSaved": "Backup saved.",
+  "backupFailed": "Could not create the backup.",
+  "replaceAllQuestion": "Replace all data?",
+  "replaceAllBody": "Everything currently in the app will be replaced by the backup. This cannot be undone.",
+  "replace": "Replace",
+  "restored": "Restored {entries} entries and {categories} categories.",
+  "@restored": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "categories": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "Could not restore this backup.",
+  "security": "Security",
+  "appLock": "App lock",
+  "appLockSubtitle": "Ask for fingerprint or phone PIN when opening the app and after 1 minute in the background",
+  "backupSection": "Backup",
+  "createBackup": "Create encrypted backup",
+  "createBackupSubtitle": "Protected by a password. Save it anywhere, e.g. Google Drive or your computer.",
+  "restoreBackup": "Restore from backup",
+  "restoreBackupSubtitle": "Replaces all data in the app",
+  "backupPassword": "Backup password",
+  "enterBackupPassword": "Enter backup password",
+  "backupPasswordHint": "Use at least {min} characters and keep it in your password manager. Without it the backup can never be opened, not even by us.",
+  "@backupPasswordHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "password": "Password",
+  "passwordMin": "At least {min} characters",
+  "@passwordMin": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "enterPassword": "Enter the password",
+  "repeatPassword": "Repeat password",
+  "passwordsMismatch": "The passwords do not match",
+  "ok": "OK",
+  "appLocked": "Budget is locked",
+  "unlock": "Unlock",
+  "unlockReason": "Unlock Budget",
+  "language": "Language",
+  "languageSystem": "Phone language",
+  "errNotBackup": "This is not a Budget backup file.",
+  "errNewerVersion": "This backup was made by a newer version of the app.",
+  "errDifferentVersion": "This backup was made by a different version of the app.",
+  "errDamaged": "This backup file is damaged.",
+  "errWrongPassword": "Wrong password, or the backup file is damaged.",
+  "errTooBig": "This file is too big to be a backup.",
+  "errInvalidContents": "The backup contents are not valid.",
+  "catGroceries": "Groceries",
+  "catEatingOut": "Eating out",
+  "catHousing": "Housing",
+  "catBills": "Bills & utilities",
+  "catTransport": "Transport",
+  "catHealth": "Health",
+  "catShopping": "Shopping",
+  "catLeisure": "Leisure",
+  "catEducation": "Education",
+  "catOther": "Other",
+  "catSalary": "Salary",
+  "catOtherIncome": "Other income"
+}

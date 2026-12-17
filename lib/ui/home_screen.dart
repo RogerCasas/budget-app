@@ -6,15 +6,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../util/money.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/category_names.dart';
+import '../services/language.dart';
 import 'category_icons.dart';
 import 'lock_gate.dart';
 import 'settings_screen.dart';
 import 'transaction_form.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.db, required this.lock});
+  const HomeScreen({
+    super.key,
+    required this.db,
+    required this.lock,
+    required this.language,
+  });
   final AppDatabase db;
   final LockController lock;
+  final LanguageController language;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -36,19 +45,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Previous month',
+              tooltip: l.previousMonth,
               icon: const Icon(Icons.chevron_left),
               onPressed: () => _shiftMonth(-1),
             ),
             Text(DateFormat.yMMMM().format(_month)),
             IconButton(
-              tooltip: 'Next month',
+              tooltip: l.nextMonth,
               icon: const Icon(Icons.chevron_right),
               onPressed: () => _shiftMonth(1),
             ),
@@ -58,12 +68,15 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             key: const Key('settingsButton'),
-            tooltip: 'Settings',
+            tooltip: l.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) =>
-                    SettingsScreen(db: widget.db, lock: widget.lock),
+                builder: (_) => SettingsScreen(
+                  db: widget.db,
+                  lock: widget.lock,
+                  language: widget.language,
+                ),
               ),
             ),
           ),
@@ -83,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         heroTag: 'addEntry', // each tab's button needs its own tag
         onPressed: _openForm,
         icon: const Icon(Icons.add),
-        label: const Text('Add'),
+        label: Text(l.add),
       ),
     );
   }
@@ -96,6 +109,7 @@ class _TotalsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return StreamBuilder<MonthTotals>(
       stream: db.watchMonthTotals(month),
       builder: (context, snap) {
@@ -120,9 +134,9 @@ class _TotalsCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(
               children: [
-                cell('Income', t.incomeCents, Colors.green.shade700),
-                cell('Expenses', t.expenseCents, Colors.red.shade700),
-                cell('Balance', t.balanceCents, null),
+                cell(l.income, t.incomeCents, Colors.green.shade700),
+                cell(l.expenses, t.expenseCents, Colors.red.shade700),
+                cell(l.balance, t.balanceCents, null),
               ],
             ),
           ),
@@ -140,6 +154,7 @@ class _BudgetAlerts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return StreamBuilder<List<BudgetStatus>>(
       stream: db.watchBudgetStatus(month),
       builder: (context, snap) {
@@ -160,10 +175,14 @@ class _BudgetAlerts extends StatelessWidget {
                 for (final s in alerts)
                   Text(
                     s.level == BudgetLevel.over
-                        ? '⚠ ${s.category.name}: over budget by '
-                              '${formatCents(s.spentCents - s.limitCents!)}'
-                        : '${s.category.name}: '
-                              '${(s.ratio! * 100).round()} % of budget used',
+                        ? l.overBudgetBy(
+                            s.category.displayName(l),
+                            formatCents(s.spentCents - s.limitCents!),
+                          )
+                        : l.budgetUsedShort(
+                            s.category.displayName(l),
+                            (s.ratio! * 100).round(),
+                          ),
                     style: TextStyle(color: scheme.onErrorContainer),
                   ),
               ],
@@ -187,6 +206,7 @@ class _MonthList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return StreamBuilder<List<TransactionWithCategory>>(
       stream: db.watchMonth(month),
       builder: (context, snap) {
@@ -195,7 +215,7 @@ class _MonthList extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         if (rows.isEmpty) {
-          return const Center(child: Text('No entries this month yet.'));
+          return Center(child: Text(l.noEntriesThisMonth));
         }
         // GOAL: show a date header above each day's entries.
         // HOW:  rows arrive sorted newest first, so a header is needed each
@@ -233,6 +253,7 @@ class _EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final t = row.transaction;
     final c = row.category;
     final isIncome = t.kind == TxKind.income;
@@ -242,7 +263,7 @@ class _EntryTile extends StatelessWidget {
         backgroundColor: Color(c.colorValue).withValues(alpha: 0.15),
         child: Icon(iconFor(c.iconKey), color: Color(c.colorValue)),
       ),
-      title: Text(c.name),
+      title: Text(c.displayName(l)),
       subtitle: t.note.isEmpty ? null : Text(t.note, maxLines: 1),
       trailing: Text(
         '${isIncome ? '+' : '−'}${formatCents(t.amountCents)}',

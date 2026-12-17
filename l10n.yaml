@@ -1,0 +1,7 @@
+# Flutter's translation tool (gen-l10n). English is the template: every text
+# is defined in app_en.arb, and app_ca.arb / app_es.arb translate it.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n
+nullable-getter: false
