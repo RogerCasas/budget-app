@@ -180,6 +180,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: Text(l.restoreBackupSubtitle),
               onTap: _restore,
             ),
+            _Header(l.about),
+            // GOAL: credit every library the app ships with.
+            // HOW:  Flutter collects each package's LICENSE file at build
+            //       time; showLicensePage lists them, with ours on top.
+            // RESULT: the app meets the licenses' "keep the notice" rule.
+            ListTile(
+              key: const Key('licensesTile'),
+              leading: const Icon(Icons.info_outline),
+              title: Text(l.licenses),
+              subtitle: Text(l.licensesSubtitle),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l.appTitle,
+                applicationLegalese: '© 2026 Roger Casas · Apache License 2.0',
+              ),
+            ),
           ],
         ),
       ),
