@@ -1444,6 +1444,13 @@ app without your key. Google Play was the other option: a $25 fee, a review
 of every update, and a privacy policy, which is more than an app for
 friends and family needs.
 
+**Download links that never go stale.** GitHub serves the newest release's
+files at `/releases/latest/download/<file name>`. So every release uses the
+same file names (`budget.apk`, `budget-windows.zip`...) and the version
+lives in the release's tag and title instead. The README links then always
+give the newest version, with no edit after each release. (Obtainium reads
+the version from the tag, so it doesn't need versioned file names.)
+
 ---
 
 ## Glossary
