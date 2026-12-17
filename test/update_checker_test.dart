@@ -40,6 +40,61 @@ void main() {
     expect(isNewer([0, 9, 0], [1, 0, 0]), isFalse);
   });
 
+  test('on Android, Download points at the APK file itself', () {
+    const base = 'https://github.com/RogerCasas/budget-app/releases';
+    String reply(Object assets) => jsonEncode({
+      'tag_name': 'v0.4.0',
+      'html_url': '$base/tag/v0.4.0',
+      'assets': assets,
+    });
+    Uri link(String body) => (readRelease(
+      body,
+      '0.3.0',
+      apkName: 'budget.apk',
+    ) as UpdateAvailable).pageUrl;
+
+    final good = '$base/download/v0.4.0/budget.apk';
+    expect(
+      link(
+        reply([
+          {'name': 'budget-windows.zip', 'browser_download_url': '$base/x'},
+          {'name': 'budget.apk', 'browser_download_url': good},
+        ]),
+      ).toString(),
+      good,
+    );
+    // No APK, or an APK link we do not trust: the release page instead.
+    for (final assets in [
+      <Object>[],
+      'nonsense',
+      [
+        {
+          'name': 'budget.apk',
+          'browser_download_url': 'https://evil.example/a.apk',
+        },
+      ],
+      [
+        {'name': 'budget.apk', 'browser_download_url': '$base/tag/v0.4.0'},
+      ],
+      [
+        {
+          'name': 'budget.apk',
+          'browser_download_url': '$base/download/../../x/budget.apk',
+        },
+      ],
+    ]) {
+      expect(link(reply(assets)).toString(), '$base/tag/v0.4.0');
+    }
+    // Desktop (no apkName): always the page.
+    final desktop = readRelease(
+      reply([
+        {'name': 'budget.apk', 'browser_download_url': good},
+      ]),
+      '0.3.0',
+    );
+    expect((desktop as UpdateAvailable).pageUrl.toString(), '$base/tag/v0.4.0');
+  });
+
   test('a newer release is offered; the same one is not', () {
     final r = readRelease(release('v0.3.0'), '0.2.0');
     expect(r, isA<UpdateAvailable>());

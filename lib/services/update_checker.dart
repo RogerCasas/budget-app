@@ -80,8 +80,16 @@ bool isNewer(List<int> a, List<int> b) {
 //       html_url that is this repository's release page; anything else is
 //       a failed check. A build without a version (development) treats any
 //       release as newer.
+//       With [apkName] (on Android), the link is the APK file itself when
+//       the release has one under this repository's downloads, so
+//       "Download" starts the download instead of opening a page where you
+//       have to find the file. Otherwise the release page.
 // RESULT: UpdateAvailable / UpToDate / CheckFailed.
-UpdateResult readRelease(String body, String currentVersion) {
+UpdateResult readRelease(
+  String body,
+  String currentVersion, {
+  String? apkName,
+}) {
   final Object? json;
   try {
     json = jsonDecode(body);
@@ -103,7 +111,7 @@ UpdateResult readRelease(String body, String currentVersion) {
   final version = latest.join('.');
   final current = parseVersion(currentVersion);
   if (current == null || isNewer(latest, current)) {
-    return UpdateAvailable(version, page);
+    return UpdateAvailable(version, _apkLink(json, apkName) ?? page);
   }
   return UpToDate(version);
 }
@@ -186,7 +194,11 @@ class UpdateChecker {
       final (status, body) = await _fetch(latestReleaseApi);
       if (status == 404) return const NoRelease();
       if (status != 200) return const CheckFailed();
-      return readRelease(body, currentVersion);
+      return readRelease(
+        body,
+        currentVersion,
+        apkName: Platform.isAndroid ? 'budget.apk' : null,
+      );
     } catch (_) {
       return const CheckFailed();
     }
@@ -231,6 +243,28 @@ bool isReleasePage(Uri page) {
       !raw.toLowerCase().contains('%2f') &&
       !raw.toLowerCase().contains('%2e') &&
       !raw.toLowerCase().contains('%5c');
+}
+
+/// The direct download link of the asset called [name], if the reply has
+/// one that passes the same checks as the page link; null otherwise.
+Uri? _apkLink(Map<String, dynamic> json, String? name) {
+  final assets = json['assets'];
+  if (name == null || assets is! List) return null;
+  for (final a in assets) {
+    if (a is! Map || a['name'] != name) continue;
+    final url = a['browser_download_url'];
+    if (url is! String) return null;
+    final link = Uri.tryParse(url);
+    if (link == null ||
+        link.toString() != url ||
+        !isReleasePage(link) ||
+        !link.path.startsWith('/RogerCasas/budget-app/releases/download/') ||
+        !link.path.endsWith('/$name')) {
+      return null;
+    }
+    return link;
+  }
+  return null;
 }
 
 /// Opens a release page in the browser. Only this repository's pages.

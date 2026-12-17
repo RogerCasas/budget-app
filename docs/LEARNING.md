@@ -1504,6 +1504,18 @@ a token, so the app says "No release found (the repository may still be
 private)". We do not put a token in the app: anyone could pull it out of
 the APK. Once the repository is public, it just works.
 
+**A direct download link (after testing it, v0.4.1).** Opening the
+release page meant finding `budget.apk` among the files. GitHub's reply
+also lists each file (`assets`) with its download link, so on Android
+"Download" now opens `.../releases/download/vX.Y.Z/budget.apk` directly.
+That link passes the same checks as the page link, plus: it must be under
+this repository's `/releases/download/` and end in `/budget.apk`;
+otherwise the app falls back to the page. Still no install permission: the
+browser downloads, Android installs. Considered: the app downloading and
+installing by itself (needs `REQUEST_INSTALL_PACKAGES`, see the decision
+in the thread). Play Protect's warning for apps not from the Play Store
+stays whatever we do.
+
 **Tests.** `test/update_checker_test.dart` fakes the network: newer, same
 and older releases, a development build, broken or hostile replies, errors
 (404, 500, no connection), and the once-a-day rule with a fake clock.
