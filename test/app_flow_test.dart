@@ -256,6 +256,57 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+  testWidgets('a budget can be 10 % of the month\'s income', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.runAsync(() async {
+      final now = DateTime.now();
+      final salary = (await db.watchCategories(TxKind.income).first).first;
+      await db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: 200000,
+          kind: TxKind.income,
+          categoryId: salary.id,
+          date: DateTime(now.year, now.month, 1),
+        ),
+      );
+    });
+    await tester.pumpWidget(
+      BudgetApp(
+        openDb: () async => db,
+        lock: noLock(),
+        language: testLanguage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Budgets').last);
+    await tester.pumpAndSettle();
+
+    final leisure = find.text('Leisure');
+    await tester.scrollUntilVisible(leisure, 100);
+    await tester.tap(leisure);
+    // The dialog first reads the month's income from the database.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('% of income'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('percentField')), '10');
+    await tester.pump();
+    expect(find.textContaining('200,00'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('saveBudget')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Leisure · 10 %'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }
 
 Future<void> tapSave(WidgetTester tester) =>

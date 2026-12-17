@@ -667,4 +667,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String frequencyWithRule(String frequency, String rule) {
     return '$frequency ($rule)';
   }
+
+  @override
+  String get budgetAmountMode => 'Amount';
+
+  @override
+  String get budgetPercentMode => '% of income';
+
+  @override
+  String get percentLabel => 'Percentage of the month\'s income';
+
+  @override
+  String get percentInvalid => 'Enter a percentage from 0.01 to 100';
+
+  @override
+  String percentPreview(String amount, String income) {
+    return '$amount this month, from $income of income';
+  }
+
+  @override
+  String get percentHelp =>
+      'All income of the month, including recurring income still to come.';
+
+  @override
+  String get budgetNoIncomeYet => 'No income this month yet';
+
+  @override
+  String categoryWithPercent(String name, String percent) {
+    return '$name · $percent %';
+  }
 }

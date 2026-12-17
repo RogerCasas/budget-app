@@ -1205,6 +1205,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{frequency} ({rule})'**
   String frequencyWithRule(String frequency, String rule);
+
+  /// No description provided for @budgetAmountMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get budgetAmountMode;
+
+  /// No description provided for @budgetPercentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'% of income'**
+  String get budgetPercentMode;
+
+  /// No description provided for @percentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage of the month\'s income'**
+  String get percentLabel;
+
+  /// No description provided for @percentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0.01 to 100'**
+  String get percentInvalid;
+
+  /// No description provided for @percentPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this month, from {income} of income'**
+  String percentPreview(String amount, String income);
+
+  /// No description provided for @percentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'All income of the month, including recurring income still to come.'**
+  String get percentHelp;
+
+  /// No description provided for @budgetNoIncomeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No income this month yet'**
+  String get budgetNoIncomeYet;
+
+  /// No description provided for @categoryWithPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {percent} %'**
+  String categoryWithPercent(String name, String percent);
 }
 
 class _AppLocalizationsDelegate

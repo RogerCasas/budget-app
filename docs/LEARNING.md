@@ -1197,6 +1197,46 @@ on the last day, the "already passed" case, and yearly rules.
 `database_test.dart` checks the generated entries, `app_flow_test.dart` the
 form, and `migration_test.dart` the v4 → v5 upgrade.
 
+## Feedback 3: budgets as a percentage of income
+
+**What you asked.** A budget like "Invest 10 % of everything I earn this
+month", instead of working out the euros yourself.
+
+**What you get.** In the budget dialog, a switch between *Amount* and *% of
+income*. You type the percentage (up to 2 decimals, at most 100 %), and a
+line underneath shows what it is worth this month, for example "200,00 €
+this month, from 2.000,00 € of income". In the list, the category shows its
+percentage: "Leisure · 10 %".
+
+**Which income counts.** All income entries of the month, from every income
+category (not only the salary), **plus recurring income still due later
+this month**. Without that second part, a budget would be 0 € until payday,
+and every expense before it would look "over budget". If a month has no
+income at all, a percentage budget shows "No income this month yet" and
+gives no alerts.
+
+Alternative considered: last month's income. It is known from day 1, but
+it's wrong whenever income changes (a bonus, a new job), and "10 % of what
+I earn this month" is what you described.
+
+**How it is stored (schema v6).** Budgets get one new nullable column,
+`percentBp`, in *basis points*: hundredths of a percent, so 10 % = 1000 and
+12,5 % = 1250. Whole numbers again, for the same reason money is stored in
+cents: no rounding surprises from decimals. Typing a percentage reuses the
+amount parser (`12,5` → 1250), which already accepts at most 2 decimals.
+
+`limitCents` stays required. For a percentage budget it keeps what the
+budget was worth on the day you saved it, so a device still running an
+older version of the app shows a sensible fixed amount instead of
+breaking. The current amount is always computed on the fly:
+`percentOf(income, bp) = (income × bp + 5000) ÷ 10000`, where the +5000
+rounds to the nearest cent.
+
+**Tests.** Rounding in `percentOf`; a percentage budget with no income, then
+with two income sources and income from another month that must not count;
+a recurring salary on the last Friday that is not booked yet but counts;
+the dialog end to end; and the v5 → v6 migration.
+
 ## Step 6d: the Sync screen
 
 Step 6c built the engine (certificates, pairing, the sync conversation) as

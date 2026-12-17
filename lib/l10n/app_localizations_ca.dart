@@ -668,4 +668,33 @@ class AppLocalizationsCa extends AppLocalizations {
   String frequencyWithRule(String frequency, String rule) {
     return '$frequency ($rule)';
   }
+
+  @override
+  String get budgetAmountMode => 'Import';
+
+  @override
+  String get budgetPercentMode => '% d\'ingressos';
+
+  @override
+  String get percentLabel => 'Percentatge dels ingressos del mes';
+
+  @override
+  String get percentInvalid => 'Escriu un percentatge del 0,01 al 100';
+
+  @override
+  String percentPreview(String amount, String income) {
+    return '$amount aquest mes, de $income d\'ingressos';
+  }
+
+  @override
+  String get percentHelp =>
+      'Tots els ingressos del mes, inclosos els periòdics que encara han d\'arribar.';
+
+  @override
+  String get budgetNoIncomeYet => 'Encara no hi ha ingressos aquest mes';
+
+  @override
+  String categoryWithPercent(String name, String percent) {
+    return '$name · $percent %';
+  }
 }

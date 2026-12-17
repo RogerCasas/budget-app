@@ -20,10 +20,10 @@ Each step ends with something usable on the phone.
 | 6f | Automatic sync every 15 min / 1 h / 6 h / day (selectable) | |
 | 7 | Shared expenses with another person | |
 | F1 | Feedback: date fields look like the other fields (outlined box, calendar icon) in the entry and recurring forms | Done |
-| F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | In review |
-| F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | Next |
+| F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | Done |
+| F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | In review |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
-| R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | In review |
+| R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (first release: your turn) |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
 | – | Make the repository public for friends and family | After the release signing key |
 
