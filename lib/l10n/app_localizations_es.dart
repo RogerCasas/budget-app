@@ -267,7 +267,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lockEnableFailed =>
-      'No se ha podido activar el bloqueo. Configura primero una huella o un bloqueo de pantalla en los ajustes del móvil.';
+      'No se ha podido activar el bloqueo. Configura primero la huella, la cara o un PIN en este dispositivo. (No disponible en Linux.)';
 
   @override
   String get backupSaved => 'Copia guardada.';
@@ -301,7 +301,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appLockSubtitle =>
-      'Pedir huella o PIN del móvil al abrir la app y tras 1 minuto en segundo plano';
+      'Pedir huella o PIN del dispositivo al abrir la app y tras 1 minuto en segundo plano';
 
   @override
   String get backupSection => 'Copia de seguridad';
@@ -363,7 +363,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get language => 'Idioma';
 
   @override
-  String get languageSystem => 'Idioma del móvil';
+  String get languageSystem => 'Idioma del dispositivo';
 
   @override
   String get errNotBackup => 'Este archivo no es una copia de Presupuesto.';

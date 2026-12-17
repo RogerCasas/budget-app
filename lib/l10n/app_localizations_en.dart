@@ -266,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockEnableFailed =>
-      'Could not turn on the lock. Set up a fingerprint or screen lock in your phone settings first.';
+      'Could not turn on the lock. Set up a fingerprint, face or PIN sign-in on this device first. (Not available on Linux.)';
 
   @override
   String get backupSaved => 'Backup saved.';
@@ -300,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockSubtitle =>
-      'Ask for fingerprint or phone PIN when opening the app and after 1 minute in the background';
+      'Ask for your fingerprint or device PIN when opening the app and after 1 minute in the background';
 
   @override
   String get backupSection => 'Backup';
@@ -362,7 +362,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get languageSystem => 'Phone language';
+  String get languageSystem => 'Device language';
 
   @override
   String get errNotBackup => 'This is not a Budget backup file.';

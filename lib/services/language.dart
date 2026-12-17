@@ -1,4 +1,4 @@
-// Which language the app shows: the phone's language, or one you pick.
+// Which language the app shows: the device's language (phone, laptop or desktop), or one you pick.
 // Changing it rebuilds the whole app at once, without a restart.
 
 import 'package:flutter/widgets.dart';

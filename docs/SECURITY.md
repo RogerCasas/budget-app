@@ -29,7 +29,7 @@ against it.
 | T12 | A backup file is stolen | A backup on Google Drive or a laptop is copied | Backups are encrypted with AES-256-GCM using a key derived from your password with Argon2id (19 MiB, 2 passes: slow to guess on purpose). Any change to the file is detected. A restored file is treated as untrusted: every field is type-checked and the database rules apply, inside one transaction, so a bad file changes nothing. | Done |
 | T8 | A fake app update | Someone builds a modified APK | Release APKs are signed with a private key that only exists in your password manager and as an encrypted GitHub secret. Android refuses updates signed with another key. | Needs the key (docs/RELEASING.md) |
 | T9 | Secrets leak through the public repo | A password or key is committed | `.gitignore` blocks keystores and `key.properties`; turn on GitHub secret scanning and push protection when the repo goes public. | Partly |
-| T10 | Sync is intercepted, faked, or sends bad data | Someone on the Wi-Fi listens in or pretends to be your laptop; a buggy or modified app sends rubbish | Planned (step 6c): TLS 1.3 with both devices' certificates pinned at pairing, home addresses only. Done (step 6a): synced rows are untrusted input: type-checked, database rules apply, all-or-nothing in one transaction; stamps that are not valid are refused. | Partly (6a) |
+| T10 | Sync is intercepted, faked, or sends bad data | Someone on the Wi-Fi listens in or pretends to be your laptop; a stranger tries to pair; a buggy or modified app sends rubbish | Mutual TLS with both certificates pinned at pairing (a stranger fails the handshake); pairing needs an open 2-minute window, a one-time secret (QR) or matching 6-digit codes (typed), and your OK; home addresses only; 32 MB message limit and timeouts; synced rows are untrusted input (type-checked, database rules, all-or-nothing). Tested over real TLS in `sync_network_test.dart`. | Done in code (6c); in the app with step 6d |
 | T11 | Camera / photo access abused | A permission lets the app use the camera or read all photos | No camera or storage permission: the phone's camera app or Android's photo picker hands over only the one photo chosen. Read on the phone with ML Kit's bundled model, no upload. ML Kit's network permissions are removed from the manifest. The photo is deleted right after reading; no photo metadata (location) is requested. | Done |
 
 ## Decisions that kept the permission count at zero
@@ -65,6 +65,7 @@ against it.
 | cryptography | Argon2id and AES-GCM for backups (step 5) | Pure Dart; widely used, implements standard algorithms (no home-made crypto) |
 | flutter_file_dialog | System save/open file dialogs (step 5) | Android plugin; no permissions |
 | file_selector | Save/open dialogs on Windows (step 6b), Flutter team package | Desktop plugin; no permissions |
+| basic_utils (+ pointycastle) | Creates each device's key pair and self-signed certificate once (step 6c). Dart can use certificates but not create them | Pure Dart; widely used; standard algorithms (P-256, SHA-256), no home-made crypto |
 | google_mlkit_text_recognition | Reads receipts on the phone (step 4) | Google ML Kit, bundled Latin model; its INTERNET and ACCESS_NETWORK_STATE are removed in our manifest |
 
 ## Out of scope (we say it openly)

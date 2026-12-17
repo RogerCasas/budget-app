@@ -519,7 +519,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockEnableFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not turn on the lock. Set up a fingerprint or screen lock in your phone settings first.'**
+  /// **'Could not turn on the lock. Set up a fingerprint, face or PIN sign-in on this device first. (Not available on Linux.)'**
   String get lockEnableFailed;
 
   /// No description provided for @backupSaved.
@@ -579,7 +579,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Ask for fingerprint or phone PIN when opening the app and after 1 minute in the background'**
+  /// **'Ask for your fingerprint or device PIN when opening the app and after 1 minute in the background'**
   String get appLockSubtitle;
 
   /// No description provided for @backupSection.
@@ -693,7 +693,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageSystem.
   ///
   /// In en, this message translates to:
-  /// **'Phone language'**
+  /// **'Device language'**
   String get languageSystem;
 
   /// No description provided for @errNotBackup.
