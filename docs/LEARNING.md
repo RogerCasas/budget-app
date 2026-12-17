@@ -994,6 +994,14 @@ also safe.
 - Its data lives in your user's AppData folder, encrypted like on the phone.
   The laptop starts empty; step 6c/6d brings sync.
 
+**A build problem and its fix.** The first Windows build in CI failed
+inside `local_auth_windows` (the Windows Hello plugin): it uses an old,
+experimental form of C++ coroutines that the newest Visual Studio refuses
+by default. Microsoft's own error message names a switch,
+`_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS`, which
+`windows/CMakeLists.txt` now sets for the plugins. It is a temporary bridge:
+when the plugin is updated, the line can go.
+
 **Not tested here:** this repository's tests run on Linux, so the Windows
 build is only compiled by CI. Check it on your laptop with the zip.
 

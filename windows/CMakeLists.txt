@@ -53,6 +53,12 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 add_subdirectory("runner")
 
 
+# local_auth_windows (the Windows Hello plugin, latest 2.0.2) still uses the
+# old experimental C++ coroutines, which Visual Studio 2026 (MSVC 14.5x)
+# turns into a build error. Microsoft's documented switch keeps them working
+# for now; remove it once the plugin moves to C++20 <coroutine>.
+add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
