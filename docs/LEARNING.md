@@ -1435,7 +1435,7 @@ the time it runs. The version typed into the form is checked before use and
 passed as an environment variable, never pasted into a script: text pasted
 into a script could be run as a command ("script injection").
 
-**Obtainium instead of an in-app updater.** An updater inside the app would
+**Obtainium instead of an in-app updater** (later the app got its own *check*, see "Search for updates, inside the app"). An updater inside the app would
 need to contact github.com, breaking our rule that the app only talks to
 your home network. Obtainium is a separate, open-source app made for
 exactly this: it watches GitHub Releases and installs new APKs. Android
@@ -1450,6 +1450,63 @@ same file names (`budget.apk`, `budget-windows.zip`...) and the version
 lives in the release's tag and title instead. The README links then always
 give the newest version, with no edit after each release. (Obtainium reads
 the version from the tag, so it doesn't need versioned file names.)
+
+## Search for updates, inside the app
+
+**What you asked.** A "Search for updates" button, and a switch in
+Settings that looks for updates on its own, instead of relying on
+Obtainium.
+
+**What it does.** Settings › Updates shows the installed version, a
+*Search for updates* button and a *Check automatically* switch (off by
+default). The check asks GitHub for the repository's latest release,
+compares versions, and if there is a newer one, offers *Download*, which
+opens the release page in your browser. With the switch on, the app checks
+when it opens or comes back to the front, at most once a day, and shows a
+small bar at the bottom only when there is something new.
+
+**Why "check, then open the download" (you chose it).** Three options:
+
+1. *Check and open the page* (built). No new permission. Downloading and
+   installing stay with the browser and Android, which already do it
+   safely.
+2. *Download and install inside the app.* Needs
+   `REQUEST_INSTALL_PACKAGES`, a powerful permission (the app could
+   install other apps), plus a download manager and its own file checks.
+   More code that can go wrong, for a small saving in taps.
+3. *Keep Obtainium only.* Zero code, but another app to install and, while
+   the repository is private, a token to set up.
+
+**Why this does not break the "home network only" rule.** The app already
+has INTERNET for sync (step 6d). The rule was that *our code* only talks to
+home addresses. The update check is the one, deliberate exception, and it is
+narrow: one fixed address (`api.github.com`), only when you ask or switched
+it on, and nothing about you is sent. It is written down as T13 in
+SECURITY.md.
+
+**Treating the reply as untrusted.** Even GitHub's reply is checked like
+user input (`readRelease` in `lib/services/update_checker.dart`): it must be
+JSON, the tag must look like `v1.2.3`, the link must be a page under this
+repository's releases. A sneaky detail: Dart *tidies* links while reading
+them, so `.../releases/../../evil` becomes `.../RogerCasas/evil`. We compare
+the tidied link with the original text and refuse it if they differ. The
+reply is also cut at 256 KB and the request times out after 10 seconds.
+
+**How the app knows its own version.** The release build passes the
+version as `--dart-define=APP_VERSION=1.2.3` (in `scripts/build_args.sh`),
+which Dart reads with `String.fromEnvironment`. Test builds have no
+version, show "development build", and treat any release as newer.
+Alternative: a plugin that reads the installed package's version; one more
+dependency for something the build already knows.
+
+**While the repository is private.** GitHub answers 404 to anyone without
+a token, so the app says "No release found (the repository may still be
+private)". We do not put a token in the app: anyone could pull it out of
+the APK. Once the repository is public, it just works.
+
+**Tests.** `test/update_checker_test.dart` fakes the network: newer, same
+and older releases, a development build, broken or hostile replies, errors
+(404, 500, no connection), and the once-a-day rule with a fake clock.
 
 ---
 

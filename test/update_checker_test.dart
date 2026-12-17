@@ -1,0 +1,131 @@
+// The update check (lib/services/update_checker.dart): GitHub's reply is
+// untrusted input, and checks must stay rare and opt-in.
+
+import 'dart:convert';
+
+import 'package:budget_app/services/update_checker.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String release(String tag, [String? url]) => jsonEncode({
+  'tag_name': tag,
+  'html_url':
+      url ?? 'https://github.com/RogerCasas/budget-app/releases/tag/$tag',
+});
+
+/// Settings kept in memory instead of secure storage.
+class MemoryUpdateSettings extends UpdateSettings {
+  MemoryUpdateSettings({this.auto = false})
+    : super(const FlutterSecureStorage());
+  bool auto;
+  DateTime? last;
+  @override
+  Future<bool> autoCheck() async => auto;
+  @override
+  Future<void> setAutoCheck(bool on) async => auto = on;
+  @override
+  Future<DateTime?> lastCheck() async => last;
+  @override
+  Future<void> setLastCheck(DateTime t) async => last = t;
+}
+
+void main() {
+  test('versions compare part by part', () {
+    expect(parseVersion('v1.2.3'), [1, 2, 3]);
+    expect(parseVersion('0.10.0'), [0, 10, 0]);
+    expect(parseVersion('1.2'), isNull);
+    expect(parseVersion('v1.2.3-beta'), isNull);
+    expect(isNewer([0, 10, 0], [0, 9, 9]), isTrue); // not text order
+    expect(isNewer([1, 0, 0], [1, 0, 0]), isFalse);
+    expect(isNewer([0, 9, 0], [1, 0, 0]), isFalse);
+  });
+
+  test('a newer release is offered; the same one is not', () {
+    final r = readRelease(release('v0.3.0'), '0.2.0');
+    expect(r, isA<UpdateAvailable>());
+    expect((r as UpdateAvailable).version, '0.3.0');
+    expect(readRelease(release('v0.2.0'), '0.2.0'), isA<UpToDate>());
+    expect(readRelease(release('v0.1.0'), '0.2.0'), isA<UpToDate>());
+    // A development build (no version) is always behind a release.
+    expect(readRelease(release('v0.1.0'), ''), isA<UpdateAvailable>());
+  });
+
+  test('a reply we do not trust is a failed check', () {
+    expect(readRelease('not json', '0.1.0'), isA<CheckFailed>());
+    expect(readRelease('[1, 2]', '0.1.0'), isA<CheckFailed>());
+    expect(
+      readRelease(jsonEncode({'tag_name': 3}), '0.1.0'),
+      isA<CheckFailed>(),
+    );
+    expect(readRelease(release('latest'), '0.1.0'), isA<CheckFailed>());
+    // The download link must be this repository's release page.
+    for (final bad in [
+      'https://evil.example/releases/tag/v9.0.0',
+      'http://github.com/RogerCasas/budget-app/releases/tag/v9.0.0',
+      'https://github.com/someone/else/releases/tag/v9.0.0',
+      'https://github.com/RogerCasas/budget-app/releases/../../evil',
+      'javascript:alert(1)',
+    ]) {
+      expect(
+        readRelease(release('v9.0.0', bad), '0.1.0'),
+        isA<CheckFailed>(),
+        reason: bad,
+      );
+    }
+  });
+
+  test('only api.github.com is asked, and errors are handled', () async {
+    final asked = <Uri>[];
+    var reply = (200, release('v0.3.0'));
+    final checker = UpdateChecker(
+      currentVersion: '0.2.0',
+      settings: MemoryUpdateSettings(),
+      fetch: (url) async {
+        asked.add(url);
+        return reply;
+      },
+    );
+    expect(await checker.check(), isA<UpdateAvailable>());
+    expect(
+      asked.single.toString(),
+      'https://api.github.com/repos/RogerCasas/budget-app/releases/latest',
+    );
+
+    reply = (404, '{"message":"Not Found"}');
+    expect(await checker.check(), isA<NoRelease>());
+    reply = (500, '');
+    expect(await checker.check(), isA<CheckFailed>());
+
+    final offline = UpdateChecker(
+      settings: MemoryUpdateSettings(),
+      fetch: (_) async => throw Exception('no network'),
+    );
+    expect(await offline.check(), isA<CheckFailed>());
+  });
+
+  test('automatic checks: off by default, then at most once a day', () async {
+    var calls = 0;
+    var now = DateTime(2027, 1, 1, 9);
+    final settings = MemoryUpdateSettings();
+    final checker = UpdateChecker(
+      currentVersion: '0.2.0',
+      settings: settings,
+      now: () => now,
+      fetch: (_) async {
+        calls++;
+        return (200, release('v0.3.0'));
+      },
+    );
+    expect(await checker.autoCheckIfDue(), isNull);
+    expect(calls, 0, reason: 'switched off: GitHub is never contacted');
+
+    settings.auto = true;
+    expect((await checker.autoCheckIfDue())!.version, '0.3.0');
+    now = now.add(const Duration(hours: 5));
+    expect(await checker.autoCheckIfDue(), isNull);
+    expect(calls, 1, reason: 'not again the same day');
+    now = now.add(const Duration(hours: 20));
+    expect(await checker.autoCheckIfDue(), isNotNull);
+    expect(calls, 2);
+  });
+}

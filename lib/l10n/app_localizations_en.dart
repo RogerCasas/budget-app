@@ -696,4 +696,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String categoryWithPercent(String name, String percent) {
     return '$name · $percent %';
   }
+
+  @override
+  String get updatesSection => 'Updates';
+
+  @override
+  String get searchUpdates => 'Search for updates';
+
+  @override
+  String thisVersion(String version) {
+    return 'This version: $version';
+  }
+
+  @override
+  String get devBuild => 'development build';
+
+  @override
+  String get autoUpdates => 'Check for updates automatically';
+
+  @override
+  String get autoUpdatesSubtitle =>
+      'Once a day, when you open the app. It only contacts GitHub, and sends nothing about you.';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'Your browser will open the download page. Install the file for your device over the current app: your data stays.';
+
+  @override
+  String get updateDownload => 'Download';
+
+  @override
+  String upToDate(String version) {
+    return 'You have the latest version ($version).';
+  }
+
+  @override
+  String get noRelease =>
+      'No release found. While the repository is private, the app can\'t see its releases.';
+
+  @override
+  String get checkFailed =>
+      'Couldn\'t check for updates. Check your internet connection and try again.';
 }

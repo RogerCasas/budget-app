@@ -697,4 +697,50 @@ class AppLocalizationsCa extends AppLocalizations {
   String categoryWithPercent(String name, String percent) {
     return '$name · $percent %';
   }
+
+  @override
+  String get updatesSection => 'Actualitzacions';
+
+  @override
+  String get searchUpdates => 'Cerca actualitzacions';
+
+  @override
+  String thisVersion(String version) {
+    return 'Aquesta versió: $version';
+  }
+
+  @override
+  String get devBuild => 'versió de desenvolupament';
+
+  @override
+  String get autoUpdates => 'Cerca actualitzacions automàticament';
+
+  @override
+  String get autoUpdatesSubtitle =>
+      'Un cop al dia, en obrir l\'app. Només contacta amb GitHub i no envia res sobre tu.';
+
+  @override
+  String updateAvailable(String version) {
+    return 'La versió $version està disponible';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'El navegador obrirà la pàgina de baixada. Instal·la el fitxer del teu dispositiu sobre l\'app actual: les teves dades es mantenen.';
+
+  @override
+  String get updateDownload => 'Baixa';
+
+  @override
+  String upToDate(String version) {
+    return 'Tens l\'última versió ($version).';
+  }
+
+  @override
+  String get noRelease =>
+      'No s\'ha trobat cap versió publicada. Mentre el repositori sigui privat, l\'app no les pot veure.';
+
+  @override
+  String get checkFailed =>
+      'No s\'han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar.';
 }

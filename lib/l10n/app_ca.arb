@@ -191,5 +191,17 @@
   "percentPreview": "{amount} aquest mes, de {income} d'ingressos",
   "percentHelp": "Tots els ingressos del mes, inclosos els periòdics que encara han d'arribar.",
   "budgetNoIncomeYet": "Encara no hi ha ingressos aquest mes",
-  "categoryWithPercent": "{name} · {percent} %"
+  "categoryWithPercent": "{name} · {percent} %",
+  "updatesSection": "Actualitzacions",
+  "searchUpdates": "Cerca actualitzacions",
+  "thisVersion": "Aquesta versió: {version}",
+  "devBuild": "versió de desenvolupament",
+  "autoUpdates": "Cerca actualitzacions automàticament",
+  "autoUpdatesSubtitle": "Un cop al dia, en obrir l'app. Només contacta amb GitHub i no envia res sobre tu.",
+  "updateAvailable": "La versió {version} està disponible",
+  "updateAvailableBody": "El navegador obrirà la pàgina de baixada. Instal·la el fitxer del teu dispositiu sobre l'app actual: les teves dades es mantenen.",
+  "updateDownload": "Baixa",
+  "upToDate": "Tens l'última versió ({version}).",
+  "noRelease": "No s'ha trobat cap versió publicada. Mentre el repositori sigui privat, l'app no les pot veure.",
+  "checkFailed": "No s'han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar."
 }

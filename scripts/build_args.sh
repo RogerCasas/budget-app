@@ -19,6 +19,7 @@ if [[ -n "${BUILD_NAME:-}" ]]; then
     echo "Bad version name: use numbers like 1.2.0" >&2
     exit 1
   fi
-  args="$args --build-name=$BUILD_NAME"
+  # Also built into the app, so "Search for updates" knows its version.
+  args="$args --build-name=$BUILD_NAME --dart-define=APP_VERSION=$BUILD_NAME"
 fi
 echo "$args"

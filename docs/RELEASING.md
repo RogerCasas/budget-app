@@ -64,11 +64,19 @@ Every build (CI, pull request or release) gets a build number from the
 clock (`scripts/build_args.sh`), so a newer APK always installs over an
 older one. The version name is only what people see.
 
-## Automatic updates on the phone: Obtainium
+## Updates from inside the app
+
+Settings › Updates › *Search for updates* asks GitHub for the latest
+release and, if it is newer, opens its page in your browser. *Check
+automatically* does the same once a day when the app opens. The app never
+downloads or installs anything itself. While the repository is private,
+GitHub hides the releases, so the app reports "No release found".
+
+## Automatic updates on the phone: Obtainium (optional)
 
 [Obtainium](https://github.com/ImranR98/Obtainium) is a free, open-source
 Android app that watches a project's GitHub Releases and installs new APKs.
-The budget app itself never goes online to look for updates.
+Use it if you prefer updates to be installed for you.
 
 1. Install Obtainium from its GitHub Releases page (or F-Droid / IzzyOnDroid).
 2. **Add app**, paste `https://github.com/RogerCasas/budget-app`.
