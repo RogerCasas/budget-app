@@ -12,6 +12,7 @@ Each step ends with something usable on the phone.
 | 5b | Catalan, Spanish and English, switchable instantly in Settings | In review |
 | 6 | Study and build end-to-end encrypted sync to a laptop | Next |
 | 7 | Shared expenses with another person | |
+| – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: teal, following the phone's dark mode) | After the app is in daily use |
 | – | Laptop version (Windows build from the same code) | When useful |
 | – | Make the repository public for friends and family | After the release signing key |
 
