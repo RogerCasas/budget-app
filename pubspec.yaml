@@ -47,6 +47,7 @@ dependencies:
   cryptography: ^2.9.0
   flutter_file_dialog: ^3.3.6
   local_auth: ^3.0.4
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

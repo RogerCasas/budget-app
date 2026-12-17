@@ -22,6 +22,9 @@ class ReceiptScanner {
   ReceiptScanner({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
   final ImagePicker _picker;
 
+  /// ML Kit runs only on Android and iOS (not on Windows).
+  static bool get isAvailable => Platform.isAndroid || Platform.isIOS;
+
   // GOAL: photo -> suggested total, date and shop name.
   // HOW:  1. ask Android for one photo (camera app or photo picker);
   //       2. run ML Kit text recognition on it;

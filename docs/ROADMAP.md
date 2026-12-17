@@ -11,8 +11,8 @@ Each step ends with something usable on the phone.
 | 5 | App lock (fingerprint / PIN), hide content in the recent-apps screen, encrypted export and import file | Done |
 | 5b | Catalan, Spanish and English, switchable instantly in Settings | Done |
 | 6 | End-to-end encrypted sync between phone and laptop over home Wi-Fi (design reviewed) | In progress |
-| 6a | Change tracking: sync ids, clock stamps, tombstones, merge rules (no network) | In review |
-| 6b | Windows build of the app | Next |
+| 6a | Change tracking: sync ids, clock stamps, tombstones, merge rules (no network) | Done |
+| 6b | Windows build of the app | In review |
 | 6c | Pairing (QR photo, typed code as backup) and TLS connection; INTERNET permission, home addresses only | |
 | 6d | Sync screen and "Sync now" | |
 | 6e | Security review and learning write-up | |

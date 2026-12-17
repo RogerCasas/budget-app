@@ -1,6 +1,6 @@
 # Budget
 
-A free, private budget and expense tracker for Android, built with Flutter.
+A free, private budget and expense tracker for Android and Windows, built with Flutter.
 
 - **Private by design:** your data stays on your phone, in an encrypted
   database. The app has no internet permission, no ads, no tracking, no account.
@@ -24,6 +24,19 @@ Until a release signing key is set up (see [docs/RELEASING.md](docs/RELEASING.md
 each build is signed with a throwaway key, so a newer build cannot update an
 older one: you would have to uninstall first, which deletes the data. Treat
 these builds as test builds.
+
+## Install on Windows (laptop)
+
+1. Open the latest successful CI run under **Actions** and download the
+   `budget-app-windows` artifact (a zip file).
+2. Unzip it into a folder you keep (for example `Documents\Budget`) and run
+   `budget_app.exe`.
+3. Windows SmartScreen warns about an unknown publisher the first time,
+   because the app is not signed with a paid certificate: click
+   *More info*, then *Run anyway*.
+
+Receipt scanning is phone-only. Your data stays on the laptop, encrypted,
+until sync arrives (see the roadmap).
 
 ## Develop
 

@@ -951,6 +951,60 @@ ready to sync too.
 - Tests use a fake clock that is moved by hand, so "which edit is newer" is
   certain and the tests never depend on timing.
 
+## Step 6b: the Windows (laptop) version
+
+One Flutter code base, two platforms. Most of the app already worked on
+Windows; only the parts that talk to Android directly needed a Windows
+twin. CI now builds a Windows zip next to the APK.
+
+| Part | Android | Windows | What changed |
+|---|---|---|---|
+| Encrypted database | sqlite3mc | sqlite3mc, compiled for Windows by the `sqlite3` package's build hook | Nothing |
+| Database key | Android Keystore (flutter_secure_storage) | The same package: the value is encrypted with AES-GCM, and that key sits in Windows Credential Manager, which Windows protects with your account login (DPAPI) | Nothing |
+| App lock | Fingerprint / phone PIN | Windows Hello (fingerprint, face or PIN), same `local_auth` package | Nothing |
+| Receipt scanning | Camera app + ML Kit | Hidden | `ReceiptScanner.isAvailable`: ML Kit has no Windows version |
+| Backup dialogs | `flutter_file_dialog` (Storage Access Framework) | `file_selector`, the Flutter team's own package (normal Save / Open dialogs) | `BackupService` picks by platform |
+| Screenshots blocked | `FLAG_SECURE` | `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` in `windows/runner/flutter_window.cpp` | 1 line of C++ |
+
+**Theory: plugins and platforms.** A Flutter plugin is Dart code plus one
+native implementation per platform ("federated plugins":
+`local_auth_android`, `local_auth_windows`...). When you build for Windows,
+Flutter only includes the Windows parts. A plugin with no Windows part
+(ML Kit, flutter_file_dialog) still compiles, but calling it fails, so the
+app must not call it there. That is why the Scan button checks
+`Platform.isAndroid || Platform.isIOS`, and backups check for a desktop.
+
+**Why `file_selector` and not a bigger package like `file_picker`:** it is
+maintained by the Flutter team, it covers exactly Save and Open, and it
+needs no permissions. On a desktop the dialog returns the real file, so,
+unlike on Android, the app must never delete it after reading.
+
+**Why `WDA_EXCLUDEFROMCAPTURE`:** it is Windows' equivalent of
+`FLAG_SECURE`. Screenshot tools, screen recorders and screen sharing see
+nothing where the window is. It needs Windows 10 version 2004 (2020) or
+newer; older versions show the window black in captures instead, which is
+also safe.
+
+**Things you will notice on Windows:**
+
+- The app is unsigned, so the first start shows a SmartScreen warning
+  ("Windows protected your PC"): click *More info*, then *Run anyway*. A
+  code-signing certificate costs money every year; not worth it for a
+  family app (decided in the sync design).
+- Its data lives in your user's AppData folder, encrypted like on the phone.
+  The laptop starts empty; step 6c/6d brings sync.
+
+**A build problem and its fix.** The first Windows build in CI failed
+inside `local_auth_windows` (the Windows Hello plugin): it uses an old,
+experimental form of C++ coroutines that the newest Visual Studio refuses
+by default. Microsoft's own error message names a switch,
+`_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS`, which
+`windows/CMakeLists.txt` now sets for the plugins. It is a temporary bridge:
+when the plugin is updated, the line can go.
+
+**Not tested here:** this repository's tests run on Linux, so the Windows
+build is only compiled by CI. Check it on your laptop with the zip.
+
 ---
 
 ## Glossary
@@ -989,3 +1043,5 @@ ready to sync too.
   be synced.
 - **Last writer wins:** when two versions conflict, keep the one with the
   newest stamp.
+- **Federated plugin:** a Flutter plugin split into one package per
+  platform (android, windows...), all behind one Dart API.
