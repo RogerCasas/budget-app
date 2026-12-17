@@ -247,7 +247,7 @@ class _TransactionFormState extends State<TransactionForm> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: formPadding(context),
           children: [
             KindSelector(
               value: _kind,

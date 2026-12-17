@@ -62,6 +62,7 @@ class _AppShellState extends State<AppShell> {
   late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
 
   Future<void> _onOpen() async {
+    await widget.db.ensureStarterCategories();
     await _generateDue();
     await _announceUpdate();
   }

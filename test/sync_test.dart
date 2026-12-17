@@ -95,7 +95,10 @@ void main() {
   test('starter categories have the same id everywhere and merge', () async {
     expect((await cat(phone, 'Groceries')).syncId, 'builtin:groceries');
     await sync();
-    expect(await laptop.select(laptop.categories).get(), hasLength(12));
+    expect(
+      await laptop.select(laptop.categories).get(),
+      hasLength(defaultCategories.length),
+    );
     expect(
       await phone.deviceId(),
       isNot(await laptop.deviceId()),

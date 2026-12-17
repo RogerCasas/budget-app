@@ -182,3 +182,18 @@ class DateField extends StatelessWidget {
     );
   }
 }
+
+/// Padding for a scrolling form whose last item is the Save button.
+///
+/// GOAL: the Save button must never sit under the phone's navigation bar
+///       (feedback F4: it looked cut off and was hard to tap).
+/// HOW: add the system's bottom inset (gesture bar or 3-button bar, which
+///      Android 15 draws over the app) plus extra room, so the button can
+///      always be scrolled fully into view, clear of the bar.
+/// RESULT: on desktop the inset is 0 and only the extra room is added.
+EdgeInsets formPadding(BuildContext context) => EdgeInsets.fromLTRB(
+  16,
+  16,
+  16,
+  32 + MediaQuery.viewPaddingOf(context).bottom,
+);

@@ -413,6 +413,27 @@ class AppLocalizationsCa extends AppLocalizations {
   String get catEducation => 'Formació';
 
   @override
+  String get catInvestment => 'Inversió';
+
+  @override
+  String get sortBy => 'Ordena per';
+
+  @override
+  String get sortNextFirst => 'Propera data: la més propera primer';
+
+  @override
+  String get sortNextLast => 'Propera data: la més llunyana primer';
+
+  @override
+  String get sortAmountHigh => 'Import: de més gran a més petit';
+
+  @override
+  String get sortAmountLow => 'Import: de més petit a més gran';
+
+  @override
+  String get sortName => 'Nom (A–Z)';
+
+  @override
   String get catOther => 'Altres';
 
   @override

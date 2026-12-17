@@ -50,6 +50,55 @@ void main() {
     expect(totals.balanceCents, 198000);
   });
 
+  test('within a day: income first, then the largest amount (F7)', () async {
+    final food = (await db.watchCategories(TxKind.expense).first).first;
+    final salary = (await db.watchCategories(TxKind.income).first).first;
+    Future<void> add(int cents, TxKind k, int cat, DateTime d) =>
+        db.addTransaction(
+          TransactionsCompanion.insert(
+            amountCents: cents,
+            kind: k,
+            categoryId: cat,
+            date: d,
+          ),
+        );
+    final day = DateTime(2026, 12, 10);
+    await add(500, TxKind.expense, food.id, day);
+    await add(3000, TxKind.expense, food.id, day);
+    await add(1000, TxKind.income, salary.id, day);
+    await add(9000, TxKind.expense, food.id, DateTime(2026, 12, 9));
+    await add(2000, TxKind.income, salary.id, day);
+
+    final rows = await db.watchMonth(DateTime(2026, 12)).first;
+    expect(
+      [for (final r in rows) r.transaction.amountCents],
+      [2000, 1000, 3000, 500, 9000],
+    );
+  });
+
+  test('older installs get new starter categories once (F6)', () async {
+    Future<List<Category>> investment() => (db.select(
+      db.categories,
+    )..where((c) => c.builtinKey.equals('investment'))).get();
+    // Simulate an install from before "Investment" existed.
+    await (db.delete(
+      db.categories,
+    )..where((c) => c.builtinKey.equals('investment'))).go();
+    expect(await investment(), isEmpty);
+
+    await db.ensureStarterCategories();
+    await db.ensureStarterCategories(); // twice: still one
+    final rows = await investment();
+    expect(rows, hasLength(1));
+    expect(rows.single.syncId, 'builtin:investment');
+
+    // Deleted by the user (a tombstone): it is not brought back.
+    await (db.update(db.categories)..where((c) => c.id.equals(rows.single.id)))
+        .write(const CategoriesCompanion(deleted: Value(true)));
+    await db.ensureStarterCategories();
+    expect((await investment()).single.deleted, isTrue);
+  });
+
   test('the database refuses zero amounts and unknown categories', () async {
     final food = (await db.watchCategories(TxKind.expense).first).first;
     expect(

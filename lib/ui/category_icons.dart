@@ -15,6 +15,7 @@ const categoryIcons = <String, IconData>{
   'shopping': Icons.shopping_bag,
   'leisure': Icons.celebration,
   'school': Icons.school,
+  'coins': Icons.toll, // a stack of coins
   'other': Icons.more_horiz,
   'work': Icons.work,
   'savings': Icons.savings,
