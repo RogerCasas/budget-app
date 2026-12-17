@@ -2,6 +2,7 @@
 // storage (which need a phone) is used.
 
 import 'package:budget_app/services/app_lock.dart';
+import 'package:budget_app/services/language.dart';
 import 'package:budget_app/ui/lock_gate.dart';
 
 class FakeAuthenticator extends Authenticator {
@@ -14,7 +15,7 @@ class FakeAuthenticator extends Authenticator {
   Future<bool> isSupported() async => supported;
 
   @override
-  Future<bool> authenticate() async {
+  Future<bool> authenticate(String reason) async {
     prompts++;
     return succeed;
   }
@@ -36,3 +37,19 @@ LockController noLock() => LockController(
   authenticator: FakeAuthenticator(),
   settings: MemoryLockSettings(),
 );
+
+/// Keeps the language choice in memory instead of the phone's secure storage.
+class MemoryLanguageSettings extends LanguageSettings {
+  MemoryLanguageSettings([this.saved = 'system']);
+  String saved;
+
+  @override
+  Future<String> read() async => saved;
+
+  @override
+  Future<void> write(String code) async => saved = code;
+}
+
+/// A language controller for tests. 'system' follows the test locale (en_US).
+LanguageController testLanguage([String saved = 'system']) =>
+    LanguageController(MemoryLanguageSettings(saved));

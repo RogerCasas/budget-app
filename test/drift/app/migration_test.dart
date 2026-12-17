@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -101,6 +102,60 @@ void main() {
           await newDb.select(newDb.transactions).get(),
           expectedTransactions,
         );
+      },
+    );
+  });
+
+  // GOAL: starter categories from older installs get their translation key,
+  //       and a category the user might have created keeps none.
+  test('migration from v2 to v3 tags starter categories', () async {
+    const old = [
+      v2.CategoriesData(
+        id: 1,
+        name: 'Groceries',
+        kind: 0,
+        iconKey: 'groceries',
+        colorValue: 0xFF4CAF50,
+        archived: 0,
+      ),
+      v2.CategoriesData(
+        id: 2,
+        name: 'Pets',
+        kind: 0,
+        iconKey: 'other',
+        colorValue: 0xFF000000,
+        archived: 0,
+      ),
+    ];
+    const expected = [
+      v3.CategoriesData(
+        id: 1,
+        name: 'Groceries',
+        kind: 0,
+        iconKey: 'groceries',
+        colorValue: 0xFF4CAF50,
+        archived: 0,
+        builtinKey: 'groceries',
+      ),
+      v3.CategoriesData(
+        id: 2,
+        name: 'Pets',
+        kind: 0,
+        iconKey: 'other',
+        colorValue: 0xFF000000,
+        archived: 0,
+        builtinKey: null,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 3,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.categories, old),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.categories).get(), expected);
       },
     );
   });

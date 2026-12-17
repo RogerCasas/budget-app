@@ -8,6 +8,7 @@
 
 import 'dart:convert';
 
+import '../services/backup_crypto.dart' show BackupProblem;
 import 'database.dart';
 
 /// Format of the JSON inside the encrypted file. Bump on breaking changes.
@@ -28,10 +29,10 @@ class BackupSummary {
 }
 
 class BackupFormatError implements Exception {
-  const BackupFormatError(this.message);
-  final String message;
+  const BackupFormatError(this.reason);
+  final BackupProblem reason;
   @override
-  String toString() => message;
+  String toString() => 'BackupFormatError($reason)';
 }
 
 extension BackupData on AppDatabase {
@@ -71,15 +72,11 @@ extension BackupData on AppDatabase {
       if (decoded is! Map<String, dynamic>) throw const FormatException();
       data = decoded;
       if (data['format'] != backupFormat) {
-        throw const BackupFormatError(
-          'This backup was made by a different version of the app.',
-        );
+        throw const BackupFormatError(BackupProblem.differentVersion);
       }
       final version = data['schemaVersion'];
       if (version is! int || version > schemaVersion) {
-        throw const BackupFormatError(
-          'This backup was made by a newer version of the app.',
-        );
+        throw const BackupFormatError(BackupProblem.newerVersion);
       }
       List<T> rows<T>(String key, T Function(Map<String, dynamic>) parse) => [
         for (final r in data[key] as List) parse(r as Map<String, dynamic>),
@@ -92,7 +89,7 @@ extension BackupData on AppDatabase {
       rethrow;
     } catch (_) {
       // Wrong types, missing fields, unknown enum values, broken JSON...
-      throw const BackupFormatError('The backup contents are not valid.');
+      throw const BackupFormatError(BackupProblem.invalidContents);
     }
 
     try {
@@ -107,10 +104,13 @@ extension BackupData on AppDatabase {
           b.insertAll(transactions, txs);
           b.insertAll(budgets, buds);
         });
+        // Backups from before translations (schema 1-2) have no
+        // builtinKey: tag their starter categories like the migration does.
+        if ((data['schemaVersion'] as int) < 3) await fillBuiltinKeys();
       });
     } catch (_) {
       // A database rule was broken (e.g. negative amount, unknown category).
-      throw const BackupFormatError('The backup contents are not valid.');
+      throw const BackupFormatError(BackupProblem.invalidContents);
     }
     return BackupSummary(cats.length, txs.length, buds.length, rules.length);
   }

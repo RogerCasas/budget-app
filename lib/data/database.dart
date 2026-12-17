@@ -40,6 +40,12 @@ class Categories extends Table {
 
   /// Archived categories are hidden from pickers but kept for old records.
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  /// Set for the starter categories (e.g. 'groceries'), null for categories
+  /// the user creates. The app shows built-in categories in the chosen
+  /// language using this key, so "Groceries" becomes "Supermercat" in
+  /// Catalan (schema v3). See lib/l10n/category_names.dart.
+  TextColumn get builtinKey => text().nullable()();
 }
 
 // GOAL: describe the "transactions" table (one row per expense or income).
@@ -179,7 +185,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump this and add a step in [migration] whenever a table changes.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -201,6 +207,15 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.budgets);
         await m.addColumn(schema.transactions, schema.transactions.recurringId);
       },
+      // GOAL: let existing starter categories be translated.
+      // HOW:  add the column, then tag each starter category by its original
+      //       English name (names could not be edited before v3, so they
+      //       still match).
+      // RESULT: old installs show translated starter categories too.
+      from2To3: (m, schema) async {
+        await m.addColumn(schema.categories, schema.categories.builtinKey);
+        await fillBuiltinKeys();
+      },
     ),
     // SQLite does not enforce foreign keys unless asked, per connection.
     beforeOpen: (details) async {
@@ -211,6 +226,29 @@ class AppDatabase extends _$AppDatabase {
   // ---------------------------------------------------------------------
   // Categories
   // ---------------------------------------------------------------------
+
+  // GOAL: let starter categories made before translations existed (or
+  //       restored from an old backup) be translated too.
+  // HOW:  give each untagged category whose name is exactly a starter
+  //       name (in English, as they were created) its starter key. Raw SQL
+  //       on purpose: it must also work inside the v2 -> v3 migration,
+  //       where the generated table classes describe the newest schema.
+  //       Values are bound parameters, never pasted into the SQL.
+  // RESULT: "Groceries" shows as "Supermercat" in Catalan; a category the
+  //       user typed themselves keeps exactly what they typed.
+  Future<void> fillBuiltinKeys() async {
+    for (final c in defaultCategories) {
+      await customUpdate(
+        'UPDATE categories SET builtin_key = ? WHERE name = ? '
+        'AND builtin_key IS NULL',
+        variables: [
+          Variable.withString(c.builtinKey.value!),
+          Variable.withString(c.name.value),
+        ],
+        updates: {categories},
+      );
+    }
+  }
 
   /// Live list of active categories of one kind, alphabetical.
   Stream<List<Category>> watchCategories(TxKind kind) {
@@ -502,24 +540,30 @@ class AppDatabase extends _$AppDatabase {
 
 /// Starter categories, inserted once when the database is created.
 final defaultCategories = <CategoriesCompanion>[
-  _cat('Groceries', TxKind.expense, 'groceries', 0xFF4CAF50),
-  _cat('Eating out', TxKind.expense, 'restaurant', 0xFFFF9800),
-  _cat('Housing', TxKind.expense, 'home', 0xFF795548),
-  _cat('Bills & utilities', TxKind.expense, 'bolt', 0xFF607D8B),
-  _cat('Transport', TxKind.expense, 'car', 0xFF2196F3),
-  _cat('Health', TxKind.expense, 'health', 0xFFF44336),
-  _cat('Shopping', TxKind.expense, 'shopping', 0xFF9C27B0),
-  _cat('Leisure', TxKind.expense, 'leisure', 0xFFE91E63),
-  _cat('Education', TxKind.expense, 'school', 0xFF3F51B5),
-  _cat('Other', TxKind.expense, 'other', 0xFF9E9E9E),
-  _cat('Salary', TxKind.income, 'work', 0xFF009688),
-  _cat('Other income', TxKind.income, 'savings', 0xFF8BC34A),
+  _cat('Groceries', TxKind.expense, 'groceries', 0xFF4CAF50, 'groceries'),
+  _cat('Eating out', TxKind.expense, 'restaurant', 0xFFFF9800, 'eatingOut'),
+  _cat('Housing', TxKind.expense, 'home', 0xFF795548, 'housing'),
+  _cat('Bills & utilities', TxKind.expense, 'bolt', 0xFF607D8B, 'bills'),
+  _cat('Transport', TxKind.expense, 'car', 0xFF2196F3, 'transport'),
+  _cat('Health', TxKind.expense, 'health', 0xFFF44336, 'health'),
+  _cat('Shopping', TxKind.expense, 'shopping', 0xFF9C27B0, 'shopping'),
+  _cat('Leisure', TxKind.expense, 'leisure', 0xFFE91E63, 'leisure'),
+  _cat('Education', TxKind.expense, 'school', 0xFF3F51B5, 'education'),
+  _cat('Other', TxKind.expense, 'other', 0xFF9E9E9E, 'other'),
+  _cat('Salary', TxKind.income, 'work', 0xFF009688, 'salary'),
+  _cat('Other income', TxKind.income, 'savings', 0xFF8BC34A, 'otherIncome'),
 ];
 
-CategoriesCompanion _cat(String name, TxKind kind, String icon, int color) =>
-    CategoriesCompanion.insert(
-      name: name,
-      kind: kind,
-      iconKey: icon,
-      colorValue: color,
-    );
+CategoriesCompanion _cat(
+  String name,
+  TxKind kind,
+  String icon,
+  int color,
+  String builtinKey,
+) => CategoriesCompanion.insert(
+  name: name,
+  kind: kind,
+  iconKey: icon,
+  colorValue: color,
+  builtinKey: Value(builtinKey),
+);

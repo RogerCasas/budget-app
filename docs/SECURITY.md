@@ -58,7 +58,7 @@ against it.
 | drift, sqlite3 (sqlite3mc build) | Database and encryption | Bundled SQLite library, hash-checked; no permissions |
 | flutter_secure_storage | Keeps the database key in the Android Keystore | Android plugin; no permissions |
 | path_provider, path | Finds the app-private folder | Android plugin; no permissions |
-| intl | Date and euro formatting | Pure Dart |
+| intl | Date and euro formatting, translated texts (with gen-l10n, Flutter's own tool; no extra package) | Pure Dart |
 | fl_chart | Charts (step 3) | Pure Dart, no platform code |
 | image_picker | Camera app / photo picker hand-off (step 4) | Android plugin with a private (non-exported) file provider; no permissions |
 | local_auth | App lock (step 5), official Flutter team plugin | Android plugin; USE_BIOMETRIC only |

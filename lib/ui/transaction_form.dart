@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/category_names.dart';
 import '../services/receipt_scanner.dart';
 import '../util/money.dart';
 import 'form_fields.dart';
@@ -82,8 +84,9 @@ class _TransactionFormState extends State<TransactionForm> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_categoryId == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Pick a category')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).pickCategory)),
+      );
       return;
     }
     setState(() => _saving = true);
@@ -123,10 +126,16 @@ class _TransactionFormState extends State<TransactionForm> {
     final s = statuses.where((s) => s.category.id == categoryId).firstOrNull;
     if (s == null || s.level == BudgetLevel.ok || !mounted) return;
     final pct = (s.ratio! * 100).round();
+    final l = AppLocalizations.of(context);
+    final name = s.category.displayName(l);
     final text = s.level == BudgetLevel.over
-        ? '${s.category.name}: over budget ($pct %, '
-              '${formatCents(s.spentCents)} of ${formatCents(s.limitCents!)})'
-        : '${s.category.name}: $pct % of the monthly budget used';
+        ? l.budgetOverSnack(
+            name,
+            pct,
+            formatCents(s.spentCents),
+            formatCents(s.limitCents!),
+          )
+        : l.budgetUsedSnack(name, pct);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
@@ -151,12 +160,12 @@ class _TransactionFormState extends State<TransactionForm> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera),
-              title: const Text('Take a photo'),
+              title: Text(AppLocalizations.of(ctx).takePhoto),
               onTap: () => Navigator.pop(ctx, ReceiptSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Choose a photo'),
+              title: Text(AppLocalizations.of(ctx).choosePhoto),
               onTap: () => Navigator.pop(ctx, ReceiptSource.gallery),
             ),
           ],
@@ -167,15 +176,12 @@ class _TransactionFormState extends State<TransactionForm> {
 
     setState(() => _scanning = true);
     final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
     try {
       final guess = await (widget.scanner ?? ReceiptScanner()).scan(source);
       if (guess == null || !mounted) return; // cancelled
       if (guess.isEmpty) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text("Couldn't read this receipt. Enter it by hand."),
-          ),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(l.scanUnreadable)));
         return;
       }
       setState(() {
@@ -188,23 +194,20 @@ class _TransactionFormState extends State<TransactionForm> {
           _note.text = guess.merchant!;
         }
       });
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Check the values, pick a category and save.'),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l.scanCheck)));
     } catch (_) {
       // Never show raw errors (they could contain file paths); keep it simple.
-      messenger.showSnackBar(
-        const SnackBar(content: Text("Couldn't read the photo. Try again.")),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l.scanFailed)));
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
   }
 
   Future<void> _delete() async {
-    if (await confirmDelete(context, 'Delete this entry?')) {
+    if (await confirmDelete(
+      context,
+      AppLocalizations.of(context).deleteEntryQuestion,
+    )) {
       await widget.db.deleteTransaction(widget.existing!.id);
       if (mounted) Navigator.of(context).pop();
     }
@@ -212,14 +215,15 @@ class _TransactionFormState extends State<TransactionForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit entry' : 'New entry'),
+        title: Text(_isEdit ? l.editEntry : l.newEntry),
         actions: [
           if (!_isEdit)
             IconButton(
               key: const Key('scanButton'),
-              tooltip: 'Scan receipt',
+              tooltip: l.scanReceipt,
               icon: _scanning
                   ? const SizedBox(
                       width: 20,
@@ -231,7 +235,7 @@ class _TransactionFormState extends State<TransactionForm> {
             ),
           if (_isEdit)
             IconButton(
-              tooltip: 'Delete',
+              tooltip: l.delete,
               icon: const Icon(Icons.delete_outline),
               onPressed: _delete,
             ),
@@ -252,7 +256,7 @@ class _TransactionFormState extends State<TransactionForm> {
             const SizedBox(height: 16),
             AmountField(controller: _amount, autofocus: !_isEdit),
             const SizedBox(height: 16),
-            Text('Category', style: Theme.of(context).textTheme.titleSmall),
+            Text(l.category, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             CategoryPicker(
               db: widget.db,
@@ -270,9 +274,9 @@ class _TransactionFormState extends State<TransactionForm> {
             TextFormField(
               controller: _note,
               maxLength: 200,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l.noteOptional,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -280,7 +284,7 @@ class _TransactionFormState extends State<TransactionForm> {
               key: const Key('saveButton'),
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check),
-              label: const Text('Save'),
+              label: Text(l.save),
             ),
           ],
         ),

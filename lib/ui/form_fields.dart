@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/category_names.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
 
@@ -14,12 +16,14 @@ class AmountField extends StatelessWidget {
     super.key,
     required this.controller,
     this.autofocus = false,
-    this.label = 'Amount',
+    this.label,
   });
 
   final TextEditingController controller;
   final bool autofocus;
-  final String label;
+
+  /// Defaults to the translated word for "Amount".
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +38,12 @@ class AmountField extends StatelessWidget {
       ],
       style: Theme.of(context).textTheme.headlineMedium,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: label ?? AppLocalizations.of(context).amount,
         suffixText: '€',
         border: const OutlineInputBorder(),
       ),
       validator: (v) => parseAmountToCents(v ?? '') == null
-          ? 'Enter an amount between 0,01 and 1.000.000 €'
+          ? AppLocalizations.of(context).amountInvalid
           : null,
     );
   }
@@ -54,16 +58,16 @@ class KindSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<TxKind>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: TxKind.expense,
-          label: Text('Expense'),
-          icon: Icon(Icons.remove),
+          label: Text(AppLocalizations.of(context).expense),
+          icon: const Icon(Icons.remove),
         ),
         ButtonSegment(
           value: TxKind.income,
-          label: Text('Income'),
-          icon: Icon(Icons.add),
+          label: Text(AppLocalizations.of(context).incomeOne),
+          icon: const Icon(Icons.add),
         ),
       ],
       selected: {value},
@@ -104,7 +108,7 @@ class CategoryPicker extends StatelessWidget {
                   size: 18,
                   color: Color(c.colorValue),
                 ),
-                label: Text(c.name),
+                label: Text(c.displayName(AppLocalizations.of(context))),
                 selected: c.id == selectedId,
                 onSelected: (_) => onSelected(c.id),
               ),
@@ -124,11 +128,11 @@ Future<bool> confirmDelete(BuildContext context, String title) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(ctx).cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Delete'),
+          child: Text(AppLocalizations.of(ctx).delete),
         ),
       ],
     ),

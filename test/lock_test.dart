@@ -94,7 +94,9 @@ void main() {
       settings: MemoryLockSettings(true),
     );
 
-    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: lock));
+    await tester.pumpWidget(
+      BudgetApp(openDb: () async => db, lock: lock, language: testLanguage()),
+    );
     await tester.pumpAndSettle();
 
     // The fingerprint prompt was shown automatically and failed.
@@ -120,7 +122,9 @@ void main() {
       authenticator: FakeAuthenticator(),
       settings: settings,
     );
-    await tester.pumpWidget(BudgetApp(openDb: () async => db, lock: lock));
+    await tester.pumpWidget(
+      BudgetApp(openDb: () async => db, lock: lock, language: testLanguage()),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('settingsButton')));

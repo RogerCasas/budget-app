@@ -60,10 +60,22 @@ class KdfParams {
 /// (AES-GCM cannot tell "wrong password" from "damaged file": both fail the
 /// MAC check. That is a feature: an attacker learns nothing either way.)
 class BackupDecryptError implements Exception {
-  const BackupDecryptError(this.message);
-  final String message;
+  const BackupDecryptError(this.reason);
+  final BackupProblem reason;
   @override
-  String toString() => message;
+  String toString() => 'BackupDecryptError($reason)';
+}
+
+/// Why a backup could not be used. The screen turns this into a message in
+/// the user's language (see settings_screen.dart).
+enum BackupProblem {
+  notBackup,
+  newerVersion,
+  differentVersion,
+  damaged,
+  wrongPassword,
+  tooBig,
+  invalidContents,
 }
 
 // GOAL: derive a 256-bit key from the password.
@@ -133,12 +145,10 @@ Future<Uint8List> encryptBackup(
 Future<List<int>> decryptBackup(Uint8List file, String password) async {
   if (file.length < _headerLength + _macLength ||
       ascii.decode(file.sublist(0, 8), allowInvalid: true) != _magic) {
-    throw const BackupDecryptError('This is not a Budget backup file.');
+    throw const BackupDecryptError(BackupProblem.notBackup);
   }
   if (file[8] != _version) {
-    throw const BackupDecryptError(
-      'This backup was made by a newer version of the app.',
-    );
+    throw const BackupDecryptError(BackupProblem.newerVersion);
   }
   final data = ByteData.sublistView(file);
   final params = KdfParams(
@@ -154,7 +164,7 @@ Future<List<int>> decryptBackup(Uint8List file, String password) async {
       params.iterations > 10 ||
       params.parallelism < 1 ||
       params.parallelism > 4) {
-    throw const BackupDecryptError('This backup file is damaged.');
+    throw const BackupDecryptError(BackupProblem.damaged);
   }
   const saltStart = 18;
   const nonceStart = saltStart + _saltLength;
@@ -171,9 +181,7 @@ Future<List<int>> decryptBackup(Uint8List file, String password) async {
       aad: file.sublist(0, _headerLength),
     );
   } on SecretBoxAuthenticationError {
-    throw const BackupDecryptError(
-      'Wrong password, or the backup file is damaged.',
-    );
+    throw const BackupDecryptError(BackupProblem.wrongPassword);
   }
 }
 

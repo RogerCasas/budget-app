@@ -677,6 +677,138 @@ thread) so the screen does not freeze for the second or two it takes.
 Not tested automatically: the real fingerprint dialog, `FLAG_SECURE`, and
 the system file dialogs. Those need a phone: check them with the APK.
 
+## Step 5b: Catalan, Spanish and English
+
+**Your request:** switch "seamlessly" between Catalan, Spanish and English.
+Done before sync on purpose: sync adds screens, and it is cheaper to make
+every new screen translatable from day one than to go back later.
+
+### Theory: internationalisation (i18n) and localisation (l10n)
+
+- **Internationalisation** (*i18n*: "i", 18 letters, "n") means preparing the
+  code so no visible text is written inside it. Each text gets a *key*
+  (`noEntriesThisMonth`) and the code asks for it: `l.noEntriesThisMonth`.
+- **Localisation** (*l10n*) means providing the texts for each language
+  (the *translations*), plus local formats for dates and numbers.
+- A **locale** is a language, optionally with a region: `ca`, `es`,
+  `en_US`. Flutter picks texts, date names and built-in button texts
+  ("OK", "Cancel", the date picker) from the current locale.
+
+### How Flutter does it: gen-l10n and ARB files
+
+- Texts live in **ARB files** (Application Resource Bundle, JSON with a few
+  rules): `lib/l10n/app_en.arb`, `app_es.arb`, `app_ca.arb`. English is the
+  *template*: every key is defined there, with a description of its
+  placeholders under `"@key"`.
+- Flutter's **gen-l10n** tool (switched on by `generate: true` in
+  `pubspec.yaml`, configured in `l10n.yaml`) turns them into Dart code:
+  `AppLocalizations` with one method per text. A typo in a key is then a
+  *compile error*, not a blank label at runtime.
+- **Placeholders:** `"{category}: {percent} % of budget used"`. Each language
+  can put them in a different order, which joining strings in code could
+  never do.
+- **Plurals** use the ICU message format:
+  `{count, plural, =1{Added 1 recurring entry} other{Added {count} ...}}`.
+  Catalan and Spanish have their own forms ("S'ha afegit 1 moviment
+  periòdic" / "S'han afegit 3 moviments periòdics").
+- `nullable-getter: false` makes `AppLocalizations.of(context)` return a
+  value, not a "maybe null", so every screen writes `l.someText` without
+  `!`.
+- Every screen starts its `build` with
+  `final l = AppLocalizations.of(context);`. The texts are read during
+  build, so a language change simply rebuilds with new texts.
+
+*Alternatives considered:* the `easy_localization` or `slang` packages.
+They work well, but they are extra dependencies (security rule: as few as
+possible), and gen-l10n is Flutter's own, documented tool. No new package
+was needed at all: `material_ui` already includes the built-in translations
+for Catalan and Spanish.
+
+### Switching instantly, without a restart
+
+1. Settings shows four choices: **Phone language** (the default), English,
+   Español, Català. Language names are written in their own language, so
+   someone who cannot read the current language can still find theirs.
+2. The choice goes to a small `LanguageController` (a `ChangeNotifier`,
+   in `lib/services/language.dart`).
+3. The app's top widget listens to it and rebuilds `MaterialApp` with the
+   new `locale`. Every screen, date ("desembre", "diciembre") and system
+   dialog changes at once. That is the "seamless" part.
+4. The choice is saved (secure storage key `language_v1`) and loaded on the
+   next start. An unknown stored value is ignored instead of crashing.
+
+"Phone language" passes `locale: null`, so Flutter follows the phone's
+setting and falls back to English for any other language.
+
+*Why secure storage for something not secret?* It was already there for the
+database key and the lock setting. Adding `shared_preferences` just for this
+would be one more dependency for no gain.
+
+### Money stays "12,50 €" in every language
+
+Amounts are formatted with the Spanish number format (`es_ES`) in all three
+languages: comma for decimals, euro sign after. The app is EUR-only, and
+showing "€12.50" when switching to English would make the same number look
+different, which is confusing when you switch back and forth. English-
+speaking users in Spain see euros written this way every day anyway.
+
+### Translating the starter categories (database schema v3)
+
+The categories created on first start ("Groceries", "Eating out", ...) are
+stored in the database, so they cannot simply be looked up as keys.
+
+- **Decision:** a new nullable column `builtinKey` on `Categories`
+  (`groceries`, `eatingOut`, ...). The screen shows `l.catGroceries` when a
+  category has a key, and the stored name when it does not
+  (`displayName` in `lib/l10n/category_names.dart`).
+- Categories you create yourself later will have no key and keep exactly
+  what you typed: free text cannot be translated automatically.
+- *Alternative:* store one name per language in the database. More columns,
+  and every new language would need a migration. Rejected.
+- *Alternative:* translate by matching the English name at display time.
+  Breaks as soon as you rename a category. Rejected.
+
+**Migration v2 → v3** (the third one, same recipe as step 2): add the column,
+then run `fillBuiltinKeys()`, which tags every untagged category whose name
+is exactly a starter name. It uses raw SQL with *bound parameters* (`?`)
+because inside a migration the generated Dart classes describe the newest
+schema, not the one being upgraded. The migration test checks that
+"Groceries" gets `groceries` and a user-made "Pets" stays untagged.
+
+**Old backups:** a backup made before this version has no `builtinKey`. After
+restoring a backup from schema 1 or 2, `fillBuiltinKeys()` runs inside the
+same transaction, so restored starter categories are translated too.
+
+### Backup errors became codes, not sentences
+
+Before, the backup code threw errors with English messages. Now it throws a
+`BackupProblem` code (`wrongPassword`, `tooBig`, ...) and only the Settings
+screen turns it into text, in the current language. Rule of thumb: logic
+code produces *facts*, the screen decides the *words*. The fingerprint
+dialog's "reason" text is likewise passed in from the screen.
+
+### Tests added
+
+- `language_test.dart`: picking Català in Settings switches the Settings
+  screen and then the home screen at once, and saves `ca`; a saved Spanish
+  choice is used on start; unknown or unsupported codes are ignored;
+  starter categories translate while your own do not; **every key in the
+  English file exists in the Spanish and Catalan files** (so a forgotten
+  translation fails CI).
+- `backup_test.dart`: a schema-2 backup without `builtinKey` gets its keys on
+  restore.
+- `migration_test.dart`: v2 → v3.
+- Widget tests use `MemoryLanguageSettings` (in `test/helpers.dart`), because
+  real secure storage needs a phone.
+
+### How to add or change a text (for you, later)
+
+1. Add the key to `app_en.arb`, then the same key to `app_es.arb` and
+   `app_ca.arb`.
+2. Run `flutter pub get` (or `flutter gen-l10n`): `l.yourKey` now exists.
+3. Use it in the screen. Commit the ARB files and the regenerated
+   `lib/l10n/app_localizations*.dart`.
+
 ---
 
 ## Glossary
@@ -704,3 +836,7 @@ the system file dialogs. Those need a phone: check them with the APK.
 - **Stream:** a sequence of values over time; the UI listens and rebuilds.
 - **Supply chain attack:** attacking an app through one of its dependencies or
   build tools.
+- **i18n / l10n:** internationalisation (no texts in code) and localisation
+  (texts and formats per language).
+- **Locale:** a language, optionally with a region (`ca`, `es_ES`).
+- **ARB file:** JSON file holding one language's texts for Flutter.

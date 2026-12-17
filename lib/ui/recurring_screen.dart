@@ -6,14 +6,16 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/category_names.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
 import 'form_fields.dart';
 
-const _frequencyLabels = {
-  Frequency.weekly: 'Every week',
-  Frequency.monthly: 'Every month',
-  Frequency.yearly: 'Every year',
+String _frequencyLabel(AppLocalizations l, Frequency f) => switch (f) {
+  Frequency.weekly => l.everyWeek,
+  Frequency.monthly => l.everyMonth,
+  Frequency.yearly => l.everyYear,
 };
 
 class RecurringScreen extends StatelessWidget {
@@ -30,8 +32,9 @@ class RecurringScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Recurring')),
+      appBar: AppBar(title: Text(l.tabRecurring)),
       body: StreamBuilder<List<(RecurringRule, Category)>>(
         stream: db.watchRecurring(),
         builder: (context, snap) {
@@ -40,12 +43,9 @@ class RecurringScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (rows.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'Add bills and income that repeat, like rent or your salary. '
-                'They are added to your entries automatically on their date.',
-              ),
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l.recurringIntro),
             );
           }
           return ListView(
@@ -61,10 +61,20 @@ class RecurringScreen extends StatelessWidget {
                       color: Color(cat.colorValue),
                     ),
                   ),
-                  title: Text(rule.note.isEmpty ? cat.name : rule.note),
+                  title: Text(
+                    rule.note.isEmpty ? cat.displayName(l) : rule.note,
+                  ),
                   subtitle: Text(
-                    '${_frequencyLabels[rule.frequency]} · next '
-                    '${DateFormat.yMMMd().format(occurrence(rule.startDate, rule.frequency, rule.generatedCount))}',
+                    l.frequencyNext(
+                      _frequencyLabel(l, rule.frequency),
+                      DateFormat.yMMMd().format(
+                        occurrence(
+                          rule.startDate,
+                          rule.frequency,
+                          rule.generatedCount,
+                        ),
+                      ),
+                    ),
                   ),
                   trailing: Text(
                     '${rule.kind == TxKind.income ? '+' : '−'}'
@@ -82,7 +92,7 @@ class RecurringScreen extends StatelessWidget {
         heroTag: 'addRecurring',
         onPressed: () => _open(context),
         icon: const Icon(Icons.add),
-        label: const Text('Add'),
+        label: Text(l.add),
       ),
     );
   }
@@ -137,8 +147,9 @@ class _RecurringFormState extends State<RecurringForm> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_categoryId == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Pick a category')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).pickCategory)),
+      );
       return;
     }
     final cents = parseAmountToCents(_amount.text)!;
@@ -175,7 +186,7 @@ class _RecurringFormState extends State<RecurringForm> {
   Future<void> _delete() async {
     if (await confirmDelete(
       context,
-      'Stop this recurring entry? Entries already added stay.',
+      AppLocalizations.of(context).stopRecurringQuestion,
     )) {
       await widget.db.deleteRecurring(widget.existing!.id);
       if (mounted) Navigator.of(context).pop();
@@ -194,13 +205,14 @@ class _RecurringFormState extends State<RecurringForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit recurring' : 'New recurring'),
+        title: Text(_isEdit ? l.editRecurring : l.newRecurring),
         actions: [
           if (_isEdit)
             IconButton(
-              tooltip: 'Delete',
+              tooltip: l.delete,
               icon: const Icon(Icons.delete_outline),
               onPressed: _delete,
             ),
@@ -221,7 +233,7 @@ class _RecurringFormState extends State<RecurringForm> {
             const SizedBox(height: 16),
             AmountField(controller: _amount, autofocus: !_isEdit),
             const SizedBox(height: 16),
-            Text('Category', style: Theme.of(context).textTheme.titleSmall),
+            Text(l.category, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             CategoryPicker(
               db: widget.db,
@@ -232,13 +244,16 @@ class _RecurringFormState extends State<RecurringForm> {
             const SizedBox(height: 16),
             DropdownButtonFormField<Frequency>(
               initialValue: _frequency,
-              decoration: const InputDecoration(
-                labelText: 'Repeats',
+              decoration: InputDecoration(
+                labelText: l.repeats,
                 border: OutlineInputBorder(),
               ),
               items: [
                 for (final f in Frequency.values)
-                  DropdownMenuItem(value: f, child: Text(_frequencyLabels[f]!)),
+                  DropdownMenuItem(
+                    value: f,
+                    child: Text(_frequencyLabel(l, f)),
+                  ),
               ],
               onChanged: _scheduleLocked
                   ? null
@@ -247,17 +262,15 @@ class _RecurringFormState extends State<RecurringForm> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event_repeat),
-              title: Text('First date: ${DateFormat.yMMMd().format(_start)}'),
-              subtitle: _scheduleLocked
-                  ? const Text('Fixed once entries were added')
-                  : null,
+              title: Text(l.firstDate(DateFormat.yMMMd().format(_start))),
+              subtitle: _scheduleLocked ? Text(l.scheduleFixed) : null,
               onTap: _scheduleLocked ? null : _pickStart,
             ),
             TextFormField(
               controller: _note,
               maxLength: 200,
-              decoration: const InputDecoration(
-                labelText: 'Name (e.g. Rent, Netflix)',
+              decoration: InputDecoration(
+                labelText: l.recurringName,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -266,7 +279,7 @@ class _RecurringFormState extends State<RecurringForm> {
               key: const Key('saveRecurring'),
               onPressed: _save,
               icon: const Icon(Icons.check),
-              label: const Text('Save'),
+              label: Text(l.save),
             ),
           ],
         ),

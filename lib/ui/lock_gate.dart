@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/app_lock.dart';
 
 /// Shared by the gate and the settings screen.
@@ -17,6 +18,10 @@ class LockController extends ChangeNotifier {
   final LockSettings settings;
   final DateTime Function() clock;
 
+  /// Text shown in Android's fingerprint dialog, in the app's language.
+  /// Updated by the gate whenever the language changes.
+  String reason = 'Unlock Budget';
+
   bool enabled = false;
   bool locked = true;
   bool loaded = false;
@@ -30,7 +35,7 @@ class LockController extends ChangeNotifier {
   }
 
   Future<void> unlock() async {
-    if (await authenticator.authenticate()) {
+    if (await authenticator.authenticate(reason)) {
       locked = false;
       notifyListeners();
     }
@@ -42,7 +47,7 @@ class LockController extends ChangeNotifier {
   Future<bool> setEnabled(bool on) async {
     if (on) {
       if (!await authenticator.isSupported()) return false;
-      if (!await authenticator.authenticate()) return false;
+      if (!await authenticator.authenticate(reason)) return false;
     }
     await settings.setEnabled(on);
     enabled = on;
@@ -119,6 +124,7 @@ class _LockGateState extends State<LockGate> {
 
   @override
   Widget build(BuildContext context) {
+    c.reason = AppLocalizations.of(context).unlockReason;
     if (!c.loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -133,13 +139,13 @@ class _LockGateState extends State<LockGate> {
           children: [
             const Icon(Icons.lock_outline, size: 64),
             const SizedBox(height: 16),
-            const Text('Budget is locked'),
+            Text(AppLocalizations.of(context).appLocked),
             const SizedBox(height: 24),
             FilledButton.icon(
               key: const Key('unlockButton'),
               onPressed: _unlock,
               icon: const Icon(Icons.fingerprint),
-              label: const Text('Unlock'),
+              label: Text(AppLocalizations.of(context).unlock),
             ),
           ],
         ),

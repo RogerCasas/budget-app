@@ -200,6 +200,23 @@ void main() {
       await expectRejected(newer);
     });
 
+    test('an old backup (before translations) gets starter keys', () async {
+      // Simulate a backup made by schema 2: no builtinKey field at all.
+      final data = jsonDecode(
+        utf8.decode(await source.exportJson()),
+      ) as Map<String, dynamic>;
+      data['schemaVersion'] = 2;
+      for (final c in data['categories'] as List) {
+        (c as Map<String, dynamic>).remove('builtinKey');
+      }
+      await target.importJson(utf8.encode(jsonEncode(data)));
+      final cats = await target.select(target.categories).get();
+      expect(
+        cats.firstWhere((c) => c.name == 'Groceries').builtinKey,
+        'groceries',
+      );
+    });
+
     test('broken JSON is rejected', () async {
       await expectLater(
         target.importJson(utf8.encode('{not json')),

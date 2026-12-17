@@ -5,9 +5,11 @@ A free, private budget and expense tracker for Android, built with Flutter.
 - **Private by design:** your data stays on your phone, in an encrypted
   database. The app has no internet permission, no ads, no tracking, no account.
 - **Fast entry:** amount, category, save. Income and expenses, month by month.
+- **Catalan, Spanish and English:** follows your phone, or pick one in
+  Settings; it switches instantly.
 - **Open source:** anyone can read the code and check what it does.
 
-Status: early development (step 5 of the [roadmap](docs/ROADMAP.md)).
+Status: early development (step 5b of the [roadmap](docs/ROADMAP.md)).
 
 ## Install on your Android phone (Android 9 or newer)
 

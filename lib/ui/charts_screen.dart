@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/category_names.dart';
 import '../util/chart_data.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
@@ -30,6 +32,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final titleStyle = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
       appBar: AppBar(
@@ -37,13 +40,13 @@ class _ChartsScreenState extends State<ChartsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Previous month',
+              tooltip: l.previousMonth,
               icon: const Icon(Icons.chevron_left),
               onPressed: () => _shiftMonth(-1),
             ),
             Text(DateFormat.yMMMM().format(_month)),
             IconButton(
-              tooltip: 'Next month',
+              tooltip: l.nextMonth,
               icon: const Icon(Icons.chevron_right),
               onPressed: () => _shiftMonth(1),
             ),
@@ -54,17 +57,17 @@ class _ChartsScreenState extends State<ChartsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Text('Spending by category', style: titleStyle),
+          Text(l.spendingByCategory, style: titleStyle),
           const SizedBox(height: 8),
           _CategoryDonut(db: widget.db, month: _month),
           const Divider(height: 40),
           Row(
             children: [
-              Expanded(child: Text('Income vs expenses', style: titleStyle)),
+              Expanded(child: Text(l.incomeVsExpenses, style: titleStyle)),
               SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 6, label: Text('6 m')),
-                  ButtonSegment(value: 12, label: Text('12 m')),
+                segments: [
+                  ButtonSegment(value: 6, label: Text(l.monthsShort(6))),
+                  ButtonSegment(value: 12, label: Text(l.monthsShort(12))),
                 ],
                 selected: {_months},
                 showSelectedIcon: false,
@@ -87,6 +90,7 @@ class _CategoryDonut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return StreamBuilder<List<CategoryTotal>>(
       stream: db.watchSpendingByCategory(month),
       builder: (context, snap) {
@@ -97,11 +101,15 @@ class _CategoryDonut extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           );
         }
-        final slices = buildSlices(totals);
+        final slices = buildSlices(
+          totals,
+          nameOf: (c) => c.displayName(l),
+          otherLabel: l.otherCategories,
+        );
         if (slices.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text('No expenses this month.')),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: Text(l.noExpensesThisMonth)),
           );
         }
         final totalCents = totals.fold(0, (s, t) => s + t.cents);
@@ -138,7 +146,7 @@ class _CategoryDonut extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Spent',
+                        l.spent,
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
                       Text(
@@ -161,7 +169,7 @@ class _CategoryDonut extends StatelessWidget {
                   iconFor(t.category.iconKey),
                   color: Color(t.category.colorValue),
                 ),
-                title: Text(t.category.name),
+                title: Text(t.category.displayName(l)),
                 trailing: Text(
                   '${formatCents(t.cents)}  ·  '
                   '${(t.cents * 100 / totalCents).round()} %',
@@ -186,6 +194,7 @@ class _MonthlyBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return StreamBuilder<List<MonthTotals>>(
       stream: db.watchMonthlyTotals(lastMonth, count),
       builder: (context, snap) {
@@ -284,24 +293,28 @@ class _MonthlyBars extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Row(
+            Row(
               children: [
-                _LegendDot(color: _incomeColor, label: 'Income'),
-                SizedBox(width: 16),
-                _LegendDot(color: _expenseColor, label: 'Expenses'),
+                _LegendDot(color: _incomeColor, label: l.income),
+                const SizedBox(width: 16),
+                _LegendDot(color: _expenseColor, label: l.expenses),
               ],
             ),
             const SizedBox(height: 16),
             Text(
-              'Monthly average over $count months',
+              l.monthlyAverage(count),
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 4),
-            Text('Income: ${formatCents(summary.avgIncomeCents)}'),
-            Text('Expenses: ${formatCents(summary.avgExpenseCents)}'),
+            Text(l.avgIncome(formatCents(summary.avgIncomeCents))),
+            Text(l.avgExpenses(formatCents(summary.avgExpenseCents))),
             Text(
-              'Saved: ${formatCents(summary.avgSavedCents)}'
-              '${summary.savingsRate == null ? '' : ' (${(summary.savingsRate! * 100).round()} % of income)'}',
+              summary.savingsRate == null
+                  ? l.avgSaved(formatCents(summary.avgSavedCents))
+                  : l.avgSavedRate(
+                      formatCents(summary.avgSavedCents),
+                      (summary.savingsRate! * 100).round(),
+                    ),
               key: const Key('savedSummary'),
             ),
           ],

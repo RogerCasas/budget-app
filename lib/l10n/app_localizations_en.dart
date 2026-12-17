@@ -1,0 +1,426 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Budget';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get income => 'Income';
+
+  @override
+  String get expenses => 'Expenses';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String overBudgetBy(String category, String amount) {
+    return '⚠ $category: over budget by $amount';
+  }
+
+  @override
+  String budgetUsedShort(String category, int percent) {
+    return '$category: $percent % of budget used';
+  }
+
+  @override
+  String get noEntriesThisMonth => 'No entries this month yet.';
+
+  @override
+  String get openError => 'Could not open your data safely.';
+
+  @override
+  String addedRecurring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count recurring entries',
+      one: 'Added 1 recurring entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tabEntries => 'Entries';
+
+  @override
+  String get tabBudgets => 'Budgets';
+
+  @override
+  String get tabCharts => 'Charts';
+
+  @override
+  String get tabRecurring => 'Recurring';
+
+  @override
+  String get pickCategory => 'Pick a category';
+
+  @override
+  String budgetOverSnack(
+    String category,
+    int percent,
+    String spent,
+    String limit,
+  ) {
+    return '$category: over budget ($percent %, $spent of $limit)';
+  }
+
+  @override
+  String budgetUsedSnack(String category, int percent) {
+    return '$category: $percent % of the monthly budget used';
+  }
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get choosePhoto => 'Choose a photo';
+
+  @override
+  String get scanCheck => 'Check the values, pick a category and save.';
+
+  @override
+  String get scanUnreadable => 'Couldn\'t read this receipt. Enter it by hand.';
+
+  @override
+  String get scanFailed => 'Couldn\'t read the photo. Try again.';
+
+  @override
+  String get deleteEntryQuestion => 'Delete this entry?';
+
+  @override
+  String get editEntry => 'Edit entry';
+
+  @override
+  String get newEntry => 'New entry';
+
+  @override
+  String get scanReceipt => 'Scan receipt';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get amountInvalid => 'Enter an amount between 0,01 and 1.000.000 €';
+
+  @override
+  String get expense => 'Expense';
+
+  @override
+  String get incomeOne => 'Income';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String budgetsTitle(String month) {
+    return 'Budgets · $month';
+  }
+
+  @override
+  String get allBudgets => 'All budgets';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent\nof $limit';
+  }
+
+  @override
+  String get budgetsIntro =>
+      'Tap a category to give it a monthly limit. You\'ll get a warning at 80 % and when you go over.';
+
+  @override
+  String categoryBudgetTitle(String category) {
+    return '$category monthly budget';
+  }
+
+  @override
+  String get limit => 'Limit';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String noBudgetSpent(String amount) {
+    return 'No budget · $amount spent';
+  }
+
+  @override
+  String get everyWeek => 'Every week';
+
+  @override
+  String get everyMonth => 'Every month';
+
+  @override
+  String get everyYear => 'Every year';
+
+  @override
+  String get recurringIntro =>
+      'Add bills and income that repeat, like rent or your salary. They are added to your entries automatically on their date.';
+
+  @override
+  String frequencyNext(String frequency, String date) {
+    return '$frequency · next $date';
+  }
+
+  @override
+  String get stopRecurringQuestion =>
+      'Stop this recurring entry? Entries already added stay.';
+
+  @override
+  String get editRecurring => 'Edit recurring';
+
+  @override
+  String get newRecurring => 'New recurring';
+
+  @override
+  String get repeats => 'Repeats';
+
+  @override
+  String firstDate(String date) {
+    return 'First date: $date';
+  }
+
+  @override
+  String get scheduleFixed => 'Fixed once entries were added';
+
+  @override
+  String get recurringName => 'Name (e.g. Rent, Netflix)';
+
+  @override
+  String get spendingByCategory => 'Spending by category';
+
+  @override
+  String get incomeVsExpenses => 'Income vs expenses';
+
+  @override
+  String monthsShort(int count) {
+    return '$count m';
+  }
+
+  @override
+  String get noExpensesThisMonth => 'No expenses this month.';
+
+  @override
+  String get spent => 'Spent';
+
+  @override
+  String monthlyAverage(int count) {
+    return 'Monthly average over $count months';
+  }
+
+  @override
+  String avgIncome(String amount) {
+    return 'Income: $amount';
+  }
+
+  @override
+  String avgExpenses(String amount) {
+    return 'Expenses: $amount';
+  }
+
+  @override
+  String avgSaved(String amount) {
+    return 'Saved: $amount';
+  }
+
+  @override
+  String avgSavedRate(String amount, int percent) {
+    return 'Saved: $amount ($percent % of income)';
+  }
+
+  @override
+  String get otherCategories => 'Other categories';
+
+  @override
+  String get lockEnableFailed =>
+      'Could not turn on the lock. Set up a fingerprint or screen lock in your phone settings first.';
+
+  @override
+  String get backupSaved => 'Backup saved.';
+
+  @override
+  String get backupFailed => 'Could not create the backup.';
+
+  @override
+  String get replaceAllQuestion => 'Replace all data?';
+
+  @override
+  String get replaceAllBody =>
+      'Everything currently in the app will be replaced by the backup. This cannot be undone.';
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String restored(int entries, int categories) {
+    return 'Restored $entries entries and $categories categories.';
+  }
+
+  @override
+  String get restoreFailed => 'Could not restore this backup.';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockSubtitle =>
+      'Ask for fingerprint or phone PIN when opening the app and after 1 minute in the background';
+
+  @override
+  String get backupSection => 'Backup';
+
+  @override
+  String get createBackup => 'Create encrypted backup';
+
+  @override
+  String get createBackupSubtitle =>
+      'Protected by a password. Save it anywhere, e.g. Google Drive or your computer.';
+
+  @override
+  String get restoreBackup => 'Restore from backup';
+
+  @override
+  String get restoreBackupSubtitle => 'Replaces all data in the app';
+
+  @override
+  String get backupPassword => 'Backup password';
+
+  @override
+  String get enterBackupPassword => 'Enter backup password';
+
+  @override
+  String backupPasswordHint(int min) {
+    return 'Use at least $min characters and keep it in your password manager. Without it the backup can never be opened, not even by us.';
+  }
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String passwordMin(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String get enterPassword => 'Enter the password';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get passwordsMismatch => 'The passwords do not match';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get appLocked => 'Budget is locked';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get unlockReason => 'Unlock Budget';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Phone language';
+
+  @override
+  String get errNotBackup => 'This is not a Budget backup file.';
+
+  @override
+  String get errNewerVersion =>
+      'This backup was made by a newer version of the app.';
+
+  @override
+  String get errDifferentVersion =>
+      'This backup was made by a different version of the app.';
+
+  @override
+  String get errDamaged => 'This backup file is damaged.';
+
+  @override
+  String get errWrongPassword =>
+      'Wrong password, or the backup file is damaged.';
+
+  @override
+  String get errTooBig => 'This file is too big to be a backup.';
+
+  @override
+  String get errInvalidContents => 'The backup contents are not valid.';
+
+  @override
+  String get catGroceries => 'Groceries';
+
+  @override
+  String get catEatingOut => 'Eating out';
+
+  @override
+  String get catHousing => 'Housing';
+
+  @override
+  String get catBills => 'Bills & utilities';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catHealth => 'Health';
+
+  @override
+  String get catShopping => 'Shopping';
+
+  @override
+  String get catLeisure => 'Leisure';
+
+  @override
+  String get catEducation => 'Education';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get catSalary => 'Salary';
+
+  @override
+  String get catOtherIncome => 'Other income';
+}

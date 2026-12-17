@@ -19,10 +19,10 @@ class Authenticator {
   Future<bool> isSupported() => _auth.isDeviceSupported();
 
   /// Shows the system dialog. True only if the user proved it is them.
-  Future<bool> authenticate() async {
+  Future<bool> authenticate(String reason) async {
     try {
       return await _auth.authenticate(
-        localizedReason: 'Unlock Budget',
+        localizedReason: reason,
         // false = the phone's PIN/pattern/password is accepted as fallback.
         biometricOnly: false,
         // Keep the prompt if the user briefly switches away.
