@@ -186,8 +186,10 @@ void main() {
       await db.generateDueRecurring(DateTime(2026, 12, 2));
       await db.deleteRecurring(id);
       final rows = await db.watchMonth(DateTime(2026, 12)).first;
-      expect(rows.single.transaction.recurringId, isNull);
+      expect(rows.single.transaction.amountCents, 200000);
       expect(await db.watchRecurring().first, isEmpty);
+      // A stopped rule creates nothing new.
+      expect(await db.generateDueRecurring(DateTime(2027, 3, 2)), 0);
     });
   });
 

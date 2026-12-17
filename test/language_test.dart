@@ -94,6 +94,9 @@ void main() {
       iconKey: 'other',
       colorValue: 0,
       archived: false,
+      syncId: 'test',
+      changedAt: '',
+      deleted: false,
       builtinKey: key,
     );
     expect(cat('Groceries', 'groceries').displayName(ca), 'Supermercat');

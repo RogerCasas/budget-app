@@ -10,6 +10,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -156,6 +157,93 @@ void main() {
       createItems: (batch, oldDb) => batch.insertAll(oldDb.categories, old),
       validateItems: (newDb) async {
         expect(await newDb.select(newDb.categories).get(), expected);
+      },
+    );
+  });
+
+  // GOAL: existing data gets sync ids and stamps, and keeps its links.
+  test('migration from v3 to v4 adds sync columns to every row', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.categories, const [
+          v3.CategoriesData(
+            id: 1,
+            name: 'Groceries',
+            kind: 0,
+            iconKey: 'groceries',
+            colorValue: 0xFF4CAF50,
+            archived: 0,
+            builtinKey: 'groceries',
+          ),
+          v3.CategoriesData(
+            id: 2,
+            name: 'Pets',
+            kind: 0,
+            iconKey: 'other',
+            colorValue: 0xFF000000,
+            archived: 0,
+          ),
+        ]);
+        batch.insertAll(oldDb.recurringRules, const [
+          v3.RecurringRulesData(
+            id: 1,
+            amountCents: 80000,
+            kind: 0,
+            categoryId: 2,
+            note: '',
+            frequency: 1,
+            startDate: 1765843200,
+            generatedCount: 1,
+          ),
+        ]);
+        batch.insertAll(oldDb.transactions, const [
+          v3.TransactionsData(
+            id: 1,
+            amountCents: 1250,
+            kind: 0,
+            categoryId: 1,
+            date: 1765843200,
+            note: 'market',
+            createdAt: 1765843200,
+          ),
+          v3.TransactionsData(
+            id: 2,
+            amountCents: 80000,
+            kind: 0,
+            categoryId: 2,
+            date: 1765843200,
+            note: '',
+            createdAt: 1765843200,
+            recurringId: 1,
+          ),
+        ]);
+        batch.insertAll(oldDb.budgets, const [
+          v3.BudgetsData(categoryId: 1, limitCents: 30000),
+        ]);
+      },
+      validateItems: (newDb) async {
+        final device = (await newDb.select(newDb.syncMeta).get()).single;
+        expect(device.key, 'deviceId');
+        final zero = '000000000000000-0000-${device.value}';
+
+        final cats = await newDb.select(newDb.categories).get();
+        expect(cats[0].syncId, 'builtin:groceries');
+        expect(cats[1].syncId, matches(RegExp(r'^[0-9a-f]{32}$')));
+        final budget = (await newDb.select(newDb.budgets).get()).single;
+        expect(budget.syncId, 'budget:builtin:groceries');
+        final txs = await newDb.select(newDb.transactions).get();
+        expect(txs.map((t) => t.syncId).toSet(), hasLength(2));
+        expect(txs[1].recurringId, 1, reason: 'links survive the rebuild');
+        final rules = await newDb.select(newDb.recurringRules).get();
+        for (final stamped in [...cats, budget, ...txs, ...rules]) {
+          expect((stamped as dynamic).changedAt, zero);
+          expect((stamped as dynamic).deleted, 0);
+        }
       },
     );
   });

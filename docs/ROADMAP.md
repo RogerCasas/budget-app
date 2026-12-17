@@ -9,11 +9,16 @@ Each step ends with something usable on the phone.
 | 3 | Charts: spending by category, trends over months | Done |
 | 4 | Receipt scanning on the phone (camera app + Google ML Kit text recognition, offline) | Done |
 | 5 | App lock (fingerprint / PIN), hide content in the recent-apps screen, encrypted export and import file | Done |
-| 5b | Catalan, Spanish and English, switchable instantly in Settings | In review |
-| 6 | Study and build end-to-end encrypted sync to a laptop | Next |
+| 5b | Catalan, Spanish and English, switchable instantly in Settings | Done |
+| 6 | End-to-end encrypted sync between phone and laptop over home Wi-Fi (design reviewed) | In progress |
+| 6a | Change tracking: sync ids, clock stamps, tombstones, merge rules (no network) | In review |
+| 6b | Windows build of the app | Next |
+| 6c | Pairing (QR photo, typed code as backup) and TLS connection; INTERNET permission, home addresses only | |
+| 6d | Sync screen and "Sync now" | |
+| 6e | Security review and learning write-up | |
+| 6f | Automatic sync every 15 min / 1 h / 6 h / day (selectable) | |
 | 7 | Shared expenses with another person | |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: teal, following the phone's dark mode) | After the app is in daily use |
-| – | Laptop version (Windows build from the same code) | When useful |
 | – | Make the repository public for friends and family | After the release signing key |
 
 Out of scope: multiple currencies (EUR only), bank connections.
