@@ -1110,6 +1110,145 @@ Windows, with three differences:
 "Phone language" also became "Device language", and the lock texts no
 longer mention a phone, since the app now runs on three kinds of device.
 
+## Feedback 1: a date field that looks like a field
+
+**What you saw.** In the recurring form, the start date was a `ListTile`: a
+line of text with an icon. Between two outlined text boxes it looked like a
+label, so nothing told you it could be tapped.
+
+**What changed.** A small shared widget, `DateField` in
+`lib/ui/form_fields.dart`, draws the date inside the same outlined box as the
+text fields (`InputDecorator` with `OutlineInputBorder`), with the label on
+the border ("Date", "First date") and a calendar icon on the right. Tapping
+anywhere in the box opens the date picker. When the date can't change (an
+existing recurring bill keeps its schedule) the box is greyed out and says
+why underneath. Both the entry form and the recurring form use it, so they
+look the same.
+
+**Why this way.**
+
+- *Reuse the look of the text fields* rather than invent a new control: you
+  already know an outlined box means "you can change this".
+- *`InputDecorator` instead of a read-only `TextFormField`*: a read-only text
+  field would still take keyboard focus and show a text cursor on desktop,
+  which feels wrong for something you pick from a calendar.
+- *Alternatives considered*: a button with the date as its text (looks like
+  an action, not a value), or an inline calendar (takes half the screen).
+
+**A test lesson.** The taller forms pushed the Save button below the edge of
+the 800×600 test screen. A `ListView` only builds the rows near the screen,
+so the tests now close the keyboard first (a focused text field keeps
+scrolling itself back into view), scroll the list until the button exists,
+then scroll it fully into view. See `tapInForm` in `test/app_flow_test.dart`.
+
+## Step 6d: the Sync screen
+
+Step 6c built the engine (certificates, pairing, the sync conversation) as
+tested code with no buttons. Step 6d puts it on screen: **Settings › Sync
+with your devices**.
+
+### Two roles: one waits, one connects
+
+A connection always has a side that waits (the *server*) and a side that
+calls (the *client*). We made **computers wait and phones connect**:
+
+- A phone changes Wi-Fi, sleeps, and Android stops apps in the background.
+  A computer sits on the same desk, on the same network, with the app open.
+- Only one side needs a fixed "door" (a port, here **47800**). The phone
+  remembers the computer's address and port from pairing.
+- Alternatives considered: the phone waits (Android kills background
+  servers, and every computer would have to find the phone); both wait and
+  discover each other with mDNS/Bonjour (automatic, but more code, more
+  network noise, and Android needs extra setup for it). Typing or
+  photographing the address once is simpler and easier to secure.
+
+The computer listens **only while the Sync screen is open**: leaving the
+screen closes the door. Less time listening means less time anyone on the
+Wi-Fi could even try.
+
+A computer can also connect to another computer by typing its address, so
+your Windows laptop and Linux desktop can sync with each other too.
+
+### Pairing, as you see it
+
+On the computer, *Pair a phone* opens a 2-minute window and shows a QR
+code. The QR code holds `budgetsync://pair?h=<address>&p=<port>&f=<the
+computer's certificate fingerprint>&s=<one-time secret>`.
+
+On the phone, *Pair with a computer › Take a photo of the QR code* opens
+the phone's camera app (no camera permission, same as receipts). ML Kit's
+barcode reader finds the QR code in the photo, then the photo is deleted.
+The phone connects, accepts the computer **only** if its certificate matches
+the fingerprint from the QR code, and sends its own certificate and the
+secret. The computer then asks you: *Pair with Android? Only accept if
+Android shows this same code: 123 456*. You press *Pair*, and each device
+saves the other's certificate.
+
+If the photo fails, *Type the address* does the same with the address shown
+under the QR code. Then there is no fingerprint to check against, so both
+screens show a 6-digit code computed from both certificates. If someone
+sat in the middle, each device would see a different certificate, and the
+codes would differ. That is why the phone asks "Does the other computer show
+this code?" before going on.
+
+Why a photo instead of a live camera scanner? A live scanner needs the
+CAMERA permission. Taking a photo with the camera app needs none, reuses
+the receipt code path, and the QR code stays on screen long enough.
+
+### Syncing and forgetting
+
+Each paired device appears under *Paired devices*. On the phone, the sync
+button next to the computer runs one sync and shows "Synced with Laptop:
+3 sent, 5 received". If the computer is not reachable, the message says to
+open its Sync screen and check that both are on the same Wi-Fi.
+
+*Forget* removes the device's certificate. On a computer it also restarts
+the listener, because the list of trusted certificates is fixed when
+listening starts. A forgotten device fails the TLS handshake from then on.
+Data already copied stays on both devices: forgetting stops future syncs,
+it does not delete anything.
+
+### The internet permission, and keeping ML Kit quiet
+
+Until now the Android app had **no INTERNET permission at all**: the
+strongest possible promise, since Android itself blocked every connection.
+Sync needs a network connection, and Android has no "home network only"
+permission. So, as you chose, the app now has INTERNET, and the fence moved
+into our code:
+
+1. every address is checked against the home ranges (192.168.x, 10.x,
+   172.16–31.x, local IPv6) on both sides (`isHomeAddress`);
+2. the phone connects only when you pair or press sync;
+3. TLS accepts only the certificate pinned at pairing.
+
+The catch: libraries could now use INTERNET too. ML Kit includes Google's
+*datatransport* library, which sends usage statistics through a component
+called the CCT backend. Our manifest removes that component (and the
+ACCESS_NETWORK_STATE permission it wants), so the statistics have nowhere
+to go. CI reads the built APK and fails if any permission besides INTERNET
+and USE_BIOMETRIC appears, or if the CCT backend comes back.
+
+Alternatives considered: Bluetooth (needs location or nearby-devices
+permissions and is slow); a separate "sync" app with the permission (two
+apps to install and trust); no sync (you asked to learn it).
+
+### On computers: firewalls
+
+Windows asks, the first time the app listens, whether to allow it on
+private and public networks: allow **private** only. Linux desktops often
+have no firewall on; with `ufw`, allow port 47800 from the home network.
+
+### Tests
+
+`test/sync_screen_test.dart` checks the phone's screen with nothing paired
+(and that an internet address like 8.8.8.8 is refused before connecting),
+the computer's QR code and its 2-minute expiry, and forgetting a device.
+The countdown reads the time through `SyncSetup.now`, so the test can
+fast-forward 2 minutes. The pairing conversation itself runs over real TLS
+in `sync_network_test.dart` (step 6c). A widget test can't easily drive a
+real client against the screen's own server: the server runs on the
+test's fake clock, which only moves when the test says so.
+
 ---
 
 ## Glossary

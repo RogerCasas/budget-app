@@ -3,13 +3,15 @@
 A free, private budget and expense tracker for Android, Windows and Linux, built with Flutter.
 
 - **Private by design:** your data stays on your phone, in an encrypted
-  database. The app has no internet permission, no ads, no tracking, no account.
+  database. No ads, no tracking, no account, no cloud. Your devices sync
+  directly with each other over your home Wi-Fi, encrypted, and only when
+  you ask.
 - **Fast entry:** amount, category, save. Income and expenses, month by month.
 - **Catalan, Spanish and English:** follows your phone, or pick one in
   Settings; it switches instantly.
 - **Open source:** anyone can read the code and check what it does.
 
-Status: early development (step 5b of the [roadmap](docs/ROADMAP.md)).
+Status: early development (step 6 of the [roadmap](docs/ROADMAP.md)).
 
 ## Install on your Android phone (Android 9 or newer)
 
@@ -35,8 +37,9 @@ these builds as test builds.
    because the app is not signed with a paid certificate: click
    *More info*, then *Run anyway*.
 
-Receipt scanning is phone-only. Your data stays on the laptop, encrypted,
-until sync arrives (see the roadmap).
+Receipt scanning is phone-only. The first time the Sync screen opens,
+Windows asks whether the app may use the network: allow **Private
+networks** only (your home Wi-Fi), not public ones.
 
 ## Install on Linux (desktop)
 
@@ -46,7 +49,22 @@ until sync arrives (see the roadmap).
    KWallet), which most desktops already have.
 
 On Linux there is no app lock and no screenshot blocking (the system offers
-neither); everything else works as on Windows.
+neither); everything else works as on Windows. If a firewall is on
+(for example `ufw`), allow port 47800 from your home network so your phone
+can sync: `sudo ufw allow from 192.168.0.0/16 to any port 47800 proto tcp`.
+
+## Sync your devices
+
+1. On the computer: **Settings › Sync with your devices › Pair a phone**.
+   A QR code appears for 2 minutes. Keep this screen open whenever you sync.
+2. On the phone: **Settings › Sync with your devices › Pair with a
+   computer › Take a photo of the QR code**. (Or type the address shown
+   under the QR code and check that both screens show the same 6-digit
+   code.)
+3. Accept on the computer. From then on, press the sync button next to the
+   computer's name on the phone. Both must be on the same Wi-Fi.
+
+Two computers pair the same way, by typing the address.
 
 ## Develop
 

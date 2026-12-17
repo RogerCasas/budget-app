@@ -1,7 +1,8 @@
 # Runs on every push and pull request:
 #   1. static analysis + all tests,
 #   2. builds a release APK you can install on your phone,
-#   3. checks the APK asks for no dangerous permissions (e.g. INTERNET),
+#   3. checks the APK asks only for the permissions we justified, and that
+#      ML Kit's statistics upload is removed,
 #   4. builds the Windows (laptop) and Linux (desktop) versions.
 #
 # SECURITY notes:
@@ -78,23 +79,33 @@ jobs:
           BUDGET_KEY_PASSWORD: ${{ secrets.BUDGET_KEY_PASSWORD }}
         run: flutter build apk --release
 
-      - name: APK must not request network or other unexpected permissions
+      - name: APK must request only the justified permissions
         run: |
           AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          "$AAPT2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          "$AAPT2" dump permissions "$APK" | tee perms.txt
           # Allowed (each justified in docs/SECURITY.md):
           # - the app's own internal signature permission AndroidX adds
           #   (…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION);
           # - USE_BIOMETRIC (app lock; USE_FINGERPRINT is its old name that
-          #   AndroidX may add for older Android versions).
-          # Anything else, INTERNET above all, fails the build.
+          #   AndroidX may add for older Android versions);
+          # - INTERNET (sync over the home Wi-Fi, step 6d).
+          # Anything else (ACCESS_NETWORK_STATE, CAMERA, storage...) fails.
           if grep -E "uses-permission" perms.txt \
             | grep -v -e "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" \
                       -e "'android.permission.USE_BIOMETRIC'" \
-                      -e "'android.permission.USE_FINGERPRINT'"; then
+                      -e "'android.permission.USE_FINGERPRINT'" \
+                      -e "'android.permission.INTERNET'"; then
             echo "::error::The APK requests a permission. Justify it in docs/SECURITY.md and update this check."
             exit 1
           fi
+          # ML Kit's statistics upload route must be gone (manifest removes it).
+          "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > manifest.txt
+          if grep -q "CctBackendFactory" manifest.txt; then
+            echo "::error::ML Kit's datatransport upload backend is back in the manifest."
+            exit 1
+          fi
+          echo "ML Kit upload backend: removed."
 
       - name: Remove signing key
         if: always()

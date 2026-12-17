@@ -209,11 +209,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeats => 'Repeats';
 
   @override
-  String firstDate(String date) {
-    return 'First date: $date';
-  }
-
-  @override
   String get scheduleFixed => 'Fixed once entries were added';
 
   @override
@@ -433,4 +428,180 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get licensesSubtitle =>
       'Free and open source, under the Apache 2.0 license.';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get firstDateLabel => 'First date';
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncTile => 'Sync with your devices';
+
+  @override
+  String get syncTileSubtitle =>
+      'Phone and computers on the same Wi-Fi, encrypted';
+
+  @override
+  String syncListening(String address) {
+    return 'Keep this screen open while your other devices sync. This computer is at $address.';
+  }
+
+  @override
+  String get syncNoAddress =>
+      'This computer is not connected to a home network.';
+
+  @override
+  String syncPortBusy(int port) {
+    return 'Could not wait for devices on port $port. Is the app open twice?';
+  }
+
+  @override
+  String get syncPairPhone => 'Pair a phone';
+
+  @override
+  String get syncPairPhoneSubtitle => 'Shows a QR code for 2 minutes';
+
+  @override
+  String get syncPairComputer => 'Pair with a computer';
+
+  @override
+  String get syncPairComputerPhone =>
+      'Take a photo of its QR code, or type its address';
+
+  @override
+  String get syncPairComputerTyped =>
+      'Type the address the other computer shows';
+
+  @override
+  String get syncQrTitle => 'Take a photo of this code with your phone';
+
+  @override
+  String syncQrHelp(String address) {
+    return 'On the phone: Settings › Sync › Pair with a computer. Or type this address there: $address';
+  }
+
+  @override
+  String syncExpiresIn(int seconds) {
+    return 'The code works for $seconds more seconds';
+  }
+
+  @override
+  String get syncExpired => 'The code expired.';
+
+  @override
+  String get syncNewCode => 'New code';
+
+  @override
+  String syncConfirmTitle(String name) {
+    return 'Pair with $name?';
+  }
+
+  @override
+  String syncConfirmBody(String name) {
+    return 'Only accept if $name shows this same code:';
+  }
+
+  @override
+  String get syncAccept => 'Pair';
+
+  @override
+  String get syncPhoto => 'Take a photo of the QR code';
+
+  @override
+  String get syncTypeAddress => 'Type the address';
+
+  @override
+  String get syncAddressLabel => 'Computer\'s address';
+
+  @override
+  String get syncPortLabel => 'Port';
+
+  @override
+  String get syncAddressInvalid =>
+      'Enter a home network address, like 192.168.1.23';
+
+  @override
+  String get syncPortInvalid => 'Enter a number from 1 to 65535';
+
+  @override
+  String get syncConnect => 'Connect';
+
+  @override
+  String get syncCompareTitle => 'Compare the codes';
+
+  @override
+  String get syncCompareBody => 'Does the other computer show this code?';
+
+  @override
+  String get syncCodesMatch => 'Yes, they match';
+
+  @override
+  String get syncCodesDiffer => 'No';
+
+  @override
+  String get syncWaiting => 'Accept the pairing on the computer…';
+
+  @override
+  String syncPaired(String name) {
+    return 'Paired with $name';
+  }
+
+  @override
+  String get syncPairFailed =>
+      'Pairing failed. Show a new code on the computer and try again.';
+
+  @override
+  String get syncQrNotFound =>
+      'No pairing code found in the photo. Try again a little closer.';
+
+  @override
+  String get syncDevices => 'Paired devices';
+
+  @override
+  String get syncNoDevices => 'No paired devices yet.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String syncAt(String address) {
+    return 'At $address';
+  }
+
+  @override
+  String get syncConnectsHere => 'Connects to this computer';
+
+  @override
+  String get syncForget => 'Forget';
+
+  @override
+  String syncForgetTitle(String name) {
+    return 'Forget $name?';
+  }
+
+  @override
+  String get syncForgetBody =>
+      'The two devices will stop syncing. The data already on each one stays there.';
+
+  @override
+  String syncUnreachable(String name) {
+    return 'Couldn\'t reach $name. Open the Sync screen on it and check that both are on the same Wi-Fi.';
+  }
+
+  @override
+  String get syncFailed => 'Sync failed. Try again, or pair the devices again.';
+
+  @override
+  String syncDone(String name, int sent, int received) {
+    return 'Synced with $name: $sent sent, $received received';
+  }
+
+  @override
+  String syncReceived(String name, int count) {
+    return '$name synced: $count changes received';
+  }
 }

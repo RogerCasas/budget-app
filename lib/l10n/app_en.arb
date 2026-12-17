@@ -149,14 +149,6 @@
   "editRecurring": "Edit recurring",
   "newRecurring": "New recurring",
   "repeats": "Repeats",
-  "firstDate": "First date: {date}",
-  "@firstDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "scheduleFixed": "Fixed once entries were added",
   "recurringName": "Name (e.g. Rent, Netflix)",
   "spendingByCategory": "Spending by category",
@@ -290,5 +282,146 @@
   "catOtherIncome": "Other income",
   "about": "About",
   "licenses": "Open-source licenses",
-  "licensesSubtitle": "Free and open source, under the Apache 2.0 license."
+  "licensesSubtitle": "Free and open source, under the Apache 2.0 license.",
+  "dateLabel": "Date",
+  "firstDateLabel": "First date",
+  "syncTitle": "Sync",
+  "syncTile": "Sync with your devices",
+  "syncTileSubtitle": "Phone and computers on the same Wi-Fi, encrypted",
+  "syncListening": "Keep this screen open while your other devices sync. This computer is at {address}.",
+  "@syncListening": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNoAddress": "This computer is not connected to a home network.",
+  "syncPortBusy": "Could not wait for devices on port {port}. Is the app open twice?",
+  "@syncPortBusy": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPairPhone": "Pair a phone",
+  "syncPairPhoneSubtitle": "Shows a QR code for 2 minutes",
+  "syncPairComputer": "Pair with a computer",
+  "syncPairComputerPhone": "Take a photo of its QR code, or type its address",
+  "syncPairComputerTyped": "Type the address the other computer shows",
+  "syncQrTitle": "Take a photo of this code with your phone",
+  "syncQrHelp": "On the phone: Settings › Sync › Pair with a computer. Or type this address there: {address}",
+  "@syncQrHelp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "syncExpiresIn": "The code works for {seconds} more seconds",
+  "@syncExpiresIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "syncExpired": "The code expired.",
+  "syncNewCode": "New code",
+  "syncConfirmTitle": "Pair with {name}?",
+  "@syncConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConfirmBody": "Only accept if {name} shows this same code:",
+  "@syncConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAccept": "Pair",
+  "syncPhoto": "Take a photo of the QR code",
+  "syncTypeAddress": "Type the address",
+  "syncAddressLabel": "Computer's address",
+  "syncPortLabel": "Port",
+  "syncAddressInvalid": "Enter a home network address, like 192.168.1.23",
+  "syncPortInvalid": "Enter a number from 1 to 65535",
+  "syncConnect": "Connect",
+  "syncCompareTitle": "Compare the codes",
+  "syncCompareBody": "Does the other computer show this code?",
+  "syncCodesMatch": "Yes, they match",
+  "syncCodesDiffer": "No",
+  "syncWaiting": "Accept the pairing on the computer…",
+  "syncPaired": "Paired with {name}",
+  "@syncPaired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPairFailed": "Pairing failed. Show a new code on the computer and try again.",
+  "syncQrNotFound": "No pairing code found in the photo. Try again a little closer.",
+  "syncDevices": "Paired devices",
+  "syncNoDevices": "No paired devices yet.",
+  "syncNow": "Sync now",
+  "syncAt": "At {address}",
+  "@syncAt": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConnectsHere": "Connects to this computer",
+  "syncForget": "Forget",
+  "syncForgetTitle": "Forget {name}?",
+  "@syncForgetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncForgetBody": "The two devices will stop syncing. The data already on each one stays there.",
+  "syncUnreachable": "Couldn't reach {name}. Open the Sync screen on it and check that both are on the same Wi-Fi.",
+  "@syncUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncFailed": "Sync failed. Try again, or pair the devices again.",
+  "syncDone": "Synced with {name}: {sent} sent, {received} received",
+  "@syncDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "int"
+      }
+    }
+  },
+  "syncReceived": "{name} synced: {count} changes received",
+  "@syncReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

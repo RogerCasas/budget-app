@@ -139,3 +139,46 @@ Future<bool> confirmDelete(BuildContext context, String title) async {
   );
   return ok == true;
 }
+
+// GOAL: a date that clearly looks tappable (Roger's feedback: in the
+//       recurring form it looked like a plain label between two fields).
+// HOW:  the same outlined box as the other fields, with a label above the
+//       value and a calendar icon; tapping anywhere opens the picker.
+// RESULT: every field in the form looks and works the same way.
+class DateField extends StatelessWidget {
+  const DateField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.helper,
+  });
+
+  final String label;
+
+  /// The date, already formatted for the current language.
+  final String value;
+
+  /// Null makes the field read-only (greyed out).
+  final VoidCallback? onTap;
+  final String? helper;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(4),
+      child: InputDecorator(
+        isEmpty: false,
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helper,
+          enabled: onTap != null,
+          border: const OutlineInputBorder(),
+          suffixIcon: const Icon(Icons.calendar_today),
+        ),
+        child: Text(value),
+      ),
+    );
+  }
+}

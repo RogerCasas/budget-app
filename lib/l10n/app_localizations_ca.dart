@@ -211,11 +211,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get repeats => 'Es repeteix';
 
   @override
-  String firstDate(String date) {
-    return 'Primera data: $date';
-  }
-
-  @override
   String get scheduleFixed => 'Fixa un cop afegits moviments';
 
   @override
@@ -435,4 +430,180 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get licensesSubtitle =>
       'Gratuïta i de codi obert, amb llicència Apache 2.0.';
+
+  @override
+  String get dateLabel => 'Data';
+
+  @override
+  String get firstDateLabel => 'Primera data';
+
+  @override
+  String get syncTitle => 'Sincronització';
+
+  @override
+  String get syncTile => 'Sincronitza amb els teus dispositius';
+
+  @override
+  String get syncTileSubtitle => 'Mòbil i ordinadors a la mateixa wifi, xifrat';
+
+  @override
+  String syncListening(String address) {
+    return 'Deixa aquesta pantalla oberta mentre els altres dispositius sincronitzen. Aquest ordinador és a $address.';
+  }
+
+  @override
+  String get syncNoAddress =>
+      'Aquest ordinador no està connectat a una xarxa domèstica.';
+
+  @override
+  String syncPortBusy(int port) {
+    return 'No es poden esperar dispositius al port $port. Tens l\'app oberta dues vegades?';
+  }
+
+  @override
+  String get syncPairPhone => 'Vincula un mòbil';
+
+  @override
+  String get syncPairPhoneSubtitle => 'Mostra un codi QR durant 2 minuts';
+
+  @override
+  String get syncPairComputer => 'Vincula amb un ordinador';
+
+  @override
+  String get syncPairComputerPhone =>
+      'Fes una foto del seu codi QR o escriu la seva adreça';
+
+  @override
+  String get syncPairComputerTyped =>
+      'Escriu l\'adreça que mostra l\'altre ordinador';
+
+  @override
+  String get syncQrTitle => 'Fes una foto d\'aquest codi amb el mòbil';
+
+  @override
+  String syncQrHelp(String address) {
+    return 'Al mòbil: Configuració › Sincronització › Vincula amb un ordinador. O escriu-hi aquesta adreça: $address';
+  }
+
+  @override
+  String syncExpiresIn(int seconds) {
+    return 'El codi funciona $seconds segons més';
+  }
+
+  @override
+  String get syncExpired => 'El codi ha caducat.';
+
+  @override
+  String get syncNewCode => 'Codi nou';
+
+  @override
+  String syncConfirmTitle(String name) {
+    return 'Vincular amb $name?';
+  }
+
+  @override
+  String syncConfirmBody(String name) {
+    return 'Accepta només si $name mostra aquest mateix codi:';
+  }
+
+  @override
+  String get syncAccept => 'Vincula';
+
+  @override
+  String get syncPhoto => 'Fes una foto del codi QR';
+
+  @override
+  String get syncTypeAddress => 'Escriu l\'adreça';
+
+  @override
+  String get syncAddressLabel => 'Adreça de l\'ordinador';
+
+  @override
+  String get syncPortLabel => 'Port';
+
+  @override
+  String get syncAddressInvalid =>
+      'Escriu una adreça de la xarxa domèstica, com ara 192.168.1.23';
+
+  @override
+  String get syncPortInvalid => 'Escriu un número de l\'1 al 65535';
+
+  @override
+  String get syncConnect => 'Connecta';
+
+  @override
+  String get syncCompareTitle => 'Compara els codis';
+
+  @override
+  String get syncCompareBody => 'L\'altre ordinador mostra aquest codi?';
+
+  @override
+  String get syncCodesMatch => 'Sí, coincideixen';
+
+  @override
+  String get syncCodesDiffer => 'No';
+
+  @override
+  String get syncWaiting => 'Accepta la vinculació a l\'ordinador…';
+
+  @override
+  String syncPaired(String name) {
+    return 'Vinculat amb $name';
+  }
+
+  @override
+  String get syncPairFailed =>
+      'La vinculació ha fallat. Mostra un codi nou a l\'ordinador i torna-ho a provar.';
+
+  @override
+  String get syncQrNotFound =>
+      'No s\'ha trobat cap codi a la foto. Prova-ho una mica més a prop.';
+
+  @override
+  String get syncDevices => 'Dispositius vinculats';
+
+  @override
+  String get syncNoDevices => 'Encara no hi ha dispositius vinculats.';
+
+  @override
+  String get syncNow => 'Sincronitza ara';
+
+  @override
+  String syncAt(String address) {
+    return 'A $address';
+  }
+
+  @override
+  String get syncConnectsHere => 'Es connecta a aquest ordinador';
+
+  @override
+  String get syncForget => 'Oblida';
+
+  @override
+  String syncForgetTitle(String name) {
+    return 'Vols oblidar $name?';
+  }
+
+  @override
+  String get syncForgetBody =>
+      'Els dos dispositius deixaran de sincronitzar. Les dades que ja té cadascun s\'hi queden.';
+
+  @override
+  String syncUnreachable(String name) {
+    return 'No s\'ha pogut connectar amb $name. Obre-hi la pantalla de sincronització i comprova que tots dos són a la mateixa wifi.';
+  }
+
+  @override
+  String get syncFailed =>
+      'La sincronització ha fallat. Torna-ho a provar o torna a vincular els dispositius.';
+
+  @override
+  String syncDone(String name, int sent, int received) {
+    return 'Sincronitzat amb $name: $sent enviats, $received rebuts';
+  }
+
+  @override
+  String syncReceived(String name, int count) {
+    return '$name ha sincronitzat: $count canvis rebuts';
+  }
 }

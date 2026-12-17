@@ -8,7 +8,9 @@ import '../l10n/app_localizations.dart';
 import '../services/language.dart';
 import '../services/backup_crypto.dart';
 import '../services/backup_service.dart';
+import '../sync/sync_setup.dart';
 import 'lock_gate.dart';
+import 'sync_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -17,6 +19,7 @@ class SettingsScreen extends StatefulWidget {
     required this.lock,
     required this.language,
     this.backup,
+    this.sync,
   });
   final AppDatabase db;
   final LockController lock;
@@ -24,6 +27,9 @@ class SettingsScreen extends StatefulWidget {
 
   /// Tests pass a fake; null means the real one.
   final BackupService? backup;
+
+  /// Tests pass memory stores; null means the real ones.
+  final SyncSetup? sync;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -164,6 +170,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: Text(l.appLockSubtitle),
               value: widget.lock.enabled,
               onChanged: _toggleLock,
+            ),
+            _Header(l.syncTitle),
+            ListTile(
+              key: const Key('syncTile'),
+              leading: const Icon(Icons.sync),
+              title: Text(l.syncTile),
+              subtitle: Text(l.syncTileSubtitle),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SyncScreen(
+                    db: widget.db,
+                    setup: widget.sync ?? SyncSetup(),
+                  ),
+                ),
+              ),
             ),
             _Header(l.backupSection),
             ListTile(
