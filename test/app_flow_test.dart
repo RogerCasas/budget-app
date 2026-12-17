@@ -218,9 +218,46 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+  testWidgets('a recurring salary can use "last Friday of the month"', (
+    tester,
+  ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      BudgetApp(
+        openDb: () async => db,
+        lock: noLock(),
+        language: testLanguage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recurring'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('addRecurring')));
+    await tester.pumpAndSettle();
+
+    // Monthly is the default, so "Which day" is offered.
+    final dayRule = find.byKey(const Key('dayRuleField'));
+    await tester.ensureVisible(dayRule);
+    await tester.tap(dayRule);
+    await tester.pumpAndSettle();
+    // The menu is a scrolling list; the last rule may be below its edge.
+    final item = find.text('Last Friday of the month').last;
+    await tester.ensureVisible(item);
+    await tester.pumpAndSettle();
+    await tester.tap(item);
+    await tester.pumpAndSettle();
+
+    // A weekday rule asks which weekday, and the date becomes a start.
+    expect(find.byKey(const Key('weekdayField')), findsOneWidget);
+    expect(find.text('Starting from'), findsOneWidget);
+    expect(find.textContaining('First entry:'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }
 
-/// The form is a lazy list: scroll until Save exists, then tap it.
 Future<void> tapSave(WidgetTester tester) =>
     tapInForm(tester, const Key('saveButton'));
 

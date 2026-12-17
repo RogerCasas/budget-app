@@ -1109,6 +1109,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} synced: {count} changes received'**
   String syncReceived(String name, int count);
+
+  /// No description provided for @dayRuleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day'**
+  String get dayRuleLabel;
+
+  /// No description provided for @dayRuleSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same day number as the first date'**
+  String get dayRuleSame;
+
+  /// No description provided for @dayRuleFirstDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1st of the month'**
+  String get dayRuleFirstDay;
+
+  /// No description provided for @dayRuleMidMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'15th of the month'**
+  String get dayRuleMidMonth;
+
+  /// No description provided for @dayRuleLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of the month'**
+  String get dayRuleLastDay;
+
+  /// No description provided for @dayRuleFirstWorkingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'First working day of the month (Mon–Fri)'**
+  String get dayRuleFirstWorkingDay;
+
+  /// No description provided for @dayRuleLastWorkingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last working day of the month (Mon–Fri)'**
+  String get dayRuleLastWorkingDay;
+
+  /// No description provided for @dayRuleFirstWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'First {weekday} of the month'**
+  String dayRuleFirstWeekday(String weekday);
+
+  /// No description provided for @dayRuleSecondWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Second {weekday} of the month'**
+  String dayRuleSecondWeekday(String weekday);
+
+  /// No description provided for @dayRuleThirdWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Third {weekday} of the month'**
+  String dayRuleThirdWeekday(String weekday);
+
+  /// No description provided for @dayRuleFourthWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fourth {weekday} of the month'**
+  String dayRuleFourthWeekday(String weekday);
+
+  /// No description provided for @dayRuleLastWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {weekday} of the month'**
+  String dayRuleLastWeekday(String weekday);
+
+  /// No description provided for @ruleWeekdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the week'**
+  String get ruleWeekdayLabel;
+
+  /// No description provided for @startingFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting from'**
+  String get startingFromLabel;
+
+  /// No description provided for @firstEntryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'First entry: {date}'**
+  String firstEntryOn(String date);
+
+  /// No description provided for @frequencyWithRule.
+  ///
+  /// In en, this message translates to:
+  /// **'{frequency} ({rule})'**
+  String frequencyWithRule(String frequency, String rule);
 }
 
 class _AppLocalizationsDelegate

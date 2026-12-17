@@ -136,6 +136,16 @@ class RecurringRules extends Table with SyncColumns {
 
   /// How many entries have been created so far.
   IntColumn get generatedCount => integer().withDefault(const Constant(0))();
+
+  /// Schema v5: a day rule such as "last Friday" (monthly and yearly
+  /// bills). Null means the start date's day number, as before v5. Nullable
+  /// so older backups and older synced rows still read.
+  IntColumn get dayRule => intEnum<DayRule>().nullable()();
+
+  /// For weekday rules: 1 = Monday ... 7 = Sunday.
+  IntColumn get ruleWeekday => integer().nullable().check(
+    const CustomExpression<bool>('rule_weekday BETWEEN 1 AND 7'),
+  )();
 }
 
 /// Small key/value facts about this device's database (schema v4), e.g.
@@ -220,7 +230,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump this and add a step in [migration] whenever a table changes.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -336,6 +346,17 @@ class AppDatabase extends _$AppDatabase {
               schema.budgets.deleted,
             ],
           ),
+        );
+      },
+      // GOAL: recurring bills can follow a day rule ("last Friday").
+      // HOW:  two new nullable columns; existing bills get NULL, which
+      //       means "same day number as the first date", as before.
+      // RESULT: nothing changes for existing bills.
+      from4To5: (m, schema) async {
+        await m.addColumn(schema.recurringRules, schema.recurringRules.dayRule);
+        await m.addColumn(
+          schema.recurringRules,
+          schema.recurringRules.ruleWeekday,
         );
       },
     ),
@@ -632,7 +653,7 @@ class AppDatabase extends _$AppDatabase {
       for (final rule in rules) {
         var count = rule.generatedCount;
         while (true) {
-          final due = occurrence(rule.startDate, rule.frequency, count);
+          final due = rule.dateOf(count);
           if (due.isAfter(day)) break;
           // The same bill on the same day gets the same id on every device,
           // so if both the phone and the laptop create January's rent,
@@ -803,3 +824,15 @@ CategoriesCompanion _cat(
   colorValue: color,
   builtinKey: Value(builtinKey),
 );
+
+extension RecurringRuleDates on RecurringRule {
+  /// The date of entry number [n] of this bill (0 = the first one),
+  /// following its day rule if it has one (schema v5).
+  DateTime dateOf(int n) => occurrence(
+    startDate,
+    frequency,
+    n,
+    rule: dayRule,
+    weekday: ruleWeekday ?? DateTime.friday,
+  );
+}

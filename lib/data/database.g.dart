@@ -763,6 +763,27 @@ class $RecurringRulesTable extends RecurringRules
     defaultValue: const Constant(0),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<DayRule?, int> dayRule =
+      GeneratedColumn<int>(
+        'day_rule',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<DayRule?>($RecurringRulesTable.$converterdayRulen);
+  static const VerificationMeta _ruleWeekdayMeta = const VerificationMeta(
+    'ruleWeekday',
+  );
+  @override
+  late final GeneratedColumn<int> ruleWeekday = GeneratedColumn<int>(
+    'rule_weekday',
+    aliasedName,
+    true,
+    check: () => const CustomExpression<bool>('rule_weekday BETWEEN 1 AND 7'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
   List<GeneratedColumn> get $columns => [
     syncId,
     changedAt,
@@ -775,6 +796,8 @@ class $RecurringRulesTable extends RecurringRules
     frequency,
     startDate,
     generatedCount,
+    dayRule,
+    ruleWeekday,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -851,6 +874,15 @@ class $RecurringRulesTable extends RecurringRules
         ),
       );
     }
+    if (data.containsKey('rule_weekday')) {
+      context.handle(
+        _ruleWeekdayMeta,
+        ruleWeekday.isAcceptableOrUnknown(
+          data['rule_weekday']!,
+          _ruleWeekdayMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -908,6 +940,16 @@ class $RecurringRulesTable extends RecurringRules
         DriftSqlType.int,
         data['${effectivePrefix}generated_count'],
       )!,
+      dayRule: $RecurringRulesTable.$converterdayRulen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}day_rule'],
+        ),
+      ),
+      ruleWeekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rule_weekday'],
+      ),
     );
   }
 
@@ -920,6 +962,10 @@ class $RecurringRulesTable extends RecurringRules
       const EnumIndexConverter<TxKind>(TxKind.values);
   static JsonTypeConverter2<Frequency, int, int> $converterfrequency =
       const EnumIndexConverter<Frequency>(Frequency.values);
+  static JsonTypeConverter2<DayRule, int, int> $converterdayRule =
+      const EnumIndexConverter<DayRule>(DayRule.values);
+  static JsonTypeConverter2<DayRule?, int?, int?> $converterdayRulen =
+      JsonTypeConverter2.asNullable($converterdayRule);
 }
 
 class RecurringRule extends DataClass implements Insertable<RecurringRule> {
@@ -936,6 +982,14 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
 
   /// How many entries have been created so far.
   final int generatedCount;
+
+  /// Schema v5: a day rule such as "last Friday" (monthly and yearly
+  /// bills). Null means the start date's day number, as before v5. Nullable
+  /// so older backups and older synced rows still read.
+  final DayRule? dayRule;
+
+  /// For weekday rules: 1 = Monday ... 7 = Sunday.
+  final int? ruleWeekday;
   const RecurringRule({
     required this.syncId,
     required this.changedAt,
@@ -948,6 +1002,8 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     required this.frequency,
     required this.startDate,
     required this.generatedCount,
+    this.dayRule,
+    this.ruleWeekday,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -971,6 +1027,14 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     }
     map['start_date'] = Variable<DateTime>(startDate);
     map['generated_count'] = Variable<int>(generatedCount);
+    if (!nullToAbsent || dayRule != null) {
+      map['day_rule'] = Variable<int>(
+        $RecurringRulesTable.$converterdayRulen.toSql(dayRule),
+      );
+    }
+    if (!nullToAbsent || ruleWeekday != null) {
+      map['rule_weekday'] = Variable<int>(ruleWeekday);
+    }
     return map;
   }
 
@@ -987,6 +1051,12 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
       frequency: Value(frequency),
       startDate: Value(startDate),
       generatedCount: Value(generatedCount),
+      dayRule: dayRule == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dayRule),
+      ruleWeekday: ruleWeekday == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ruleWeekday),
     );
   }
 
@@ -1011,6 +1081,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
       ),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       generatedCount: serializer.fromJson<int>(json['generatedCount']),
+      dayRule: $RecurringRulesTable.$converterdayRulen.fromJson(
+        serializer.fromJson<int?>(json['dayRule']),
+      ),
+      ruleWeekday: serializer.fromJson<int?>(json['ruleWeekday']),
     );
   }
   @override
@@ -1032,6 +1106,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
       ),
       'startDate': serializer.toJson<DateTime>(startDate),
       'generatedCount': serializer.toJson<int>(generatedCount),
+      'dayRule': serializer.toJson<int?>(
+        $RecurringRulesTable.$converterdayRulen.toJson(dayRule),
+      ),
+      'ruleWeekday': serializer.toJson<int?>(ruleWeekday),
     };
   }
 
@@ -1047,6 +1125,8 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     Frequency? frequency,
     DateTime? startDate,
     int? generatedCount,
+    Value<DayRule?> dayRule = const Value.absent(),
+    Value<int?> ruleWeekday = const Value.absent(),
   }) => RecurringRule(
     syncId: syncId ?? this.syncId,
     changedAt: changedAt ?? this.changedAt,
@@ -1059,6 +1139,8 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     frequency: frequency ?? this.frequency,
     startDate: startDate ?? this.startDate,
     generatedCount: generatedCount ?? this.generatedCount,
+    dayRule: dayRule.present ? dayRule.value : this.dayRule,
+    ruleWeekday: ruleWeekday.present ? ruleWeekday.value : this.ruleWeekday,
   );
   RecurringRule copyWithCompanion(RecurringRulesCompanion data) {
     return RecurringRule(
@@ -1079,6 +1161,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
       generatedCount: data.generatedCount.present
           ? data.generatedCount.value
           : this.generatedCount,
+      dayRule: data.dayRule.present ? data.dayRule.value : this.dayRule,
+      ruleWeekday: data.ruleWeekday.present
+          ? data.ruleWeekday.value
+          : this.ruleWeekday,
     );
   }
 
@@ -1095,7 +1181,9 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
           ..write('note: $note, ')
           ..write('frequency: $frequency, ')
           ..write('startDate: $startDate, ')
-          ..write('generatedCount: $generatedCount')
+          ..write('generatedCount: $generatedCount, ')
+          ..write('dayRule: $dayRule, ')
+          ..write('ruleWeekday: $ruleWeekday')
           ..write(')'))
         .toString();
   }
@@ -1113,6 +1201,8 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     frequency,
     startDate,
     generatedCount,
+    dayRule,
+    ruleWeekday,
   );
   @override
   bool operator ==(Object other) =>
@@ -1128,7 +1218,9 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
           other.note == this.note &&
           other.frequency == this.frequency &&
           other.startDate == this.startDate &&
-          other.generatedCount == this.generatedCount);
+          other.generatedCount == this.generatedCount &&
+          other.dayRule == this.dayRule &&
+          other.ruleWeekday == this.ruleWeekday);
 }
 
 class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
@@ -1143,6 +1235,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
   final Value<Frequency> frequency;
   final Value<DateTime> startDate;
   final Value<int> generatedCount;
+  final Value<DayRule?> dayRule;
+  final Value<int?> ruleWeekday;
   const RecurringRulesCompanion({
     this.syncId = const Value.absent(),
     this.changedAt = const Value.absent(),
@@ -1155,6 +1249,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     this.frequency = const Value.absent(),
     this.startDate = const Value.absent(),
     this.generatedCount = const Value.absent(),
+    this.dayRule = const Value.absent(),
+    this.ruleWeekday = const Value.absent(),
   });
   RecurringRulesCompanion.insert({
     this.syncId = const Value.absent(),
@@ -1168,6 +1264,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     required Frequency frequency,
     required DateTime startDate,
     this.generatedCount = const Value.absent(),
+    this.dayRule = const Value.absent(),
+    this.ruleWeekday = const Value.absent(),
   }) : amountCents = Value(amountCents),
        kind = Value(kind),
        categoryId = Value(categoryId),
@@ -1185,6 +1283,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     Expression<int>? frequency,
     Expression<DateTime>? startDate,
     Expression<int>? generatedCount,
+    Expression<int>? dayRule,
+    Expression<int>? ruleWeekday,
   }) {
     return RawValuesInsertable({
       if (syncId != null) 'sync_id': syncId,
@@ -1198,6 +1298,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
       if (frequency != null) 'frequency': frequency,
       if (startDate != null) 'start_date': startDate,
       if (generatedCount != null) 'generated_count': generatedCount,
+      if (dayRule != null) 'day_rule': dayRule,
+      if (ruleWeekday != null) 'rule_weekday': ruleWeekday,
     });
   }
 
@@ -1213,6 +1315,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     Value<Frequency>? frequency,
     Value<DateTime>? startDate,
     Value<int>? generatedCount,
+    Value<DayRule?>? dayRule,
+    Value<int?>? ruleWeekday,
   }) {
     return RecurringRulesCompanion(
       syncId: syncId ?? this.syncId,
@@ -1226,6 +1330,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
       frequency: frequency ?? this.frequency,
       startDate: startDate ?? this.startDate,
       generatedCount: generatedCount ?? this.generatedCount,
+      dayRule: dayRule ?? this.dayRule,
+      ruleWeekday: ruleWeekday ?? this.ruleWeekday,
     );
   }
 
@@ -1269,6 +1375,14 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     if (generatedCount.present) {
       map['generated_count'] = Variable<int>(generatedCount.value);
     }
+    if (dayRule.present) {
+      map['day_rule'] = Variable<int>(
+        $RecurringRulesTable.$converterdayRulen.toSql(dayRule.value),
+      );
+    }
+    if (ruleWeekday.present) {
+      map['rule_weekday'] = Variable<int>(ruleWeekday.value);
+    }
     return map;
   }
 
@@ -1285,7 +1399,9 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
           ..write('note: $note, ')
           ..write('frequency: $frequency, ')
           ..write('startDate: $startDate, ')
-          ..write('generatedCount: $generatedCount')
+          ..write('generatedCount: $generatedCount, ')
+          ..write('dayRule: $dayRule, ')
+          ..write('ruleWeekday: $ruleWeekday')
           ..write(')'))
         .toString();
   }
@@ -3165,6 +3281,8 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
       required Frequency frequency,
       required DateTime startDate,
       Value<int> generatedCount,
+      Value<DayRule?> dayRule,
+      Value<int?> ruleWeekday,
     });
 typedef $$RecurringRulesTableUpdateCompanionBuilder =
     RecurringRulesCompanion Function({
@@ -3179,6 +3297,8 @@ typedef $$RecurringRulesTableUpdateCompanionBuilder =
       Value<Frequency> frequency,
       Value<DateTime> startDate,
       Value<int> generatedCount,
+      Value<DayRule?> dayRule,
+      Value<int?> ruleWeekday,
     });
 
 final class $$RecurringRulesTableReferences
@@ -3283,6 +3403,17 @@ class $$RecurringRulesTableFilterComposer
 
   ColumnFilters<int> get generatedCount => $composableBuilder(
     column: $table.generatedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DayRule?, DayRule, int> get dayRule =>
+      $composableBuilder(
+        column: $table.dayRule,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get ruleWeekday => $composableBuilder(
+    column: $table.ruleWeekday,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3394,6 +3525,16 @@ class $$RecurringRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dayRule => $composableBuilder(
+    column: $table.dayRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ruleWeekday => $composableBuilder(
+    column: $table.ruleWeekday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3458,6 +3599,14 @@ class $$RecurringRulesTableAnnotationComposer
 
   GeneratedColumn<int> get generatedCount => $composableBuilder(
     column: $table.generatedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DayRule?, int> get dayRule =>
+      $composableBuilder(column: $table.dayRule, builder: (column) => column);
+
+  GeneratedColumn<int> get ruleWeekday => $composableBuilder(
+    column: $table.ruleWeekday,
     builder: (column) => column,
   );
 
@@ -3551,6 +3700,8 @@ class $$RecurringRulesTableTableManager
                 Value<Frequency> frequency = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
                 Value<int> generatedCount = const Value.absent(),
+                Value<DayRule?> dayRule = const Value.absent(),
+                Value<int?> ruleWeekday = const Value.absent(),
               }) => RecurringRulesCompanion(
                 syncId: syncId,
                 changedAt: changedAt,
@@ -3563,6 +3714,8 @@ class $$RecurringRulesTableTableManager
                 frequency: frequency,
                 startDate: startDate,
                 generatedCount: generatedCount,
+                dayRule: dayRule,
+                ruleWeekday: ruleWeekday,
               ),
           createCompanionCallback:
               ({
@@ -3577,6 +3730,8 @@ class $$RecurringRulesTableTableManager
                 required Frequency frequency,
                 required DateTime startDate,
                 Value<int> generatedCount = const Value.absent(),
+                Value<DayRule?> dayRule = const Value.absent(),
+                Value<int?> ruleWeekday = const Value.absent(),
               }) => RecurringRulesCompanion.insert(
                 syncId: syncId,
                 changedAt: changedAt,
@@ -3589,6 +3744,8 @@ class $$RecurringRulesTableTableManager
                 frequency: frequency,
                 startDate: startDate,
                 generatedCount: generatedCount,
+                dayRule: dayRule,
+                ruleWeekday: ruleWeekday,
               ),
           withReferenceMapper: (p0) => p0
               .map(

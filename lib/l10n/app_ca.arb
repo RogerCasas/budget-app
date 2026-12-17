@@ -167,5 +167,21 @@
   "syncUnreachable": "No s'ha pogut connectar amb {name}. Obre-hi la pantalla de sincronització i comprova que tots dos són a la mateixa wifi.",
   "syncFailed": "La sincronització ha fallat. Torna-ho a provar o torna a vincular els dispositius.",
   "syncDone": "Sincronitzat amb {name}: {sent} enviats, {received} rebuts",
-  "syncReceived": "{name} ha sincronitzat: {count} canvis rebuts"
+  "syncReceived": "{name} ha sincronitzat: {count} canvis rebuts",
+  "dayRuleLabel": "Quin dia",
+  "dayRuleSame": "El mateix dia que la primera data",
+  "dayRuleFirstDay": "Dia 1 del mes",
+  "dayRuleMidMonth": "Dia 15 del mes",
+  "dayRuleLastDay": "Últim dia del mes",
+  "dayRuleFirstWorkingDay": "Primer dia laborable del mes (dl.–dv.)",
+  "dayRuleLastWorkingDay": "Últim dia laborable del mes (dl.–dv.)",
+  "dayRuleFirstWeekday": "Primer {weekday} del mes",
+  "dayRuleSecondWeekday": "Segon {weekday} del mes",
+  "dayRuleThirdWeekday": "Tercer {weekday} del mes",
+  "dayRuleFourthWeekday": "Quart {weekday} del mes",
+  "dayRuleLastWeekday": "Últim {weekday} del mes",
+  "ruleWeekdayLabel": "Dia de la setmana",
+  "startingFromLabel": "A partir de",
+  "firstEntryOn": "Primer moviment: {date}",
+  "frequencyWithRule": "{frequency} ({rule})"
 }

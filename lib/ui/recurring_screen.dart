@@ -18,6 +18,39 @@ String _frequencyLabel(AppLocalizations l, Frequency f) => switch (f) {
   Frequency.yearly => l.everyYear,
 };
 
+/// The weekday's name in the app's language ("Friday", "viernes").
+String weekdayName(int weekday) =>
+    // 5 January 2026 is a Monday, so day 4 + weekday lands on it.
+    DateFormat.EEEE().format(DateTime(2026, 1, 4 + weekday));
+
+/// "Last Friday of the month", "15th of the month"...
+String dayRuleLabel(AppLocalizations l, DayRule rule, int weekday) {
+  final w = weekdayName(weekday);
+  return switch (rule) {
+    DayRule.firstDay => l.dayRuleFirstDay,
+    DayRule.midMonth => l.dayRuleMidMonth,
+    DayRule.lastDay => l.dayRuleLastDay,
+    DayRule.firstWorkingDay => l.dayRuleFirstWorkingDay,
+    DayRule.lastWorkingDay => l.dayRuleLastWorkingDay,
+    DayRule.firstWeekday => l.dayRuleFirstWeekday(w),
+    DayRule.secondWeekday => l.dayRuleSecondWeekday(w),
+    DayRule.thirdWeekday => l.dayRuleThirdWeekday(w),
+    DayRule.fourthWeekday => l.dayRuleFourthWeekday(w),
+    DayRule.lastWeekday => l.dayRuleLastWeekday(w),
+  };
+}
+
+/// "Every month" or "Every month (Last Friday of the month)".
+String scheduleLabel(AppLocalizations l, RecurringRule rule) {
+  final f = _frequencyLabel(l, rule.frequency);
+  final r = rule.dayRule;
+  if (r == null || rule.frequency == Frequency.weekly) return f;
+  return l.frequencyWithRule(
+    f,
+    dayRuleLabel(l, r, rule.ruleWeekday ?? DateTime.friday),
+  );
+}
+
 class RecurringScreen extends StatelessWidget {
   const RecurringScreen({super.key, required this.db});
   final AppDatabase db;
@@ -66,13 +99,9 @@ class RecurringScreen extends StatelessWidget {
                   ),
                   subtitle: Text(
                     l.frequencyNext(
-                      _frequencyLabel(l, rule.frequency),
+                      scheduleLabel(l, rule),
                       DateFormat.yMMMd().format(
-                        occurrence(
-                          rule.startDate,
-                          rule.frequency,
-                          rule.generatedCount,
-                        ),
+                        rule.dateOf(rule.generatedCount),
                       ),
                     ),
                   ),
@@ -114,6 +143,8 @@ class _RecurringFormState extends State<RecurringForm> {
   late TxKind _kind;
   late Frequency _frequency;
   late DateTime _start;
+  DayRule? _dayRule;
+  late int _weekday;
   int? _categoryId;
 
   bool get _isEdit => widget.existing != null;
@@ -134,6 +165,8 @@ class _RecurringFormState extends State<RecurringForm> {
     _kind = e?.kind ?? TxKind.expense;
     _frequency = e?.frequency ?? Frequency.monthly;
     _start = e?.startDate ?? DateUtils.dateOnly(DateTime.now());
+    _dayRule = e?.dayRule;
+    _weekday = e?.ruleWeekday ?? DateTime.friday;
     _categoryId = e?.categoryId;
   }
 
@@ -164,6 +197,8 @@ class _RecurringFormState extends State<RecurringForm> {
           note: Value(note),
           frequency: _frequency,
           startDate: _start,
+          dayRule: Value(_rule),
+          ruleWeekday: Value(_ruleWeekday),
         ),
       );
     } else {
@@ -175,6 +210,8 @@ class _RecurringFormState extends State<RecurringForm> {
           note: note,
           frequency: _frequency,
           startDate: _start,
+          dayRule: Value(_rule),
+          ruleWeekday: Value(_ruleWeekday),
         ),
       );
     }
@@ -182,6 +219,10 @@ class _RecurringFormState extends State<RecurringForm> {
     await widget.db.generateDueRecurring(DateTime.now());
     if (mounted) Navigator.of(context).pop();
   }
+
+  /// The rule to save: weekly bills have none.
+  DayRule? get _rule => _frequency == Frequency.weekly ? null : _dayRule;
+  int? get _ruleWeekday => (_rule?.needsWeekday ?? false) ? _weekday : null;
 
   Future<void> _delete() async {
     if (await confirmDelete(
@@ -259,12 +300,73 @@ class _RecurringFormState extends State<RecurringForm> {
                   ? null
                   : (f) => setState(() => _frequency = f!),
             ),
+            // GOAL: salary-style dates ("last Friday", "last working day").
+            // HOW:  monthly and yearly bills can pick a day rule; weekday
+            //       rules also ask which weekday. Locked like the rest of
+            //       the schedule once entries exist.
+            // RESULT: the date field becomes "Starting from", and its
+            //         helper shows the first real entry date.
+            if (_frequency != Frequency.weekly) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<DayRule?>(
+                key: const Key('dayRuleField'),
+                initialValue: _dayRule,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l.dayRuleLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l.dayRuleSame)),
+                  for (final r in DayRule.values)
+                    DropdownMenuItem(
+                      value: r,
+                      child: Text(dayRuleLabel(l, r, _weekday)),
+                    ),
+                ],
+                onChanged: _scheduleLocked
+                    ? null
+                    : (r) => setState(() => _dayRule = r),
+              ),
+              if (_rule?.needsWeekday ?? false) ...[
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  key: const Key('weekdayField'),
+                  initialValue: _weekday,
+                  decoration: InputDecoration(
+                    labelText: l.ruleWeekdayLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (var d = DateTime.monday; d <= DateTime.sunday; d++)
+                      DropdownMenuItem(value: d, child: Text(weekdayName(d))),
+                  ],
+                  onChanged: _scheduleLocked
+                      ? null
+                      : (d) => setState(() => _weekday = d!),
+                ),
+              ],
+            ],
             const SizedBox(height: 16),
             DateField(
               key: const Key('startDateField'),
-              label: l.firstDateLabel,
+              label: _rule == null ? l.firstDateLabel : l.startingFromLabel,
               value: DateFormat.yMMMEd().format(_start),
-              helper: _scheduleLocked ? l.scheduleFixed : null,
+              helper: _scheduleLocked
+                  ? l.scheduleFixed
+                  : _rule == null
+                  ? null
+                  : l.firstEntryOn(
+                      DateFormat.yMMMEd().format(
+                        occurrence(
+                          _start,
+                          _frequency,
+                          0,
+                          rule: _rule,
+                          weekday: _weekday,
+                        ),
+                      ),
+                    ),
               onTap: _scheduleLocked ? null : _pickStart,
             ),
             const SizedBox(height: 16),

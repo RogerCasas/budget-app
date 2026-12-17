@@ -1141,6 +1141,62 @@ so the tests now close the keyboard first (a focused text field keeps
 scrolling itself back into view), scroll the list until the button exists,
 then scroll it fully into view. See `tapInForm` in `test/app_flow_test.dart`.
 
+## Feedback 2: salary dates by rule
+
+**What you asked.** Besides a fixed date, a recurring entry should follow
+the usual salary patterns: beginning, middle or end of the month, last
+Friday, first Monday...
+
+**What you get.** Monthly and yearly entries have a new *Which day* choice:
+
+- same day number as the first date (the old behaviour, the default);
+- 1st, 15th, or last day of the month;
+- first or last working day (Monday to Friday);
+- first, second, third, fourth or last *weekday* of the month, with a
+  second choice for the weekday ("Last Friday of the month").
+
+With a rule, the date field becomes *Starting from*, and under it the app
+shows the date of the first real entry, so you can check the rule does what
+you expect. Weekly entries don't show the choice: "last Friday of the
+week" makes no sense.
+
+**How the dates are computed** (`lib/data/recurrence.dart`):
+
+- `ruleDate(year, month, rule, weekday)` gives the rule's date in one month.
+  Two Dart tricks do most of the work: `DateTime(year, month + 1, 0)` is the
+  last day of `month` (day 0 of the next month), and months above 12 roll
+  into the next year, so the code can simply add months.
+- Weekdays use arithmetic instead of loops: from the 1st, move forward
+  `(wanted weekday − weekday of the 1st + 7) mod 7` days to reach the first
+  one, then add 7 days per extra week. For "last", go back from the last
+  day the same way.
+- `occurrence(start, frequency, n, rule: ...)` finds the rule's date in the
+  start month. If that day has already passed (start on the 20th, rule
+  "1st"), the series starts one period later. Then entry *n* is simply *n*
+  months (or *n* × 12 for yearly) after that. As before, every date is
+  computed from the start, never from the previous entry, so short months
+  can't make the dates drift.
+
+**Database (schema v5).** Two new columns on recurring entries: `dayRule`
+and `ruleWeekday`. Both are *nullable*, and null means "no rule", which is
+what every existing entry gets after the upgrade. This also keeps old
+backups and rows synced from a not-yet-updated device readable, because a
+missing value is simply null. The `fromXToY` migration adds the columns, and
+a migration test checks that a v4 entry survives unchanged.
+
+**Why not something else.** A free-text rule ("last fri") would need a
+parser and could be mistyped. A full calendar rule system (like the
+repeating events in calendar apps) is far bigger than salary dates need.
+Bank holidays are not handled: they differ by country and region, and the
+list changes every year. If your salary moves because of a holiday, edit
+that one entry.
+
+**Tests.** `recurrence_test.dart` covers February in normal and leap years,
+months starting or ending on a weekend, a weekday that falls on the 1st or
+on the last day, the "already passed" case, and yearly rules.
+`database_test.dart` checks the generated entries, `app_flow_test.dart` the
+form, and `migration_test.dart` the v4 → v5 upgrade.
+
 ## Step 6d: the Sync screen
 
 Step 6c built the engine (certificates, pairing, the sync conversation) as

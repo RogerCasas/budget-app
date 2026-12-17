@@ -423,5 +423,73 @@
         "type": "int"
       }
     }
+  },
+  "dayRuleLabel": "Which day",
+  "dayRuleSame": "Same day number as the first date",
+  "dayRuleFirstDay": "1st of the month",
+  "dayRuleMidMonth": "15th of the month",
+  "dayRuleLastDay": "Last day of the month",
+  "dayRuleFirstWorkingDay": "First working day of the month (Mon–Fri)",
+  "dayRuleLastWorkingDay": "Last working day of the month (Mon–Fri)",
+  "dayRuleFirstWeekday": "First {weekday} of the month",
+  "@dayRuleFirstWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRuleSecondWeekday": "Second {weekday} of the month",
+  "@dayRuleSecondWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRuleThirdWeekday": "Third {weekday} of the month",
+  "@dayRuleThirdWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRuleFourthWeekday": "Fourth {weekday} of the month",
+  "@dayRuleFourthWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRuleLastWeekday": "Last {weekday} of the month",
+  "@dayRuleLastWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleWeekdayLabel": "Day of the week",
+  "startingFromLabel": "Starting from",
+  "firstEntryOn": "First entry: {date}",
+  "@firstEntryOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "frequencyWithRule": "{frequency} ({rule})",
+  "@frequencyWithRule": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "rule": {
+        "type": "String"
+      }
+    }
   }
 }
