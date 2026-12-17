@@ -415,6 +415,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catInvestment => 'Inversión';
 
   @override
+  String get catSport => 'Deporte';
+
+  @override
+  String get categoriesTile => 'Categorías';
+
+  @override
+  String get categoriesTileSubtitle => 'Elige qué categorías mostrar';
+
+  @override
+  String get categoriesIntro =>
+      'Las categorías desactivadas no aparecen al añadir movimientos, periódicos o presupuestos. Los movimientos anteriores las conservan.';
+
+  @override
+  String get categoryLastOne =>
+      'Deja al menos una categoría activa de cada tipo.';
+
+  @override
   String get sortBy => 'Ordenar por';
 
   @override

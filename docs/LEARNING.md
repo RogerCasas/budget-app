@@ -1532,7 +1532,18 @@ happens, so a deletion is respected; two devices adding it create the same
 id, so sync merges them; it carries the oldest possible stamp, so any real
 edit wins. It counts as an expense for now, like every other category
 (open question: show it apart, since it is money you keep). Icon: `toll`,
-Material's stack-of-coins icon. Sport is not added yet: still to decide.
+Material's stack-of-coins icon. A "Sport" starter category came in the
+same way (you decided it deserves its own, apart from Leisure).
+
+**Turning categories on and off.** Settings › Categories has a switch per
+category, so the pickers only show what you use. It reuses the `archived`
+flag the database already had (the pickers already hide archived
+categories), so no schema change. Off is not delete: old entries keep
+their category, the charts still show them, and you can turn it back on.
+The switch writes a fresh `changedAt`, so it syncs. The last category of a
+kind cannot be turned off, or there would be nothing to pick. Alternative:
+deleting categories; that needs a rule for the entries that use them
+(move them? delete them?), which a switch avoids.
 
 **F5, sorting recurring items.** A sort menu (the icon in the top bar):
 next date soonest or latest first, amount highest or lowest first, name.

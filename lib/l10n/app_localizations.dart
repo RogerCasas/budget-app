@@ -792,6 +792,36 @@ abstract class AppLocalizations {
   /// **'Investment'**
   String get catInvestment;
 
+  /// No description provided for @catSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get catSport;
+
+  /// No description provided for @categoriesTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTile;
+
+  /// No description provided for @categoriesTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which categories to show'**
+  String get categoriesTileSubtitle;
+
+  /// No description provided for @categoriesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.'**
+  String get categoriesIntro;
+
+  /// No description provided for @categoryLastOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one category on for each kind.'**
+  String get categoryLastOne;
+
   /// No description provided for @sortBy.
   ///
   /// In en, this message translates to:

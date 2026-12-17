@@ -25,6 +25,7 @@ Each step ends with something usable on the phone.
 | F4 | Feedback: the Save button is cut off at the bottom of the form on the phone and sometimes hard to tap; move it up | In review |
 | F5 | Feedback: order recurring items by hand (drag) or by a chosen sort: amount high to low or low to high, date in the month first to last or last to first | In review |
 | F6 | Feedback: an "Investment" category (icon: a stack of coins); decide whether "Sport" gets its own category or stays under Leisure | In review |
+| F6+ | Feedback: a "Sport" category, and a switch per category in Settings › Categories to hide the ones you don't use | In review |
 | F7 | Feedback: inside each day of the list, income first, then expenses, each from the largest amount to the smallest | In review |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |

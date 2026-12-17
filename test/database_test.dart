@@ -99,6 +99,37 @@ void main() {
     expect((await investment()).single.deleted, isTrue);
   });
 
+  test('categories can be turned off, but not the last of a kind', () async {
+    final all = await db.watchAllCategories().first;
+    final sport = all.firstWhere((c) => c.builtinKey == 'sport');
+    Future<Category> row() => (db.select(
+      db.categories,
+    )..where((c) => c.id.equals(sport.id))).getSingle();
+    final before = await row();
+
+    expect(await db.setCategoryEnabled(sport, false), isTrue);
+    final shown = await db.watchCategories(TxKind.expense).first;
+    expect(shown.any((c) => c.id == sport.id), isFalse);
+    final after = await row();
+    expect(after.changedAt.compareTo(before.changedAt), greaterThan(0));
+
+    // Income: turn off all but one; the last one refuses.
+    final income = all.where((c) => c.kind == TxKind.income).toList();
+    for (final c in income.skip(1)) {
+      expect(await db.setCategoryEnabled(c, false), isTrue);
+    }
+    expect(await db.setCategoryEnabled(income.first, false), isFalse);
+    expect(await db.watchCategories(TxKind.income).first, hasLength(1));
+
+    expect(await db.setCategoryEnabled(sport, true), isTrue);
+    expect(
+      (await db.watchCategories(TxKind.expense).first).any(
+        (c) => c.id == sport.id,
+      ),
+      isTrue,
+    );
+  });
+
   test('the database refuses zero amounts and unknown categories', () async {
     final food = (await db.watchCategories(TxKind.expense).first).first;
     expect(

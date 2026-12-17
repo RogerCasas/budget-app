@@ -479,6 +479,45 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// Every category, on or off, for the Categories screen: expenses
+  /// first, then income, each alphabetical.
+  Stream<List<Category>> watchAllCategories() =>
+      (select(categories)
+            ..where((c) => c.deleted.equals(false))
+            ..orderBy([
+              (c) => OrderingTerm.asc(c.kind),
+              (c) => OrderingTerm.asc(c.name),
+            ]))
+          .watch();
+
+  // GOAL: let you hide categories you never use (and show them again).
+  // HOW:  "off" reuses the existing `archived` flag, which the pickers
+  //       already filter out, so no schema change. Like every synced write
+  //       it sets a fresh `changedAt`, so the choice reaches your other
+  //       devices. The last category of a kind cannot be turned off, or
+  //       you could not add that kind of entry any more.
+  // RESULT: true if changed, false if it was the last one left on.
+  Future<bool> setCategoryEnabled(Category c, bool enabled) async {
+    if (!enabled) {
+      final on =
+          await (select(categories)..where(
+                (x) =>
+                    x.kind.equalsValue(c.kind) &
+                    x.archived.equals(false) &
+                    x.deleted.equals(false),
+              ))
+              .get();
+      if (on.length <= 1 && on.any((x) => x.id == c.id)) return false;
+    }
+    await (update(categories)..where((x) => x.id.equals(c.id))).write(
+      CategoriesCompanion(
+        archived: Value(!enabled),
+        changedAt: Value(await stamp()),
+      ),
+    );
+    return true;
+  }
+
   Future<void> fillBuiltinKeys() async {
     for (final c in defaultCategories) {
       await customUpdate(
@@ -931,6 +970,7 @@ final defaultCategories = <CategoriesCompanion>[
   _cat('Health', TxKind.expense, 'health', 0xFFF44336, 'health'),
   _cat('Shopping', TxKind.expense, 'shopping', 0xFF9C27B0, 'shopping'),
   _cat('Leisure', TxKind.expense, 'leisure', 0xFFE91E63, 'leisure'),
+  _cat('Sport', TxKind.expense, 'sport', 0xFF00BCD4, 'sport'),
   _cat('Education', TxKind.expense, 'school', 0xFF3F51B5, 'education'),
   _cat('Investment', TxKind.expense, 'coins', 0xFFFFA000, 'investment'),
   _cat('Other', TxKind.expense, 'other', 0xFF9E9E9E, 'other'),

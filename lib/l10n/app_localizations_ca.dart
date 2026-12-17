@@ -416,6 +416,23 @@ class AppLocalizationsCa extends AppLocalizations {
   String get catInvestment => 'Inversió';
 
   @override
+  String get catSport => 'Esport';
+
+  @override
+  String get categoriesTile => 'Categories';
+
+  @override
+  String get categoriesTileSubtitle => 'Tria quines categories es mostren';
+
+  @override
+  String get categoriesIntro =>
+      'Les categories desactivades no surten en afegir moviments, periòdics o pressupostos. Els moviments anteriors les conserven.';
+
+  @override
+  String get categoryLastOne =>
+      'Deixa almenys una categoria activa de cada tipus.';
+
+  @override
   String get sortBy => 'Ordena per';
 
   @override
