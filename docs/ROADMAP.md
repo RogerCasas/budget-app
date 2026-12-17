@@ -16,7 +16,7 @@ Each step ends with something usable on the phone.
 | 6b+ | Linux desktop build | Done |
 | 6c | Pairing (QR, typed code as backup) and the mutual-TLS connection, as tested code; home addresses only | Done |
 | 6d | Sync screen: QR code on the computer, photo/typed pairing on the phone, "Sync now"; INTERNET permission | Done |
-| 6e | Security review and learning write-up | |
+| 6e | Security review and learning write-up (the write-up also explains how we worked: Kanban, iterative steps, decision records, CI, semantic versioning, and how SDD and TDD differ) | |
 | 6f | Automatic sync every 15 min / 1 h / 6 h / day (selectable) | |
 | 7 | Shared expenses with another person | |
 | F1 | Feedback: date fields look like the other fields (outlined box, calendar icon) in the entry and recurring forms | Done |
