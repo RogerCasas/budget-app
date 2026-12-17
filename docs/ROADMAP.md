@@ -15,18 +15,23 @@ Each step ends with something usable on the phone.
 | 6b | Windows build of the app | Done |
 | 6b+ | Linux desktop build | Done |
 | 6c | Pairing (QR, typed code as backup) and the mutual-TLS connection, as tested code; home addresses only | Done |
-| 6d | Sync screen: QR code on the computer, photo/typed pairing on the phone, "Sync now"; INTERNET permission | In review |
+| 6d | Sync screen: QR code on the computer, photo/typed pairing on the phone, "Sync now"; INTERNET permission | Done |
 | 6e | Security review and learning write-up | |
 | 6f | Automatic sync every 15 min / 1 h / 6 h / day (selectable) | |
 | 7 | Shared expenses with another person | |
 | F1 | Feedback: date fields look like the other fields (outlined box, calendar icon) in the entry and recurring forms | Done |
 | F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | Done |
-| F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | In review |
+| F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | Done |
+| F4 | Feedback: the Save button is cut off at the bottom of the form on the phone and sometimes hard to tap; move it up | Next |
+| F5 | Feedback: order recurring items by hand (drag) or by a chosen sort: amount high to low or low to high, date in the month first to last or last to first | Next |
+| F6 | Feedback: an "Investment" category (icon: a stack of coins); decide whether "Sport" gets its own category or stays under Leisure | Next |
+| F7 | Feedback: inside each day of the list, income first, then expenses, each from the largest amount to the smallest | Next |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
-| R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (first release: your turn) |
-| U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | In review |
+| R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
+| U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
-| – | Make the repository public for friends and family | After the release signing key |
+| A | Full security and privacy audit at every level, before v1.0.0 (extends step 6e) | Before going public |
+| – | Make the repository public for friends and family, as v1.0.0 | After the audit (A) |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After the repo is public and the app in daily use |
 
 Out of scope: multiple currencies (EUR only), bank connections.
@@ -68,4 +73,42 @@ Questions the feasibility study must answer before any code:
   decision (convert, or leave them out).
 - **What it is not.** Only tracking and showing your own numbers: no
   advice, no trading, no connection to a broker or bank.
+
+## Notes on the next iteration (feedback from using the phone, 17 Dec)
+
+Planned together for the next round: F4, F5, F6, F7. Not started yet.
+
+- **F4, Save button cut off.** On the phone the button at the bottom of the
+  entry form sits partly under the system navigation bar, so it is hard to
+  tap. Likely fix: keep it inside the safe area (`SafeArea` / bottom
+  padding from `MediaQuery.viewPadding`) and above the keyboard, and give it
+  the full 48 dp tap height. Check every form that has a Save button
+  (entry, recurring, budget, category), and test on a small screen and with
+  gesture and 3-button navigation.
+- **F5, sorting recurring items.** Two parts: a sort menu (amount high to
+  low / low to high, day in the month first to last / last to first,
+  name), remembered between visits; and a "manual" order you set by
+  dragging. Manual order needs a stored position per rule, which is a
+  schema change and a synced field, so it follows the schema steps in
+  CLAUDE.md. Decide whether a sort applies per kind (income / expense) or
+  to the whole list.
+- **F6, Investment and Sport categories.** Add "Investment" as a starter
+  category with a coins icon, translated in all three languages, for new
+  databases; existing databases get it through a migration that adds it
+  only if no category with that name exists (and it must sync without
+  creating duplicates on two devices: give it a fixed sync id). For Sport:
+  options are its own category, or leave it in Leisure. Since you can
+  already create your own categories, a starter "Sport" category is only
+  worth it if most people would want it; to decide together. Also check
+  whether investments should count as spending in the charts and the
+  "left this month" totals, or be shown apart (it is money you keep).
+- **F7, order within a day.** The list is ordered by date, newest first.
+  Within the same day: income before expenses, then the largest amount
+  first. Only the query's ordering changes (`OrderingTerm` in
+  `lib/data/database.dart`), no schema change.
+- **A, full audit before v1.0.0 (not in this round).** Before making the
+  repository public: a complete review of vulnerabilities, privacy and
+  security at every level (app code, storage, sync network, dependencies,
+  build and release pipeline, GitHub settings, Android and desktop
+  platform settings), with findings and fixes written down.
 
