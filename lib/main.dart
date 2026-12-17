@@ -11,6 +11,9 @@ import 'services/language.dart';
 import 'ui/app_shell.dart';
 import 'ui/lock_gate.dart';
 
+/// The green of the logo (docs/logo), the seed of the app's colours.
+const brandGreen = Color(0xFF06976C);
+
 Future<void> main() async {
   // Plugins (secure storage, file paths) need the Flutter engine running.
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,12 +81,22 @@ class _BudgetAppState extends State<BudgetApp> {
         Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
         return child!;
       },
+      // GOAL: the app's colours come from the logo's green.
+      // HOW:  Material 3 builds a whole palette (buttons, cards, dark
+      //       mode...) from one "seed" colour. The "fidelity" variant keeps
+      //       the main colour close to the seed itself, instead of a
+      //       softened tone, so buttons match the logo.
+      // RESULT: green light and dark themes, following the device's mode.
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: brandGreen,
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+        ),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
+          seedColor: brandGreen,
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
           brightness: Brightness.dark,
         ),
       ),

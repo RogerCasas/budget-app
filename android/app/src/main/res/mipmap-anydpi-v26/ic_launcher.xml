@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive launcher icon (Android 8+): the launcher puts the logo
+     (foreground) on a white layer (background) and cuts both to its own
+     shape. The monochrome layer is for Android 13 "themed icons".
+     The PNGs are made by tool/make_icons.py from docs/logo/logo-source.png. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
+</adaptive-icon>

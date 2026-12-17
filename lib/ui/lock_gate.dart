@@ -137,7 +137,13 @@ class _LockGateState extends State<LockGate> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.lock_outline, size: 64),
+            // The logo on its white tile, so it reads in dark mode too.
+            Image.asset(
+              'assets/logo/app_icon.png',
+              width: 96,
+              height: 96,
+              semanticLabel: AppLocalizations.of(context).appTitle,
+            ),
             const SizedBox(height: 16),
             Text(AppLocalizations.of(context).appLocked),
             const SizedBox(height: 24),

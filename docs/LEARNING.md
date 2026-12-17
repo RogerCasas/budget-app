@@ -1249,6 +1249,59 @@ in `sync_network_test.dart` (step 6c). A widget test can't easily drive a
 real client against the screen's own server: the server runs on the
 test's fake clock, which only moves when the test says so.
 
+## Your logo and the green colours
+
+You designed the logo: an orange sun, a rising green stroke and a navy arc.
+This step makes it the app's icon everywhere and takes the app's colours
+from its green.
+
+### One script makes every icon
+
+`tool/make_icons.py` turns `docs/logo/logo-source.png` into all the icon
+files, which are committed. To change the logo later, replace the source
+and run `python3 tool/make_icons.py docs/logo/logo-source.png`. Python is
+needed only for that, not to build the app.
+
+1. **Cut out the background.** Your image is the logo on white. Each pixel
+   is a mix of white and one of the three logo colours (smooth edges are
+   in-between pixels). The script finds the nearest logo colour and how
+   far the pixel is from white towards it; that becomes its opacity. So
+   the edges stay smooth on any background, with no white halo.
+2. **Android adaptive icon.** Since Android 8, an icon is two layers of
+   108 dp: a background (white for us) and a foreground (the logo). Each
+   phone maker cuts them into its own shape (circle, rounded square...)
+   and shows only the middle 72 dp. Google's "safe zone" is a circle of
+   66 dp, so the logo must fit inside it. The logo is lopsided (the green
+   tip sticks out at the top right), so instead of centring its box, the
+   script finds the smallest circle around it and centres that.
+3. **Themed icon.** Android 13 can tint all icons in one colour to match
+   the wallpaper. The *monochrome* layer is the logo's shape in one colour.
+4. **Windows** gets an `.ico` file holding 16 to 256 px versions, and
+   **Linux** a 256 px PNG that the window loads at start-up. Both show the
+   logo on a white rounded square, because the navy arc would disappear
+   on a dark taskbar.
+
+Alternative considered: the `flutter_launcher_icons` package does the same
+from a config file. It adds a dependency and doesn't cut out the
+background or fit lopsided logos, so a short script we can read was
+simpler.
+
+### Colours from one seed
+
+Material 3 builds the whole palette (buttons, switches, cards, dark mode)
+from one *seed* colour. We changed the seed from Flutter's teal to the
+logo's green, `#06976C` (`brandGreen` in `lib/main.dart`). By default
+Material softens the seed into a calmer tone; the *fidelity* variant keeps
+the main colour close to the seed itself, so buttons match the logo.
+
+The orange stays only in the logo, as you preferred. Gold or orange next
+to green tends to look busy. If you ever want a warning colour for budget
+alerts, the orange would work well there. The navy could become the text
+colour, but Material's own dark grey text already looks almost the same.
+
+The logo also appears on the lock screen and on the Licenses page, on its
+white tile so it reads in dark mode too.
+
 ---
 
 ## Glossary

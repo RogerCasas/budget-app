@@ -214,6 +214,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: l.appTitle,
+                applicationIcon: Image.asset(
+                  'assets/logo/app_icon.png',
+                  width: 64,
+                  height: 64,
+                ),
                 applicationLegalese: '© 2026 Roger Casas · Apache License 2.0',
               ),
             ),
