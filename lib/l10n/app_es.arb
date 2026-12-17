@@ -167,5 +167,21 @@
   "syncUnreachable": "No se ha podido conectar con {name}. Abre en él la pantalla de sincronización y comprueba que ambos estáis en la misma wifi.",
   "syncFailed": "La sincronización ha fallado. Vuelve a intentarlo o vincula de nuevo los dispositivos.",
   "syncDone": "Sincronizado con {name}: {sent} enviados, {received} recibidos",
-  "syncReceived": "{name} ha sincronizado: {count} cambios recibidos"
+  "syncReceived": "{name} ha sincronizado: {count} cambios recibidos",
+  "dayRuleLabel": "Qué día",
+  "dayRuleSame": "El mismo día que la primera fecha",
+  "dayRuleFirstDay": "Día 1 del mes",
+  "dayRuleMidMonth": "Día 15 del mes",
+  "dayRuleLastDay": "Último día del mes",
+  "dayRuleFirstWorkingDay": "Primer día laborable del mes (lun.–vie.)",
+  "dayRuleLastWorkingDay": "Último día laborable del mes (lun.–vie.)",
+  "dayRuleFirstWeekday": "Primer {weekday} del mes",
+  "dayRuleSecondWeekday": "Segundo {weekday} del mes",
+  "dayRuleThirdWeekday": "Tercer {weekday} del mes",
+  "dayRuleFourthWeekday": "Cuarto {weekday} del mes",
+  "dayRuleLastWeekday": "Último {weekday} del mes",
+  "ruleWeekdayLabel": "Día de la semana",
+  "startingFromLabel": "A partir de",
+  "firstEntryOn": "Primer movimiento: {date}",
+  "frequencyWithRule": "{frequency} ({rule})"
 }

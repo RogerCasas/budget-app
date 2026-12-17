@@ -606,4 +606,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncReceived(String name, int count) {
     return '$name ha sincronizado: $count cambios recibidos';
   }
+
+  @override
+  String get dayRuleLabel => 'Qué día';
+
+  @override
+  String get dayRuleSame => 'El mismo día que la primera fecha';
+
+  @override
+  String get dayRuleFirstDay => 'Día 1 del mes';
+
+  @override
+  String get dayRuleMidMonth => 'Día 15 del mes';
+
+  @override
+  String get dayRuleLastDay => 'Último día del mes';
+
+  @override
+  String get dayRuleFirstWorkingDay =>
+      'Primer día laborable del mes (lun.–vie.)';
+
+  @override
+  String get dayRuleLastWorkingDay =>
+      'Último día laborable del mes (lun.–vie.)';
+
+  @override
+  String dayRuleFirstWeekday(String weekday) {
+    return 'Primer $weekday del mes';
+  }
+
+  @override
+  String dayRuleSecondWeekday(String weekday) {
+    return 'Segundo $weekday del mes';
+  }
+
+  @override
+  String dayRuleThirdWeekday(String weekday) {
+    return 'Tercer $weekday del mes';
+  }
+
+  @override
+  String dayRuleFourthWeekday(String weekday) {
+    return 'Cuarto $weekday del mes';
+  }
+
+  @override
+  String dayRuleLastWeekday(String weekday) {
+    return 'Último $weekday del mes';
+  }
+
+  @override
+  String get ruleWeekdayLabel => 'Día de la semana';
+
+  @override
+  String get startingFromLabel => 'A partir de';
+
+  @override
+  String firstEntryOn(String date) {
+    return 'Primer movimiento: $date';
+  }
+
+  @override
+  String frequencyWithRule(String frequency, String rule) {
+    return '$frequency ($rule)';
+  }
 }

@@ -172,6 +172,54 @@ void main() {
       expect(nov.single.transaction.recurringId, isNotNull);
     });
 
+    test('a salary on the last working day lands on weekdays', () async {
+      final cat = (await db.watchCategories(TxKind.income).first).first;
+      await db.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: 200000,
+          kind: TxKind.income,
+          categoryId: cat.id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2027, 1, 1),
+          dayRule: const Value(DayRule.lastWorkingDay),
+        ),
+      );
+      // Jan 31 2027 is a Sunday, Jul 31 a Saturday.
+      expect(await db.generateDueRecurring(DateTime(2027, 7, 31)), 7);
+      final jan = await db.watchMonth(DateTime(2027, 1)).first;
+      expect(jan.single.transaction.date, DateTime(2027, 1, 29));
+      final jul = await db.watchMonth(DateTime(2027, 7)).first;
+      expect(jul.single.transaction.date, DateTime(2027, 7, 30));
+    });
+
+    test('a weekday rule keeps its weekday', () async {
+      final cat = (await db.watchCategories(TxKind.income).first).first;
+      await db.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: 100,
+          kind: TxKind.income,
+          categoryId: cat.id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2027, 1, 1),
+          dayRule: const Value(DayRule.firstWeekday),
+          ruleWeekday: const Value(DateTime.monday),
+        ),
+      );
+      await db.generateDueRecurring(DateTime(2027, 3, 31));
+      final dates = [
+        for (final m in [1, 2, 3])
+          (await db.watchMonth(DateTime(2027, m)).first)
+              .single
+              .transaction
+              .date,
+      ];
+      expect(dates, [
+        DateTime(2027, 1, 4),
+        DateTime(2027, 2, 1),
+        DateTime(2027, 3, 1),
+      ]);
+    });
+
     test('deleting a rule keeps the entries it created', () async {
       final cat = (await db.watchCategories(TxKind.income).first).first;
       final id = await db.addRecurring(

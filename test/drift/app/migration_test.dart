@@ -1,6 +1,6 @@
 // dart format width=80
 // ignore_for_file: unused_local_variable, unused_import
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:budget_app/data/database.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +11,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -247,4 +248,55 @@ void main() {
       },
     );
   });
+
+  // GOAL: existing recurring bills keep working after v5's day rules.
+  test(
+    'migration from v4 to v5 keeps recurring bills without a rule',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.categories, const [
+            v4.CategoriesData(
+              id: 1,
+              name: 'Housing',
+              kind: 0,
+              iconKey: 'housing',
+              colorValue: 0xFF000000,
+              archived: 0,
+              syncId: 'cat-1',
+              changedAt: '',
+              deleted: 0,
+            ),
+          ]);
+          batch.insertAll(oldDb.recurringRules, const [
+            v4.RecurringRulesData(
+              id: 1,
+              amountCents: 80000,
+              kind: 0,
+              categoryId: 1,
+              note: 'rent',
+              frequency: 1,
+              startDate: 1765843200,
+              generatedCount: 2,
+              syncId: 'rule-1',
+              changedAt: '',
+              deleted: 0,
+            ),
+          ]);
+        },
+        validateItems: (newDb) async {
+          final rule = (await newDb.select(newDb.recurringRules).get()).single;
+          expect(rule.note, 'rent');
+          expect(rule.generatedCount, 2);
+          expect(rule.dayRule, isNull);
+          expect(rule.ruleWeekday, isNull);
+        },
+      );
+    },
+  );
 }
