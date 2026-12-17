@@ -13,26 +13,40 @@ A free, private budget and expense tracker for Android, Windows and Linux, built
 
 Status: early development (step 6 of the [roadmap](docs/ROADMAP.md)).
 
+## Download
+
+These links always point to the newest release
+([all releases](https://github.com/RogerCasas/budget-app/releases)):
+
+| Device | Download |
+|---|---|
+| Android phone (Android 9 or newer) | [budget.apk](https://github.com/RogerCasas/budget-app/releases/latest/download/budget.apk) |
+| Windows laptop | [budget-windows.zip](https://github.com/RogerCasas/budget-app/releases/latest/download/budget-windows.zip) |
+| Linux desktop | [budget-linux.tar.gz](https://github.com/RogerCasas/budget-app/releases/latest/download/budget-linux.tar.gz) |
+| Checksums | [SHA256SUMS.txt](https://github.com/RogerCasas/budget-app/releases/latest/download/SHA256SUMS.txt) |
+
+While the repository is private, the links only work when you are signed in
+to GitHub with access to it.
+
 ## Install on your Android phone (Android 9 or newer)
 
-1. Open the latest successful run under the repository's **Actions** tab
-   ("CI" workflow) and download the `budget-app-apk` artifact (a zip file).
-2. Unzip it and copy `app-release.apk` to your phone.
-3. Open it on the phone. Android will ask you to allow installing apps from
-   that source (your file manager or browser). Allow it once, install, and
-   then you can turn that permission off again.
+1. Download `budget.apk` (above) on the phone.
+2. Open it. Android will ask you to allow installing apps from that source
+   (your browser or file manager). Allow it once, install, and then you can
+   turn that permission off again.
+3. For automatic updates, use Obtainium instead (see
+   [docs/RELEASING.md](docs/RELEASING.md)).
 
-Until a release signing key is set up (see [docs/RELEASING.md](docs/RELEASING.md)),
-each build is signed with a throwaway key, so a newer build cannot update an
-older one: you would have to uninstall first, which deletes the data. Treat
-these builds as test builds.
+Every release is signed with the same key, so a new version installs over
+the old one and keeps your data. (Test builds from before the first
+release used throwaway keys: back up, uninstall, install, restore once.)
 
 ## Install on Windows (laptop)
 
-1. Open the latest successful CI run under **Actions** and download the
-   `budget-app-windows` artifact (a zip file).
+1. Download `budget-windows.zip` (above).
 2. Unzip it into a folder you keep (for example `Documents\Budget`) and run
-   `budget_app.exe`.
+   `budget_app.exe`. To update, unzip the new version over the same folder:
+   your data is stored elsewhere and stays.
 3. Windows SmartScreen warns about an unknown publisher the first time,
    because the app is not signed with a paid certificate: click
    *More info*, then *Run anyway*.
@@ -43,8 +57,8 @@ networks** only (your home Wi-Fi), not public ones.
 
 ## Install on Linux (desktop)
 
-1. Download the `budget-app-linux` artifact from the latest successful CI
-   run and unpack it: `tar -xzf budget-app-linux.tar.gz`.
+1. Download `budget-linux.tar.gz` (above) and unpack it:
+   `tar -xzf budget-linux.tar.gz`.
 2. Run `bundle/budget_app`. It needs GTK 3 and a keyring (GNOME Keyring or
    KWallet), which most desktops already have.
 

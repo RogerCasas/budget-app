@@ -64,14 +64,15 @@ jobs:
         with:
           pattern: budget-app-*
           path: dist
+      # The same file names in every release, so the README's
+      # ".../releases/latest/download/budget.apk" links never change.
+      # The version is in the release's name and tag.
       - name: Name the files
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           mkdir out
-          cp dist/budget-app-apk/app-release.apk "out/budget-$VERSION.apk"
-          (cd dist/budget-app-windows && zip -qr "../../out/budget-$VERSION-windows.zip" .)
-          cp dist/budget-app-linux/budget-app-linux.tar.gz "out/budget-$VERSION-linux.tar.gz"
+          cp dist/budget-app-apk/app-release.apk out/budget.apk
+          (cd dist/budget-app-windows && zip -qr ../../out/budget-windows.zip .)
+          cp dist/budget-app-linux/budget-app-linux.tar.gz out/budget-linux.tar.gz
           (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Create the release
         env:
