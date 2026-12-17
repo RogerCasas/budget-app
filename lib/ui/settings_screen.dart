@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../services/language.dart';
 import '../services/backup_crypto.dart';
 import '../services/backup_service.dart';
+import '../services/update_checker.dart';
 import '../sync/sync_setup.dart';
 import 'lock_gate.dart';
 import 'sync_screen.dart';
@@ -20,6 +21,7 @@ class SettingsScreen extends StatefulWidget {
     required this.language,
     this.backup,
     this.sync,
+    this.updates,
   });
   final AppDatabase db;
   final LockController lock;
@@ -31,6 +33,9 @@ class SettingsScreen extends StatefulWidget {
   /// Tests pass memory stores; null means the real ones.
   final SyncSetup? sync;
 
+  /// Tests pass a fake; null means the real one (GitHub).
+  final UpdateChecker? updates;
+
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -38,6 +43,37 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _busy = false;
   late final BackupService _backup = widget.backup ?? BackupService(widget.db);
+  late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
+  bool _autoUpdates = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _updates.settings.autoCheck().then((on) {
+      if (mounted) setState(() => _autoUpdates = on);
+    });
+  }
+
+  Future<void> _setAutoUpdates(bool on) async {
+    setState(() => _autoUpdates = on);
+    try {
+      await _updates.settings.setAutoCheck(on);
+    } catch (_) {
+      if (mounted) setState(() => _autoUpdates = !on);
+    }
+  }
+
+  // GOAL: the "Search for updates" button.
+  // HOW:  one request to GitHub, then a dialog with what it found; if a
+  //       newer version exists, "Download" opens its page in the browser.
+  // RESULT: updating is two taps, and the app itself never installs code.
+  Future<void> _searchUpdates() async {
+    setState(() => _busy = true);
+    final result = await _updates.check();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    await showUpdateResult(context, result);
+  }
 
   void _say(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -186,6 +222,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
+            _Header(l.updatesSection),
+            ListTile(
+              key: const Key('searchUpdatesTile'),
+              leading: const Icon(Icons.system_update),
+              title: Text(l.searchUpdates),
+              subtitle: Text(
+                l.thisVersion(appVersion.isEmpty ? l.devBuild : appVersion),
+              ),
+              onTap: _searchUpdates,
+            ),
+            SwitchListTile(
+              key: const Key('autoUpdatesSwitch'),
+              secondary: const Icon(Icons.update),
+              title: Text(l.autoUpdates),
+              subtitle: Text(l.autoUpdatesSubtitle),
+              value: _autoUpdates,
+              onChanged: _setAutoUpdates,
+            ),
             _Header(l.backupSection),
             ListTile(
               key: const Key('exportTile'),
@@ -324,4 +378,42 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       ],
     );
   }
+}
+
+/// Shows what an update check found; offers the download if there is one.
+Future<void> showUpdateResult(BuildContext context, UpdateResult result) {
+  final l = AppLocalizations.of(context);
+  final (String title, String? body) = switch (result) {
+    UpdateAvailable(:final version) => (
+      l.updateAvailable(version),
+      l.updateAvailableBody,
+    ),
+    UpToDate(:final version) => (l.upToDate(version), null),
+    NoRelease() => (l.noRelease, null),
+    CheckFailed() => (l.checkFailed, null),
+  };
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: body == null ? null : Text(body),
+      actions: [
+        if (result is UpdateAvailable) ...[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('downloadUpdate'),
+            onPressed: () {
+              Navigator.pop(ctx);
+              openReleasePage(result.pageUrl);
+            },
+            child: Text(l.updateDownload),
+          ),
+        ] else
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
+      ],
+    ),
+  );
 }

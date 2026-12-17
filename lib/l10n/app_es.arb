@@ -191,5 +191,17 @@
   "percentPreview": "{amount} este mes, de {income} de ingresos",
   "percentHelp": "Todos los ingresos del mes, incluidos los periódicos que aún han de llegar.",
   "budgetNoIncomeYet": "Aún no hay ingresos este mes",
-  "categoryWithPercent": "{name} · {percent} %"
+  "categoryWithPercent": "{name} · {percent} %",
+  "updatesSection": "Actualizaciones",
+  "searchUpdates": "Buscar actualizaciones",
+  "thisVersion": "Esta versión: {version}",
+  "devBuild": "versión de desarrollo",
+  "autoUpdates": "Buscar actualizaciones automáticamente",
+  "autoUpdatesSubtitle": "Una vez al día, al abrir la app. Solo contacta con GitHub y no envía nada sobre ti.",
+  "updateAvailable": "La versión {version} está disponible",
+  "updateAvailableBody": "El navegador abrirá la página de descarga. Instala el archivo de tu dispositivo encima de la app actual: tus datos se mantienen.",
+  "updateDownload": "Descargar",
+  "upToDate": "Tienes la última versión ({version}).",
+  "noRelease": "No se ha encontrado ninguna versión publicada. Mientras el repositorio sea privado, la app no puede verlas.",
+  "checkFailed": "No se han podido buscar actualizaciones. Comprueba la conexión a internet y vuelve a intentarlo."
 }

@@ -34,7 +34,9 @@ to GitHub with access to it.
 2. Open it. Android will ask you to allow installing apps from that source
    (your browser or file manager). Allow it once, install, and then you can
    turn that permission off again.
-3. For automatic updates, use Obtainium instead (see
+3. To update later: Settings › Updates › *Search for updates* (or switch on
+   *Check automatically*). It opens the new version's page; download and
+   install it the same way. Or let Obtainium do it for you (see
    [docs/RELEASING.md](docs/RELEASING.md)).
 
 Every release is signed with the same key, so a new version installs over

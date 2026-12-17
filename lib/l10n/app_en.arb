@@ -519,5 +519,38 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updatesSection": "Updates",
+  "searchUpdates": "Search for updates",
+  "thisVersion": "This version: {version}",
+  "@thisVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "devBuild": "development build",
+  "autoUpdates": "Check for updates automatically",
+  "autoUpdatesSubtitle": "Once a day, when you open the app. It only contacts GitHub, and sends nothing about you.",
+  "updateAvailable": "Version {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableBody": "Your browser will open the download page. Install the file for your device over the current app: your data stays.",
+  "updateDownload": "Download",
+  "upToDate": "You have the latest version ({version}).",
+  "@upToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "noRelease": "No release found. While the repository is private, the app can't see its releases.",
+  "checkFailed": "Couldn't check for updates. Check your internet connection and try again."
 }

@@ -12,6 +12,7 @@ import 'home_screen.dart';
 import 'lock_gate.dart';
 import '../l10n/app_localizations.dart';
 import '../services/language.dart';
+import '../services/update_checker.dart';
 import 'recurring_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -21,6 +22,7 @@ class AppShell extends StatefulWidget {
     required this.lock,
     required this.language,
     this.clock = DateTime.now,
+    this.updates,
   });
   final AppDatabase db;
   final LockController lock;
@@ -28,6 +30,9 @@ class AppShell extends StatefulWidget {
 
   /// Where "today" comes from; tests can pass a fixed date.
   final DateTime Function() clock;
+
+  /// The optional daily update check; null means the real one.
+  final UpdateChecker? updates;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -44,14 +49,39 @@ class _AppShellState extends State<AppShell> {
     // HOW:  check when the app opens and whenever it is resumed.
     // RESULT: no extra permission needed (no alarms, no background work),
     //         and the entries are there whenever you look.
-    _lifecycle = AppLifecycleListener(onResume: _generateDue);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _generateDue());
+    _lifecycle = AppLifecycleListener(onResume: _onOpen);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onOpen());
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
+
+  Future<void> _onOpen() async {
+    await _generateDue();
+    await _announceUpdate();
+  }
+
+  /// If you switched automatic checks on: at most once a day, a note with
+  /// a "Download" button when a newer version exists.
+  Future<void> _announceUpdate() async {
+    final update = await _updates.autoCheckIfDue();
+    if (update == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l.updateAvailable(update.version)),
+        duration: const Duration(seconds: 10),
+        action: SnackBarAction(
+          label: l.updateDownload,
+          onPressed: () => openReleasePage(update.pageUrl),
+        ),
+      ),
+    );
   }
 
   Future<void> _generateDue() async {

@@ -1253,6 +1253,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} · {percent} %'**
   String categoryWithPercent(String name, String percent);
+
+  /// No description provided for @updatesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updatesSection;
+
+  /// No description provided for @searchUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for updates'**
+  String get searchUpdates;
+
+  /// No description provided for @thisVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This version: {version}'**
+  String thisVersion(String version);
+
+  /// No description provided for @devBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'development build'**
+  String get devBuild;
+
+  /// No description provided for @autoUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get autoUpdates;
+
+  /// No description provided for @autoUpdatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, when you open the app. It only contacts GitHub, and sends nothing about you.'**
+  String get autoUpdatesSubtitle;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser will open the download page. Install the file for your device over the current app: your data stays.'**
+  String get updateAvailableBody;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownload;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version ({version}).'**
+  String upToDate(String version);
+
+  /// No description provided for @noRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'No release found. While the repository is private, the app can\'t see its releases.'**
+  String get noRelease;
+
+  /// No description provided for @checkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Check your internet connection and try again.'**
+  String get checkFailed;
 }
 
 class _AppLocalizationsDelegate
