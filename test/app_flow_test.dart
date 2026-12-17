@@ -29,7 +29,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('amountField')), '12,50');
     await tester.tap(find.text('Groceries'));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('saveButton')));
+    await tapSave(tester);
     await tester.pumpAndSettle();
 
     // Back on the home screen: the entry and the totals show 12,50 €.
@@ -55,7 +55,7 @@ void main() {
     await tester.tap(find.byKey(const Key('addButton')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('amountField')), '0');
-    await tester.tap(find.byKey(const Key('saveButton')));
+    await tapSave(tester);
     await tester.pumpAndSettle();
     expect(find.textContaining('Enter an amount'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -118,9 +118,7 @@ void main() {
     await tester.ensureVisible(find.text('Housing'));
     await tester.tap(find.text('Housing'));
     await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('saveRecurring')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('saveRecurring')));
+    await tapInForm(tester, const Key('saveRecurring'));
     await tester.pumpAndSettle();
 
     // The form closed and the list shows the new rule.
@@ -220,4 +218,30 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+}
+
+/// The form is a lazy list: scroll until Save exists, then tap it.
+Future<void> tapSave(WidgetTester tester) =>
+    tapInForm(tester, const Key('saveButton'));
+
+/// GOAL: tap a button at the bottom of a form that may be off-screen.
+/// HOW: the form is a ListView, which only builds rows near the screen,
+/// so drag its list up until the button exists, then scroll it fully in.
+/// RESULT: works however tall the form grows (e.g. the new date field).
+Future<void> tapInForm(WidgetTester tester, Key key) async {
+  final target = find.byKey(key);
+  // A focused text field keeps scrolling itself back into view, which
+  // would undo our scrolling; close the keyboard first, like a user would.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  final list = find.descendant(
+    of: find.byType(Form),
+    matching: find.byType(Scrollable),
+  );
+  await tester.dragUntilVisible(target, list.first, const Offset(0, -200));
+  // dragUntilVisible stops as soon as the button is built, which can leave
+  // it half below the screen edge; ensureVisible scrolls the rest.
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
 }

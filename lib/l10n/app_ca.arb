@@ -55,7 +55,6 @@
   "editRecurring": "Edita el periòdic",
   "newRecurring": "Nou periòdic",
   "repeats": "Es repeteix",
-  "firstDate": "Primera data: {date}",
   "scheduleFixed": "Fixa un cop afegits moviments",
   "recurringName": "Nom (p. ex. Lloguer, Netflix)",
   "spendingByCategory": "Despesa per categoria",
@@ -120,5 +119,7 @@
   "catOtherIncome": "Altres ingressos",
   "about": "Quant a",
   "licenses": "Llicències de codi obert",
-  "licensesSubtitle": "Gratuïta i de codi obert, amb llicència Apache 2.0."
+  "licensesSubtitle": "Gratuïta i de codi obert, amb llicència Apache 2.0.",
+  "dateLabel": "Data",
+  "firstDateLabel": "Primera data"
 }

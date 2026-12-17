@@ -149,14 +149,6 @@
   "editRecurring": "Edit recurring",
   "newRecurring": "New recurring",
   "repeats": "Repeats",
-  "firstDate": "First date: {date}",
-  "@firstDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "scheduleFixed": "Fixed once entries were added",
   "recurringName": "Name (e.g. Rent, Netflix)",
   "spendingByCategory": "Spending by category",
@@ -290,5 +282,7 @@
   "catOtherIncome": "Other income",
   "about": "About",
   "licenses": "Open-source licenses",
-  "licensesSubtitle": "Free and open source, under the Apache 2.0 license."
+  "licensesSubtitle": "Free and open source, under the Apache 2.0 license.",
+  "dateLabel": "Date",
+  "firstDateLabel": "First date"
 }

@@ -55,7 +55,6 @@
   "editRecurring": "Editar periódico",
   "newRecurring": "Nuevo periódico",
   "repeats": "Se repite",
-  "firstDate": "Primera fecha: {date}",
   "scheduleFixed": "Fija una vez añadidos movimientos",
   "recurringName": "Nombre (p. ej. Alquiler, Netflix)",
   "spendingByCategory": "Gasto por categoría",
@@ -120,5 +119,7 @@
   "catOtherIncome": "Otros ingresos",
   "about": "Acerca de",
   "licenses": "Licencias de código abierto",
-  "licensesSubtitle": "Gratuita y de código abierto, con licencia Apache 2.0."
+  "licensesSubtitle": "Gratuita y de código abierto, con licencia Apache 2.0.",
+  "dateLabel": "Fecha",
+  "firstDateLabel": "Primera fecha"
 }

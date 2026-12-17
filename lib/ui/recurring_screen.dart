@@ -259,13 +259,15 @@ class _RecurringFormState extends State<RecurringForm> {
                   ? null
                   : (f) => setState(() => _frequency = f!),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_repeat),
-              title: Text(l.firstDate(DateFormat.yMMMd().format(_start))),
-              subtitle: _scheduleLocked ? Text(l.scheduleFixed) : null,
+            const SizedBox(height: 16),
+            DateField(
+              key: const Key('startDateField'),
+              label: l.firstDateLabel,
+              value: DateFormat.yMMMEd().format(_start),
+              helper: _scheduleLocked ? l.scheduleFixed : null,
               onTap: _scheduleLocked ? null : _pickStart,
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _note,
               maxLength: 200,

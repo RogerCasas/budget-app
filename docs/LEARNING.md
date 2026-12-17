@@ -1110,6 +1110,37 @@ Windows, with three differences:
 "Phone language" also became "Device language", and the lock texts no
 longer mention a phone, since the app now runs on three kinds of device.
 
+## Feedback 1: a date field that looks like a field
+
+**What you saw.** In the recurring form, the start date was a `ListTile`: a
+line of text with an icon. Between two outlined text boxes it looked like a
+label, so nothing told you it could be tapped.
+
+**What changed.** A small shared widget, `DateField` in
+`lib/ui/form_fields.dart`, draws the date inside the same outlined box as the
+text fields (`InputDecorator` with `OutlineInputBorder`), with the label on
+the border ("Date", "First date") and a calendar icon on the right. Tapping
+anywhere in the box opens the date picker. When the date can't change (an
+existing recurring bill keeps its schedule) the box is greyed out and says
+why underneath. Both the entry form and the recurring form use it, so they
+look the same.
+
+**Why this way.**
+
+- *Reuse the look of the text fields* rather than invent a new control: you
+  already know an outlined box means "you can change this".
+- *`InputDecorator` instead of a read-only `TextFormField`*: a read-only text
+  field would still take keyboard focus and show a text cursor on desktop,
+  which feels wrong for something you pick from a calendar.
+- *Alternatives considered*: a button with the date as its text (looks like
+  an action, not a value), or an inline calendar (takes half the screen).
+
+**A test lesson.** The taller forms pushed the Save button below the edge of
+the 800×600 test screen. A `ListView` only builds the rows near the screen,
+so the tests now close the keyboard first (a focused text field keeps
+scrolling itself back into view), scroll the list until the button exists,
+then scroll it fully into view. See `tapInForm` in `test/app_flow_test.dart`.
+
 ---
 
 ## Glossary

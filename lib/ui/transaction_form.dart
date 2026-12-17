@@ -268,12 +268,14 @@ class _TransactionFormState extends State<TransactionForm> {
               onSelected: (id) => setState(() => _categoryId = id),
             ),
             const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_today),
-              title: Text(DateFormat.yMMMMEEEEd().format(_date)),
+            const SizedBox(height: 16),
+            DateField(
+              key: const Key('dateField'),
+              label: l.dateLabel,
+              value: DateFormat.yMMMMEEEEd().format(_date),
               onTap: _pickDate,
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _note,
               maxLength: 200,

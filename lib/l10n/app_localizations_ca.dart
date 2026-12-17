@@ -211,11 +211,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get repeats => 'Es repeteix';
 
   @override
-  String firstDate(String date) {
-    return 'Primera data: $date';
-  }
-
-  @override
   String get scheduleFixed => 'Fixa un cop afegits moviments';
 
   @override
@@ -435,4 +430,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get licensesSubtitle =>
       'Gratuïta i de codi obert, amb llicència Apache 2.0.';
+
+  @override
+  String get dateLabel => 'Data';
+
+  @override
+  String get firstDateLabel => 'Primera data';
 }

@@ -432,12 +432,6 @@ abstract class AppLocalizations {
   /// **'Repeats'**
   String get repeats;
 
-  /// No description provided for @firstDate.
-  ///
-  /// In en, this message translates to:
-  /// **'First date: {date}'**
-  String firstDate(String date);
-
   /// No description provided for @scheduleFixed.
   ///
   /// In en, this message translates to:
@@ -827,6 +821,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free and open source, under the Apache 2.0 license.'**
   String get licensesSubtitle;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @firstDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First date'**
+  String get firstDateLabel;
 }
 
 class _AppLocalizationsDelegate

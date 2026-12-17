@@ -210,11 +210,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get repeats => 'Se repite';
 
   @override
-  String firstDate(String date) {
-    return 'Primera fecha: $date';
-  }
-
-  @override
   String get scheduleFixed => 'Fija una vez añadidos movimientos';
 
   @override
@@ -434,4 +429,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get licensesSubtitle =>
       'Gratuita y de código abierto, con licencia Apache 2.0.';
+
+  @override
+  String get dateLabel => 'Fecha';
+
+  @override
+  String get firstDateLabel => 'Primera fecha';
 }
