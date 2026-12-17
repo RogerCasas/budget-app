@@ -31,6 +31,7 @@ Each step ends with something usable on the phone.
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
+| K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Before the next Flutter update |
 | A | Full security and privacy audit at every level, before v1.0.0 (extends step 6e) | Before going public |
 | – | Make the repository public for friends and family, as v1.0.0 | After the audit (A) |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After the repo is public and the app in daily use |
@@ -112,5 +113,7 @@ Planned together for the next round: F4, F5, F6, F7. Not started yet.
   repository public: a complete review of vulnerabilities, privacy and
   security at every level (app code, storage, sync network, dependencies,
   build and release pipeline, GitHub settings, Android and desktop
-  platform settings), with findings and fixes written down.
+  platform settings), with findings and fixes written down. Include item
+  K: check whether flutter_file_dialog (latest 3.3.6, Nov 2026) has
+  migrated to Built-in Kotlin, and otherwise replace it.
 
