@@ -268,7 +268,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get lockEnableFailed =>
-      'No s\'ha pogut activar el bloqueig. Configura primer una empremta o un bloqueig de pantalla a la configuració del mòbil.';
+      'No s\'ha pogut activar el bloqueig. Configura primer l\'empremta, la cara o un PIN en aquest dispositiu. (No disponible a Linux.)';
 
   @override
   String get backupSaved => 'Còpia desada.';
@@ -302,7 +302,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get appLockSubtitle =>
-      'Demana l\'empremta o el PIN del mòbil en obrir l\'app i després d\'1 minut en segon pla';
+      'Demana l\'empremta o el PIN del dispositiu en obrir l\'app i després d\'1 minut en segon pla';
 
   @override
   String get backupSection => 'Còpia de seguretat';
@@ -364,7 +364,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get language => 'Idioma';
 
   @override
-  String get languageSystem => 'Idioma del mòbil';
+  String get languageSystem => 'Idioma del dispositiu';
 
   @override
   String get errNotBackup => 'Aquest fitxer no és una còpia de Pressupost.';

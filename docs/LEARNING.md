@@ -726,7 +726,7 @@ for Catalan and Spanish.
 
 ### Switching instantly, without a restart
 
-1. Settings shows four choices: **Phone language** (the default), English,
+1. Settings shows four choices: **Device language** (the default), English,
    Español, Català. Language names are written in their own language, so
    someone who cannot read the current language can still find theirs.
 2. The choice goes to a small `LanguageController` (a `ChangeNotifier`,
@@ -737,7 +737,8 @@ for Catalan and Spanish.
 4. The choice is saved (secure storage key `language_v1`) and loaded on the
    next start. An unknown stored value is ignored instead of crashing.
 
-"Phone language" passes `locale: null`, so Flutter follows the phone's
+It was first called "Phone language"; with the laptop version it became
+"Device language" (Roger's catch). "Device language" passes `locale: null`, so Flutter follows the device's
 setting and falls back to English for any other language.
 
 *Why secure storage for something not secret?* It was already there for the
@@ -1005,6 +1006,110 @@ when the plugin is updated, the line can go.
 **Not tested here:** this repository's tests run on Linux, so the Windows
 build is only compiled by CI. Check it on your laptop with the zip.
 
+## Step 6c: pairing and the encrypted connection (the engine)
+
+This step builds and tests everything that happens *on the wire*: device
+identities, pairing, the encrypted connection and the sync conversation. The
+screens (QR code, "Sync now") and the INTERNET permission come in step 6d,
+so the app on your phone does not change yet. All of it is tested with real
+TLS connections between two databases on the same machine.
+
+### Theory: TLS, certificates and pinning
+
+**TLS** is the protocol behind the padlock in a browser. It does two jobs:
+it *encrypts* everything (nobody on the Wi-Fi can read it) and it
+*authenticates* the other side (you know who you are talking to). The
+second job uses **certificates**: a public key plus a name, signed.
+
+On the web, a certificate is trusted because a certificate authority
+(Let's Encrypt, DigiCert...) signed it. At home there is no authority, and
+we do not want one. Instead each device makes a **self-signed** certificate
+and we use **pinning**: each device remembers the exact certificate of the
+other, by its **fingerprint** (a SHA-256 hash of the certificate, 64 hex
+characters). A connection to anything else fails during the TLS handshake,
+before a single byte of data is read.
+
+We use **mutual TLS**: both sides show a certificate. The phone checks the
+laptop's fingerprint (`onBadCertificate` returns true only for the saved
+one), and the laptop's TLS server trusts exactly the certificates of paired
+devices (its trust list is built from them). A stranger's certificate is
+rejected by TLS itself, which the tests prove.
+
+*Why P-256 keys:* elliptic-curve keys are small and fast, and every TLS
+library supports P-256. *Why `basic_utils`:* Dart can *use* certificates but
+cannot *create* them; this pure-Dart package (built on PointyCastle) does
+that once per device. It is a new dependency, reviewed in SECURITY.md.
+
+### Pairing: how two devices come to trust each other
+
+The laptop opens a **pairing window** (2 minutes, one device) and shows a
+QR code: `budgetsync://pair?h=<address>&p=<port>&f=<fingerprint>&s=<secret>`.
+
+1. **QR (main way):** the phone connects *without* its own certificate (it
+   is not trusted yet) and accepts the laptop only if the certificate matches
+   `f`. Inside the encrypted connection it sends its certificate and the
+   one-time secret `s`. The laptop checks the secret (in constant time, so
+   timing reveals nothing), shows "Pair with Phone? Code 123456" and waits for
+   your OK.
+2. **Typed address (backup):** the phone connects to the address you typed
+   and accepts whatever certificate it gets, *for now*. Both devices compute
+   a 6-digit code from both fingerprints. If a stranger sat in the middle,
+   the two devices would see different certificates and different codes. You
+   compare the codes and confirm on both screens. Bluetooth pairing works
+   the same way ("numeric comparison").
+
+Afterwards each device stores the other's certificate in secure storage
+(`PeerStore`), not in the synced database: which devices *this* device trusts
+is its own decision. "Forget device" removes it, and the next connection
+fails.
+
+### The sync conversation
+
+Messages are JSON, each preceded by 4 bytes giving its length ("framing").
+Messages over 32 MB are refused, and every wait has a timeout, so a broken
+or hostile peer cannot exhaust memory or hang the app.
+
+1. Phone → laptop: "the newest stamp I have received from you is X".
+2. Laptop → phone: its changes newer than X, plus "the newest I have from
+   you is Y".
+3. The phone applies them (step 6a's merge rules) and sends its changes
+   newer than Y.
+4. The laptop applies them and answers "done". Both save the newest stamp
+   they received (the **cursor**), so the next sync sends only new changes.
+
+This works with any number of devices: each device keeps one cursor per
+partner, so your phone can sync with the laptop and with the Linux desktop.
+
+### Defences, and the tests that prove them
+
+| Defence | Test |
+|---|---|
+| A fake laptop (other fingerprint in the QR) fails the handshake | `a QR code with another fingerprint is refused` |
+| A wrong pairing secret is refused before you are asked anything | `a wrong secret is refused and nothing is asked` |
+| Pairing only works while the window is open | `pairing needs an open window` |
+| Saying "no" on the laptop pairs nothing on either side | `saying no on the laptop pairs nothing` |
+| An unpaired device cannot sync | `an unpaired device cannot sync` |
+| A forgotten device is refused | `a forgotten phone is no longer accepted` |
+| Only home addresses (10.x, 172.16-31.x, 192.168.x, local IPv6) | `only home addresses are allowed` |
+| A QR code is untrusted input and checked field by field | `QR text is checked before use` |
+
+---
+
+## Step 6c (side quest): the Linux desktop version
+
+You also use a Linux desktop, so CI now builds a Linux version too (a
+`.tar.gz`; unpack it and run `bundle/budget_app`). It is the same code as
+Windows, with three differences:
+
+| Part | Linux |
+|---|---|
+| Database key | Your desktop's keyring (GNOME Keyring or KWallet, through libsecret). Without a keyring the app does not start: it never stores the key unprotected |
+| App lock | Not available: `local_auth` has no Linux version. The switch explains it. A separate app password could cover this later |
+| Blocking screenshots | Not possible: Linux desktops (X11, Wayland) offer apps no such switch |
+
+"Phone language" also became "Device language", and the lock texts no
+longer mention a phone, since the app now runs on three kinds of device.
+
 ---
 
 ## Glossary
@@ -1045,3 +1150,9 @@ build is only compiled by CI. Check it on your laptop with the zip.
   newest stamp.
 - **Federated plugin:** a Flutter plugin split into one package per
   platform (android, windows...), all behind one Dart API.
+- **TLS:** the encryption protocol behind HTTPS; it encrypts and checks
+  who is on the other end.
+- **Certificate pinning:** trusting one exact certificate (by fingerprint)
+  instead of a certificate authority.
+- **Mutual TLS:** both sides of the connection show a certificate.
+- **Framing:** cutting a byte stream into messages (here: length + JSON).

@@ -1,6 +1,6 @@
 # Budget
 
-A free, private budget and expense tracker for Android and Windows, built with Flutter.
+A free, private budget and expense tracker for Android, Windows and Linux, built with Flutter.
 
 - **Private by design:** your data stays on your phone, in an encrypted
   database. The app has no internet permission, no ads, no tracking, no account.
@@ -37,6 +37,16 @@ these builds as test builds.
 
 Receipt scanning is phone-only. Your data stays on the laptop, encrypted,
 until sync arrives (see the roadmap).
+
+## Install on Linux (desktop)
+
+1. Download the `budget-app-linux` artifact from the latest successful CI
+   run and unpack it: `tar -xzf budget-app-linux.tar.gz`.
+2. Run `bundle/budget_app`. It needs GTK 3 and a keyring (GNOME Keyring or
+   KWallet), which most desktops already have.
+
+On Linux there is no app lock and no screenshot blocking (the system offers
+neither); everything else works as on Windows.
 
 ## Develop
 

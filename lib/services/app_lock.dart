@@ -16,7 +16,15 @@ class Authenticator {
   final _auth = LocalAuthentication();
 
   /// True if the phone has a screen lock (fingerprint, PIN, pattern...).
-  Future<bool> isSupported() => _auth.isDeviceSupported();
+  /// Always false on Linux: local_auth has no Linux version, so there is
+  /// nothing to ask (the call would throw).
+  Future<bool> isSupported() async {
+    try {
+      return await _auth.isDeviceSupported();
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// Shows the system dialog. True only if the user proved it is them.
   Future<bool> authenticate(String reason) async {
