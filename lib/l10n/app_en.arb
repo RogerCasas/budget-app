@@ -278,6 +278,18 @@
   "catLeisure": "Leisure",
   "catEducation": "Education",
   "catInvestment": "Investment",
+  "backToTop": "Back to top",
+  "amountPreview": "{percent} % of this month's income ({income})",
+  "@amountPreview": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
   "catSport": "Sport",
   "categoriesTile": "Categories",
   "categoriesTileSubtitle": "Choose which categories to show",

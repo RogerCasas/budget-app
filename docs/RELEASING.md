@@ -51,8 +51,8 @@ keyPassword=...
 2. On GitHub: **Actions › Release › Run workflow**, branch `main`, and type
    the version, for example `0.2.0` (major.minor.patch, digits only).
 3. About 20 minutes later the version appears under **Releases**, with:
-   - `budget.apk` for Android,
-   - `budget-windows.zip` and `budget-linux.tar.gz`,
+   - `budget-<version>.apk` for Android,
+   - `budget-<version>-windows.zip` and `budget-<version>-linux.tar.gz`,
    - `SHA256SUMS.txt`, to check a download wasn't changed
      (`sha256sum -c SHA256SUMS.txt`).
 

@@ -27,11 +27,11 @@ Each step ends with something usable on the phone.
 | F6 | Feedback: an "Investment" category (icon: a stack of coins); decide whether "Sport" gets its own category or stays under Leisure | In review |
 | F6+ | Feedback: a "Sport" category, and a switch per category in Settings › Categories to hide the ones you don't use | In review |
 | F7 | Feedback: inside each day of the list, income first, then expenses, each from the largest amount to the smallest | In review |
-| F8 | Feedback: with the phone keyboard open, the budget form's "Add" button covers the "X € this month, of Y €" line | Next |
-| F9 | Feedback: choosing "% of income" in the budget form makes the % jump up | Next |
-| F10 | Feedback: release files carry the version in their name (budget-0.4.1.apk), while keeping a fixed-name link for the README | Next |
-| F11 | Feedback: a fixed-amount budget also shows what % of the month's income it is (the % tab already shows the amount) | Next |
-| F12 | Feedback: a small "back to top" button in Movements; find the place where it is least in the way | Next |
+| F8 | Feedback: with the phone keyboard open, the budget form's "Add" button covers the "X € this month, of Y €" line | In review |
+| F9 | Feedback: choosing "% of income" in the budget form makes the % jump up | In review |
+| F10 | Feedback: release files carry the version in their name (budget-0.4.1.apk), while keeping a fixed-name link for the README | In review |
+| F11 | Feedback: a fixed-amount budget also shows what % of the month's income it is (the % tab already shows the amount) | In review |
+| F12 | Feedback: a small "back to top" button in Movements; find the place where it is least in the way | In review |
 | F13 | Feedback: the top bar turns green when the list scrolls under it. This is Material 3's "scrolled under" effect, by design; decide to keep, soften or turn off | To decide |
 | F14 | Feedback: Settings only reachable from Movements; consider a settings button on every tab | To decide |
 | F15 | Feedback: swipe left/right to change tab; check for conflicts (charts touch, forms) | To decide |

@@ -1565,6 +1565,41 @@ dragging items into your own order, which needs a stored position per item
 (a schema change and a synced field); and remembering the choice after the
 app closes.
 
+## Feedback round 3 (F8 to F16)
+
+**F8, the budget dialog and the keyboard.** A dialog is sized to fit the
+screen; when the keyboard opens there is less room and the buttons ended
+up on top of the preview line. `AlertDialog(scrollable: true)` lets the
+content scroll instead.
+
+**F9, the jumping %.** The number is drawn large (`headlineMedium`) but
+the `%` and `€` signs used the small default size, so they looked out of
+place. `suffixStyle` now uses the same size.
+
+**F10, versions in file names.** Release files are now
+`budget-0.4.2.apk`, `budget-0.4.2-windows.zip`... The price: GitHub's
+"latest/download/<file>" links need a fixed name, so the README now links
+to the latest release page instead. Keeping both would mean uploading
+every file twice (the APK is over 100 MB). The update check looks for
+`budget-<version>.apk` (and the old `budget.apk`).
+
+**F11, the % for a fixed amount.** The amount tab now shows the same
+live line as the % tab, the other way round: "8 % of this month's
+income". It is computed in hundredths of a percent, like stored
+percentages, so it rounds the same way.
+
+**F12, back to top.** A small button above "Add" appears once you have
+scrolled down. Alternatives: in the top bar (far from the thumb) or
+tapping the tab again (hidden, nobody finds it). The scroll listener only
+rebuilds the screen when the button should appear or disappear, not on
+every pixel.
+
+**F16, receipts.** A real Lidl receipt prints "Desc. total en compra"
+with the discount (2,04) on the next row; the word "total" made the app
+propose 2,04 € instead of 17,92 €. Discount words (`desc`, `dto`,
+`descompte`) now mark a row as "not the total". The test uses the rows of
+the real receipt.
+
 ---
 
 ## Glossary

@@ -416,6 +416,14 @@ class AppLocalizationsCa extends AppLocalizations {
   String get catInvestment => 'Inversió';
 
   @override
+  String get backToTop => 'Torna a dalt';
+
+  @override
+  String amountPreview(String percent, String income) {
+    return '$percent % dels ingressos d\'aquest mes ($income)';
+  }
+
+  @override
   String get catSport => 'Esport';
 
   @override

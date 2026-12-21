@@ -32,6 +32,30 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
+  // GOAL: a small "back to top" button once you have scrolled down (F12).
+  // HOW:  listen to the list's scroll position and only rebuild when it
+  //       crosses the threshold (not on every pixel). The button sits just
+  //       above "Add", in the corner the thumb already reaches, and covers
+  //       nothing while you are at the top.
+  // RESULT: one tap scrolls smoothly back to the first entries.
+  final _scroll = ScrollController();
+  bool _showTop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final show = _scroll.offset > 400;
+      if (show != _showTop) setState(() => _showTop = show);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   void _shiftMonth(int delta) =>
       setState(() => _month = DateTime(_month.year, _month.month + delta));
 
@@ -87,16 +111,41 @@ class _HomeScreenState extends State<HomeScreen> {
           _TotalsCard(db: widget.db, month: _month),
           _BudgetAlerts(db: widget.db, month: _month),
           Expanded(
-            child: _MonthList(db: widget.db, month: _month, onTap: _openForm),
+            child: _MonthList(
+              db: widget.db,
+              month: _month,
+              onTap: _openForm,
+              scroll: _scroll,
+            ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('addButton'),
-        heroTag: 'addEntry', // each tab's button needs its own tag
-        onPressed: _openForm,
-        icon: const Icon(Icons.add),
-        label: Text(l.add),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (_showTop) ...[
+            FloatingActionButton.small(
+              key: const Key('backToTop'),
+              heroTag: 'backToTop',
+              tooltip: l.backToTop,
+              onPressed: () => _scroll.animateTo(
+                0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              ),
+              child: const Icon(Icons.keyboard_arrow_up),
+            ),
+            const SizedBox(height: 12),
+          ],
+          FloatingActionButton.extended(
+            key: const Key('addButton'),
+            heroTag: 'addEntry', // each tab's button needs its own tag
+            onPressed: _openForm,
+            icon: const Icon(Icons.add),
+            label: Text(l.add),
+          ),
+        ],
       ),
     );
   }
@@ -199,10 +248,12 @@ class _MonthList extends StatelessWidget {
     required this.db,
     required this.month,
     required this.onTap,
+    required this.scroll,
   });
   final AppDatabase db;
   final DateTime month;
   final void Function(Transaction) onTap;
+  final ScrollController scroll;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +291,7 @@ class _MonthList extends StatelessWidget {
           items.add(_EntryTile(row: r, onTap: () => onTap(r.transaction)));
         }
         items.add(const SizedBox(height: 88)); // room for the "+" button
-        return ListView(children: items);
+        return ListView(controller: scroll, children: items);
       },
     );
   }

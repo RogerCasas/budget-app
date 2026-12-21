@@ -15,22 +15,25 @@ Status: early development (step 6 of the [roadmap](docs/ROADMAP.md)).
 
 ## Download
 
-These links always point to the newest release
-([all releases](https://github.com/RogerCasas/budget-app/releases)):
+Open the **[latest release](https://github.com/RogerCasas/budget-app/releases/latest)**
+and pick your file (the version is in its name, e.g. `budget-0.4.2.apk`):
 
-| Device | Download |
+| Device | File |
 |---|---|
-| Android phone (Android 9 or newer) | [budget.apk](https://github.com/RogerCasas/budget-app/releases/latest/download/budget.apk) |
-| Windows laptop | [budget-windows.zip](https://github.com/RogerCasas/budget-app/releases/latest/download/budget-windows.zip) |
-| Linux desktop | [budget-linux.tar.gz](https://github.com/RogerCasas/budget-app/releases/latest/download/budget-linux.tar.gz) |
-| Checksums | [SHA256SUMS.txt](https://github.com/RogerCasas/budget-app/releases/latest/download/SHA256SUMS.txt) |
+| Android phone (Android 9 or newer) | `budget-<version>.apk` |
+| Windows laptop | `budget-<version>-windows.zip` |
+| Linux desktop | `budget-<version>-linux.tar.gz` |
+| Checksums | `SHA256SUMS.txt` |
+
+On the phone, Settings › Updates › *Search for updates* finds and opens
+the right APK for you.
 
 While the repository is private, the links only work when you are signed in
 to GitHub with access to it.
 
 ## Install on your Android phone (Android 9 or newer)
 
-1. Download `budget.apk` (above) on the phone.
+1. Download `budget-<version>.apk` (above) on the phone.
 2. Open it. Android will ask you to allow installing apps from that source
    (your browser or file manager). Allow it once, install, and then you can
    turn that permission off again.
@@ -45,7 +48,7 @@ release used throwaway keys: back up, uninstall, install, restore once.)
 
 ## Install on Windows (laptop)
 
-1. Download `budget-windows.zip` (above).
+1. Download `budget-<version>-windows.zip` (above).
 2. Unzip it into a folder you keep (for example `Documents\Budget`) and run
    `budget_app.exe`. To update, unzip the new version over the same folder:
    your data is stored elsewhere and stays.
@@ -59,8 +62,8 @@ networks** only (your home Wi-Fi), not public ones.
 
 ## Install on Linux (desktop)
 
-1. Download `budget-linux.tar.gz` (above) and unpack it:
-   `tar -xzf budget-linux.tar.gz`.
+1. Download `budget-<version>-linux.tar.gz` (above) and unpack it:
+   `tar -xzf budget-<version>-linux.tar.gz`.
 2. Run `bundle/budget_app`. It needs GTK 3 and a keyring (GNOME Keyring or
    KWallet), which most desktops already have.
 

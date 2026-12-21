@@ -115,6 +115,8 @@
   "catLeisure": "Ocio",
   "catEducation": "Formación",
   "catInvestment": "Inversión",
+  "backToTop": "Volver arriba",
+  "amountPreview": "{percent} % de los ingresos de este mes ({income})",
   "catSport": "Deporte",
   "categoriesTile": "Categorías",
   "categoriesTileSubtitle": "Elige qué categorías mostrar",

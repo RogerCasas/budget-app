@@ -792,6 +792,18 @@ abstract class AppLocalizations {
   /// **'Investment'**
   String get catInvestment;
 
+  /// No description provided for @backToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get backToTop;
+
+  /// No description provided for @amountPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % of this month\'s income ({income})'**
+  String amountPreview(String percent, String income);
+
   /// No description provided for @catSport.
   ///
   /// In en, this message translates to:
