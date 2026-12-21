@@ -91,7 +91,9 @@ final _totalKeywords = [
 /// Rows that contain "total" but are not the amount paid.
 final _notTheTotal = RegExp(
   r'subtotal|sub-total|base\s*imp|iva|i\.v\.a|tax|cuota|descuento|ahorro|'
-  r'cambio|entregado|efectivo\s*entregado|total\s*art|art[ií]culos|unidades',
+  r'cambio|entregado|efectivo\s*entregado|total\s*art|art[ií]culos|unidades|'
+  // "Desc. total en compra 2,04" (Lidl): the discount, not the total.
+  r'\bdesc\b|\bdto\b|descompte|estalvi',
   caseSensitive: false,
 );
 

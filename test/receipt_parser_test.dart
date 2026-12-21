@@ -127,4 +127,45 @@ void main() {
       expect(r, ['A', 'B']);
     });
   });
+
+  // Rows as OCR reads two real receipts from December 2026.
+  test('Lidl: the discount line is not the total', () {
+    final rows = [
+      'LIDL',
+      'LIDL SUPERMERCADOS S.A.U.',
+      'Crta. Sta Creu de Calafell, 111',
+      'NATXOS 0,85 B',
+      'ESTRELLA DAMM 10,32 C',
+      'Desc. -2,04',
+      'Total 17,92',
+      'ENTREGA 17,92',
+      'VENTA MasterCard',
+      '19/12/2026 17:12:15',
+      'IMP.: 17,92 EUR',
+      'Suma 2,32 15,60 17,92',
+      'Desc. total en compra',
+      '2,04EUR',
+    ];
+    final g = parseReceipt(rows, today: DateTime(2026, 12, 21));
+    expect(g.totalCents, 1792);
+    expect(g.date, DateTime(2026, 12, 19));
+  });
+
+  test('Espucarn: total with a dot and a euro sign', () {
+    final rows = [
+      'espucarn',
+      'DATOS FISCALES CENTRO DE VENTA',
+      'FECHA: 19/12/26 Hora: 17:20',
+      'NACHOS ZANUY C/SAL 200G 1 1.60 1.60',
+      'SUBTOTAL: 1.60',
+      'TOTAL A PAGAR: ( 1) 1.60€',
+      'TARJETA: 1.60',
+      'BASE IMP. % IVA % REC IMP.IVA IMP.REC TOTAL',
+      '1.45 10% 0% 0.15 0.00 1.60',
+      'OFERTAS DEL 23/11/26 AL 03/01/27',
+    ];
+    final g = parseReceipt(rows, today: DateTime(2026, 12, 21));
+    expect(g.totalCents, 160);
+    expect(g.date, DateTime(2026, 12, 19));
+  });
 }
