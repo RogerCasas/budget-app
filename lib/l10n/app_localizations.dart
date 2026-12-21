@@ -1179,7 +1179,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t reach {name}. Open the Sync screen on it and check that both are on the same Wi-Fi.'**
+  /// **'Couldn\'t reach {name}. Open the app on it (with automatic sync on) or its Sync screen, and check that both are on the same Wi-Fi.'**
   String syncUnreachable(String name);
 
   /// No description provided for @syncFailed.
@@ -1415,6 +1415,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t check for updates. Check your internet connection and try again.'**
   String get checkFailed;
+
+  /// No description provided for @syncAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic sync'**
+  String get syncAutoTitle;
+
+  /// No description provided for @syncAutoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'While the app is open: syncs when you open it, a few seconds after each change, and every 15 minutes. The computer\'s app must be open too.'**
+  String get syncAutoPhone;
+
+  /// No description provided for @syncAutoComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'While the app is open, even minimised, your phone can sync with this computer without opening this screen'**
+  String get syncAutoComputer;
+
+  /// No description provided for @syncAllSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'With every paired computer, now'**
+  String get syncAllSubtitle;
+
+  /// No description provided for @syncAllNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired computer yet. Pair one in Sync with your devices.'**
+  String get syncAllNone;
+
+  /// No description provided for @syncAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced: {count} changes received'**
+  String syncAllDone(int count);
 }
 
 class _AppLocalizationsDelegate

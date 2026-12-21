@@ -641,7 +641,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String syncUnreachable(String name) {
-    return 'No se ha podido conectar con $name. Abre en él la pantalla de sincronización y comprueba que ambos estáis en la misma wifi.';
+    return 'No se ha podido conectar con $name. Abre en él la app (con la sincronización automática activada) o su pantalla de sincronización, y comprueba que ambos estáis en la misma wifi.';
   }
 
   @override
@@ -796,4 +796,27 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get checkFailed =>
       'No se han podido buscar actualizaciones. Comprueba la conexión a internet y vuelve a intentarlo.';
+
+  @override
+  String get syncAutoTitle => 'Sincronización automática';
+
+  @override
+  String get syncAutoPhone =>
+      'Con la app abierta: sincroniza al abrirla, unos segundos después de cada cambio y cada 15 minutos. La app del ordenador también debe estar abierta.';
+
+  @override
+  String get syncAutoComputer =>
+      'Con la app abierta, aunque esté minimizada, tu móvil puede sincronizar con este ordenador sin abrir esta pantalla';
+
+  @override
+  String get syncAllSubtitle => 'Con todos los ordenadores emparejados, ahora';
+
+  @override
+  String get syncAllNone =>
+      'Aún no hay ningún ordenador emparejado. Empareja uno en Sincronizar con tus dispositivos.';
+
+  @override
+  String syncAllDone(int count) {
+    return 'Sincronizado: $count cambios recibidos';
+  }
 }

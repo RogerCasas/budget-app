@@ -1691,6 +1691,69 @@ you want, not its company.
 
 ---
 
+## Automatic sync (6f)
+
+**The goal.** Phone and computer should stay in step without pressing
+"Sync now", even if you only open the app for ten minutes a day.
+
+**Decision 1: only while the app is open, never in the background.**
+A background sync would need Android's WorkManager (a scheduled job)
+and, worse, the encrypted database opened while the phone is locked,
+without your fingerprint. That breaks the rule that your data is only
+opened after you unlock the app. You chose "while the app is open".
+
+**Decision 2: sync after each change, not on a timer you choose.** The
+first plan was an interval (every 15 min, 1 h, 6 h, a day). You pointed
+out that someone who opens the app for ten minutes may never reach the
+next interval. So the phone now syncs:
+
+- when the app opens or comes back to the front,
+- about 5 seconds after you save something (each new save restarts
+  the wait, so typing five entries sends one sync, not five). This is
+  called **debouncing**,
+- and every 15 minutes while it stays open, to fetch changes made on
+  the computer (those don't wake the phone).
+
+The setting became a simple on/off switch. Traffic is tiny: each sync
+sends only the rows changed since the last one (the "cursor" from step
+6a), usually a few kilobytes, over the home Wi-Fi only.
+
+**How a change is noticed.** drift (the database library) offers
+`tableUpdates()`, a stream that fires whenever any table changes. The
+catch: the rows a sync *receives* are also changes, so they fire the
+stream too. A first version ignored changes for one second after each
+sync; the test "a change on the phone reaches the laptop" caught that
+a save made right after opening the app was then lost until the next
+15-minute tick. The final version always reacts: a received change
+causes exactly one extra sync, which finds nothing new, writes
+nothing, and the chain stops. A test checks that it settles.
+
+**The computer side.** A computer never starts a sync; it waits. Before,
+it only waited while the Sync screen was open. Now, with the switch on
+and at least one paired device, the app starts the same encrypted
+server when it opens, even minimised. Two rules keep it safe:
+
+- that server refuses every pairing request (`confirmPairing` always
+  says no), so only devices already paired get in; pairing still
+  needs the Sync screen and your OK;
+- only one program can listen on a port, so the Sync screen asks the
+  automatic server to step aside while it is open (`pauseHost`) and
+  hands the port back when it closes (`resumeHost`).
+
+**Failures are quiet.** A laptop that is off or on another Wi-Fi is
+normal, so automatic syncs don't show errors. Nothing is lost: changes
+are tracked, so the next successful sync sends them all. The new
+one-tap "Sync now" row in Settings syncs with every paired computer
+even when the switch is off, and does say who couldn't be reached.
+
+**Alternatives considered.** A background job (rejected, see above);
+syncing on every single save with no wait (more connections for the
+same result); a push from the computer to the phone (the phone would
+have to listen on the network, which means more exposure on the device
+you carry around).
+
+---
+
 ## Glossary
 
 - **APK:** the Android app package file.

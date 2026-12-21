@@ -3,6 +3,7 @@
 
 import 'package:budget_app/services/app_lock.dart';
 import 'package:budget_app/services/language.dart';
+import 'package:budget_app/sync/auto_sync.dart';
 import 'package:budget_app/ui/lock_gate.dart';
 
 class FakeAuthenticator extends Authenticator {
@@ -53,3 +54,13 @@ class MemoryLanguageSettings extends LanguageSettings {
 /// A language controller for tests. 'system' follows the test locale (en_US).
 LanguageController testLanguage([String saved = 'system']) =>
     LanguageController(MemoryLanguageSettings(saved));
+
+/// The on/off switch without secure storage.
+class MemoryAutoSyncSettings extends AutoSyncSettings {
+  MemoryAutoSyncSettings({this.on = true});
+  bool on;
+  @override
+  Future<bool> isOn() async => on;
+  @override
+  Future<void> setOn(bool value) async => on = value;
+}

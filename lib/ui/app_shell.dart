@@ -3,6 +3,8 @@
 // It is also where due recurring bills are turned into entries, at start-up
 // and each time the app comes back to the foreground.
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
@@ -13,6 +15,7 @@ import 'lock_gate.dart';
 import '../l10n/app_localizations.dart';
 import '../services/language.dart';
 import '../services/update_checker.dart';
+import '../sync/auto_sync.dart';
 import 'recurring_screen.dart';
 import 'settings_screen.dart';
 
@@ -24,6 +27,7 @@ class AppShell extends StatefulWidget {
     required this.language,
     this.clock = DateTime.now,
     this.updates,
+    this.autoSync,
   });
   final AppDatabase db;
   final LockController lock;
@@ -34,6 +38,9 @@ class AppShell extends StatefulWidget {
 
   /// The optional daily update check; null means the real one.
   final UpdateChecker? updates;
+
+  /// Automatic sync (6f); null means the real one.
+  final AutoSync? autoSync;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -57,15 +64,44 @@ class _AppShellState extends State<AppShell> {
     // HOW:  check when the app opens and whenever it is resumed.
     // RESULT: no extra permission needed (no alarms, no background work),
     //         and the entries are there whenever you look.
-    _lifecycle = AppLifecycleListener(onResume: _onOpen);
+    _lifecycle = AppLifecycleListener(onResume: _onOpen, onHide: _onHide);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onOpen());
+    AutoSync.current = _auto;
   }
 
   @override
   void dispose() {
+    _syncTimer?.cancel();
+    if (AutoSync.current == _auto) AutoSync.current = null;
+    _auto.dispose();
     _pages.dispose();
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  late final AutoSync _auto = widget.autoSync ?? AutoSync(db: widget.db);
+  Timer? _syncTimer;
+
+  // GOAL: automatic sync while the app is open (6f), with no background
+  //       service and no new permission.
+  // HOW:  when the app opens or comes back: the computer starts listening
+  //       (if switched on) and the phone syncs, then again a few seconds
+  //       after each change and every 15 minutes while it stays open.
+  //       The phone stops all that when the app goes to the background.
+  // RESULT: phone and computer stay in step without pressing "Sync now".
+  Future<void> _startAutoSync() async {
+    await _auto.onOpen();
+    if (!mounted || _auto.setup.canHost) return;
+    _syncTimer?.cancel();
+    _syncTimer = Timer.periodic(autoSyncTick, (_) => _auto.syncNow());
+  }
+
+  void _onHide() {
+    // Phones stop ticking in the background. The computer keeps listening
+    // while minimised: that is the point of automatic sync there.
+    _syncTimer?.cancel();
+    _syncTimer = null;
+    _auto.onHide();
   }
 
   late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
@@ -74,6 +110,7 @@ class _AppShellState extends State<AppShell> {
     await widget.db.ensureStarterCategories();
     await _generateDue();
     await _announceUpdate();
+    await _startAutoSync();
   }
 
   /// If you switched automatic checks on: at most once a day, a note with

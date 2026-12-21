@@ -641,7 +641,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String syncUnreachable(String name) {
-    return 'No s\'ha pogut connectar amb $name. Obre-hi la pantalla de sincronització i comprova que tots dos són a la mateixa wifi.';
+    return 'No s\'ha pogut connectar amb $name. Obre-hi l\'app (amb la sincronització automàtica activada) o la seva pantalla de sincronització, i comprova que tots dos són a la mateixa wifi.';
   }
 
   @override
@@ -794,4 +794,27 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get checkFailed =>
       'No s\'han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar.';
+
+  @override
+  String get syncAutoTitle => 'Sincronització automàtica';
+
+  @override
+  String get syncAutoPhone =>
+      'Amb l\'app oberta: sincronitza en obrir-la, uns segons després de cada canvi i cada 15 minuts. L\'app de l\'ordinador també ha d\'estar oberta.';
+
+  @override
+  String get syncAutoComputer =>
+      'Amb l\'app oberta, encara que estigui minimitzada, el mòbil pot sincronitzar amb aquest ordinador sense obrir aquesta pantalla';
+
+  @override
+  String get syncAllSubtitle => 'Amb tots els ordinadors aparellats, ara';
+
+  @override
+  String get syncAllNone =>
+      'Encara no hi ha cap ordinador aparellat. Aparella\'n un a Sincronitza amb els teus dispositius.';
+
+  @override
+  String syncAllDone(int count) {
+    return 'Sincronitzat: $count canvis rebuts';
+  }
 }

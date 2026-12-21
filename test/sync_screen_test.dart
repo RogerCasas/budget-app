@@ -4,6 +4,7 @@
 
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/l10n/app_localizations.dart';
+import 'package:budget_app/sync/auto_sync.dart';
 import 'package:budget_app/sync/identity.dart';
 import 'package:budget_app/sync/peers.dart';
 import 'package:budget_app/sync/sync_setup.dart';
@@ -13,6 +14,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -137,6 +140,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Laptop'), findsNothing);
     expect(peers.peers, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the automatic sync switch saves the choice', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final setup = setupFor(phoneId, MemoryPeerStore(), host: false);
+    final settings = MemoryAutoSyncSettings(on: false);
+    AutoSync.current = AutoSync(db: db, setup: setup, settings: settings);
+    addTearDown(() => AutoSync.current = null);
+
+    await tester.pumpWidget(app(db, setup));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.byKey(const Key('autoSync')), 100);
+    expect(find.text('Automatic sync'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('autoSync')));
+    await settle(tester);
+    expect(settings.on, isTrue);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
