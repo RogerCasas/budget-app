@@ -45,6 +45,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # The runner's disk is too small for the Flutter/Gradle build plus an
+      # emulator image (first run: "No space left on device"). Remove big
+      # preinstalled tools this job never uses (.NET, Haskell, CodeQL...).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
+            /usr/local/lib/node_modules /usr/share/swift
+          df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -62,7 +71,13 @@ jobs:
       # only the entry point differs. Signed with the debug key: this APK
       # is thrown away after the check and never published.
       - name: Build the self-check release APK
-        run: flutter build apk --release -t device_checks/ocr_selfcheck.dart
+        run: |
+          flutter build apk --release -t device_checks/ocr_selfcheck.dart
+          # Keep only the APK; the build's intermediate files are gigabytes
+          # the emulator needs.
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/selfcheck.apk"
+          rm -rf build android/.gradle ~/.gradle/caches/transforms-* ~/.gradle/daemon
+          df -h /
       # GitHub's Linux runners can run emulators fast once KVM is enabled.
       - name: Enable KVM
         run: |
@@ -76,4 +91,4 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: ./scripts/device_selfcheck.sh
+          script: ./scripts/device_selfcheck.sh "$RUNNER_TEMP/selfcheck.apk"

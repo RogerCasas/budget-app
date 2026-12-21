@@ -4,7 +4,7 @@
 # Fails unless the app logs "BUDGET_SELFCHECK OK" within 3 minutes.
 set -euo pipefail
 
-APK=build/app/outputs/flutter-apk/app-release.apk
+APK=${1:-build/app/outputs/flutter-apk/app-release.apk}
 APP=io.github.rogercasas.budget_app
 
 adb install -r "$APK"
