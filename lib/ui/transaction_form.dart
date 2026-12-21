@@ -311,7 +311,20 @@ class _TransactionFormState extends State<TransactionForm> {
 String scanErrorCode(Object e) {
   if (e is PlatformException) {
     final code = e.code.replaceAll(RegExp(r'[^A-Za-z0-9_\-]'), '');
-    return 'PlatformException: ${code.length > 40 ? code.substring(0, 40) : code}';
+    final short = code.length > 40 ? code.substring(0, 40) : code;
+    // Code "error" is Flutter's generic one for a crash inside the plugin,
+    // which says nothing; then add the start of the Java error text. File
+    // paths are cut out, and the text is limited to letters, digits and
+    // simple punctuation, so no personal data can slip through.
+    final message = e.message ?? '';
+    if (short != 'error' || message.isEmpty) return 'PlatformException: $short';
+    final safe = message
+        .split('\n')
+        .first
+        .replaceAll(RegExp(r'\S*/\S*'), '…')
+        .replaceAll(RegExp(r'[^A-Za-z0-9 .,:_\-()…]'), '');
+    final clipped = safe.length > 90 ? '${safe.substring(0, 90)}…' : safe;
+    return 'PlatformException: error: $clipped';
   }
   return e.runtimeType.toString();
 }
