@@ -1679,6 +1679,16 @@ tests the real thing.
 the scanner and parser, dependencies, the check itself), because an
 emulator adds several minutes.
 
+## F17: the shop name behind a logo
+
+On the Lidl receipt, OCR read the printed logo as "Lgdl", and the app took
+the first name-like row. Now, when that first row is one short word and
+a company line with a legal form follows ("LIDL SUPERMERCADOS S.A.U."),
+the app uses the company line instead, minus the legal form and words
+that describe the business ("supermercados"): "Lidl". A long first row
+("Bar La Plaza") still wins, because a shop's own name is usually what
+you want, not its company.
+
 ---
 
 ## Glossary

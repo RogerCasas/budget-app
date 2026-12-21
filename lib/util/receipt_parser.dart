@@ -194,21 +194,62 @@ final _addressWord = RegExp(
   caseSensitive: false,
 );
 
-/// The shop name is usually the first line with real words at the top.
-/// We skip lines that are mostly digits, addresses, tax ids or greetings,
-/// and only look at the first 5 rows.
-String? findMerchant(List<String> rows) {
-  for (final row in rows.take(5)) {
-    final text = row.trim();
-    final letters = RegExp(r'[A-Za-zÀ-ÿ]').allMatches(text).length;
-    if (letters < 3 || letters < text.length / 2) continue;
-    if (_notAName.hasMatch(text)) continue;
-    if (_addressWord.hasMatch(text) && RegExp(r'\d').hasMatch(text)) continue;
-    final clean = text.replaceAll(RegExp(r'\s+'), ' ');
-    final name = clean.length > 40 ? clean.substring(0, 40) : clean;
-    return _titleCase(name);
+/// A company's legal form at the end of its name: S.A., S.L., S.A.U....
+final _legalForm = RegExp(
+  r'\s+(s\.?\s?a\.?\s?u\.?|s\.?\s?l\.?\s?u\.?|s\.?\s?a\.?|s\.?\s?l\.?)\s*$',
+  caseSensitive: false,
+);
+
+/// Words that describe the business, not its name ("LIDL SUPERMERCADOS").
+final _businessWords = RegExp(
+  r'\b(supermercados?|supermercats?|hipermercados?|distribuci[oó]n|'
+  r'alimentaci[oó]n?|grupo|espa[nñ]a)\b',
+  caseSensitive: false,
+);
+
+/// True for a row that can be a shop name: mostly letters, not an
+/// address, tax id or greeting.
+bool _looksLikeName(String text) {
+  final letters = RegExp(r'[A-Za-zÀ-ÿ]').allMatches(text).length;
+  if (letters < 3 || letters < text.length / 2) return false;
+  if (_notAName.hasMatch(text)) return false;
+  if (_addressWord.hasMatch(text) && RegExp(r'\d').hasMatch(text)) {
+    return false;
   }
-  return null;
+  return true;
+}
+
+// GOAL: the shop's name, from the top of the receipt.
+// HOW:  the first row that looks like a name, within the first 5 rows.
+//       Exception (feedback F17): a printed logo often comes first and OCR
+//       reads it badly ("Lgdl" for the Lidl logo). When that first row is
+//       one short word and a company line with a legal form follows
+//       ("LIDL SUPERMERCADOS S.A.U."), the company line is more reliable:
+//       we take it without the legal form and without words like
+//       "supermercados", giving "Lidl".
+// RESULT: a short, title-cased name, or null.
+String? findMerchant(List<String> rows) {
+  final top = [
+    for (final r in rows.take(5))
+      if (_looksLikeName(r.trim())) r.trim().replaceAll(RegExp(r'\s+'), ' '),
+  ];
+  if (top.isEmpty) return null;
+  var name = top.first;
+  final logoLike = !name.contains(' ') && name.length <= 5;
+  if (logoLike) {
+    for (final row in top.skip(1)) {
+      if (!_legalForm.hasMatch(row)) continue;
+      final core = row
+          .replaceAll(_legalForm, '')
+          .replaceAll(_businessWords, '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      name = core.length >= 2 ? core : row;
+      break;
+    }
+  }
+  if (name.length > 40) name = name.substring(0, 40);
+  return _titleCase(name);
 }
 
 /// "MERCADONA S.A." -> "Mercadona S.A." (receipts shout in capitals).
