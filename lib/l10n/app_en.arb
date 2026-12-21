@@ -425,7 +425,7 @@
     }
   },
   "syncForgetBody": "The two devices will stop syncing. The data already on each one stays there.",
-  "syncUnreachable": "Couldn't reach {name}. Open the Sync screen on it and check that both are on the same Wi-Fi.",
+  "syncUnreachable": "Couldn't reach {name}. Open the app on it (with automatic sync on) or its Sync screen, and check that both are on the same Wi-Fi.",
   "@syncUnreachable": {
     "placeholders": {
       "name": {
@@ -587,5 +587,18 @@
     }
   },
   "noRelease": "No release found. While the repository is private, the app can't see its releases.",
-  "checkFailed": "Couldn't check for updates. Check your internet connection and try again."
+  "checkFailed": "Couldn't check for updates. Check your internet connection and try again.",
+  "syncAutoTitle": "Automatic sync",
+  "syncAutoPhone": "While the app is open: syncs when you open it, a few seconds after each change, and every 15 minutes. The computer's app must be open too.",
+  "syncAutoComputer": "While the app is open, even minimised, your phone can sync with this computer without opening this screen",
+  "syncAllSubtitle": "With every paired computer, now",
+  "syncAllNone": "No paired computer yet. Pair one in Sync with your devices.",
+  "syncAllDone": "Synced: {count} changes received",
+  "@syncAllDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

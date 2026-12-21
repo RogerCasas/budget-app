@@ -9,6 +9,7 @@ import '../services/language.dart';
 import '../services/backup_crypto.dart';
 import '../services/backup_service.dart';
 import '../services/update_checker.dart';
+import '../sync/auto_sync.dart';
 import '../sync/sync_setup.dart';
 import 'categories_screen.dart';
 import 'lock_gate.dart';
@@ -74,6 +75,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     await showUpdateResult(context, result);
+  }
+
+  // GOAL: one tap to sync with every paired computer, without opening
+  //       the Sync screen.
+  // HOW:  the same code automatic sync uses, but it runs even when
+  //       automatic sync is off, and says how it went.
+  // RESULT: a short message: received changes, or who couldn't be reached.
+  Future<void> _syncAll(AutoSync auto) async {
+    final l = AppLocalizations.of(context);
+    final r = await auto.syncAll();
+    if (!mounted || r == null) return;
+    if (r.failed.isNotEmpty) {
+      _say(l.syncUnreachable(r.failed.join(', ')));
+    } else if (r.synced == 0) {
+      _say(l.syncAllNone);
+    } else {
+      _say(l.syncAllDone(r.received));
+    }
   }
 
   void _say(String text) =>
@@ -234,6 +253,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
+            if (AutoSync.current case final auto? when !auto.setup.canHost)
+              ListTile(
+                key: const Key('syncAllTile'),
+                leading: const Icon(Icons.sync_alt),
+                title: Text(l.syncNow),
+                subtitle: Text(l.syncAllSubtitle),
+                onTap: () => _syncAll(auto),
+              ),
             _Header(l.updatesSection),
             ListTile(
               key: const Key('searchUpdatesTile'),

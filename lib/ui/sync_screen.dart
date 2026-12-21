@@ -23,6 +23,7 @@ import '../data/database.dart';
 import '../data/sync_changes.dart';
 import '../l10n/app_localizations.dart';
 import '../services/qr_reader.dart';
+import '../sync/auto_sync.dart';
 import '../sync/frames.dart';
 import '../sync/identity.dart';
 import '../sync/peers.dart';
@@ -67,6 +68,11 @@ class _SyncScreenState extends State<SyncScreen> {
   //       server binds the fixed port so the phone finds it again.
   // RESULT: the screen shows the address and the paired devices.
   Future<void> _load() async {
+    // The app's automatic listener (6f) uses the same port: hand it over
+    // while this screen is open, and take the current choice.
+    final auto = AutoSync.current;
+    await auto?.pauseHost();
+    final autoOn = await auto?.settings.isOn();
     final identity = await _setup.identities.loadOrCreate(_setup.deviceName);
     final peers = await _setup.peers.load();
     var addresses = const <String>[];
@@ -96,15 +102,55 @@ class _SyncScreenState extends State<SyncScreen> {
       _identity = identity;
       _peers = peers;
       _addresses = addresses;
+      _autoOn = autoOn;
     });
+  }
+
+  /// Automatic sync on or off; null when there is no running app (tests).
+  bool? _autoOn;
+
+  // GOAL: switch automatic sync on or off (6f).
+  // HOW:  save the choice; the app's automatic part reads it each time.
+  //       On a computer the listener starts again when this screen
+  //       closes (this screen holds the port while open).
+  // RESULT: one switch under the paired devices.
+  Future<void> _setAuto(bool on) async {
+    final auto = AutoSync.current;
+    if (auto == null) return;
+    setState(() => _autoOn = on);
+    try {
+      await auto.settings.setOn(on);
+    } catch (_) {
+      // No secure storage: nothing to save the choice in.
+    }
+    if (on && !_setup.canHost) unawaited(auto.syncNow());
+  }
+
+  List<Widget> _autoPart(AppLocalizations l) {
+    final on = _autoOn;
+    if (on == null) return const [];
+    return [
+      SwitchListTile(
+        key: const Key('autoSync'),
+        secondary: const Icon(Icons.sync),
+        title: Text(l.syncAutoTitle),
+        subtitle: Text(_setup.canHost ? l.syncAutoComputer : l.syncAutoPhone),
+        value: on,
+        onChanged: _setAuto,
+      ),
+    ];
   }
 
   @override
   void dispose() {
     _tick?.cancel();
-    // Leaving the screen stops listening: the computer is reachable only
-    // while you are looking at this screen.
-    _server?.stop();
+    // Leaving the screen stops this screen's listener. If automatic sync
+    // is on, the app's own listener (no pairing) takes the port back.
+    final auto = AutoSync.current;
+    final server = _server;
+    (server == null ? Future<void>.value() : server.stop()).whenComplete(
+      () => auto?.resumeHost(),
+    );
     super.dispose();
   }
 
@@ -405,6 +451,7 @@ class _SyncScreenState extends State<SyncScreen> {
                   _Header(l.syncDevices),
                   if (_peers.isEmpty) _Note(l.syncNoDevices),
                   for (final peer in _peers) _peerTile(l, peer),
+                  ..._autoPart(l),
                 ],
               ),
             ),

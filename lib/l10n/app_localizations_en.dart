@@ -639,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncUnreachable(String name) {
-    return 'Couldn\'t reach $name. Open the Sync screen on it and check that both are on the same Wi-Fi.';
+    return 'Couldn\'t reach $name. Open the app on it (with automatic sync on) or its Sync screen, and check that both are on the same Wi-Fi.';
   }
 
   @override
@@ -792,4 +792,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkFailed =>
       'Couldn\'t check for updates. Check your internet connection and try again.';
+
+  @override
+  String get syncAutoTitle => 'Automatic sync';
+
+  @override
+  String get syncAutoPhone =>
+      'While the app is open: syncs when you open it, a few seconds after each change, and every 15 minutes. The computer\'s app must be open too.';
+
+  @override
+  String get syncAutoComputer =>
+      'While the app is open, even minimised, your phone can sync with this computer without opening this screen';
+
+  @override
+  String get syncAllSubtitle => 'With every paired computer, now';
+
+  @override
+  String get syncAllNone =>
+      'No paired computer yet. Pair one in Sync with your devices.';
+
+  @override
+  String syncAllDone(int count) {
+    return 'Synced: $count changes received';
+  }
 }

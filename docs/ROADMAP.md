@@ -17,7 +17,7 @@ Each step ends with something usable on the phone.
 | 6c | Pairing (QR, typed code as backup) and the mutual-TLS connection, as tested code; home addresses only | Done |
 | 6d | Sync screen: QR code on the computer, photo/typed pairing on the phone, "Sync now"; INTERNET permission | Done |
 | 6e | Security review and learning write-up | |
-| 6f | Automatic sync every 15 min / 1 h / 6 h / day (selectable) | |
+| 6f | Automatic sync while the app is open (on/off): the phone syncs on opening, a few seconds after each change and every 15 min; the computer listens while its app is open. Plus a one-tap "Sync now" in Settings | In progress |
 | 7 | Shared expenses with another person | |
 | F1 | Feedback: date fields look like the other fields (outlined box, calendar icon) in the entry and recurring forms | Done |
 | F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | Done |

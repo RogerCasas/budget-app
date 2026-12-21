@@ -179,7 +179,7 @@
   "syncForget": "Olvidar",
   "syncForgetTitle": "¿Olvidar {name}?",
   "syncForgetBody": "Los dos dispositivos dejarán de sincronizar. Los datos que ya tiene cada uno se quedan.",
-  "syncUnreachable": "No se ha podido conectar con {name}. Abre en él la pantalla de sincronización y comprueba que ambos estáis en la misma wifi.",
+  "syncUnreachable": "No se ha podido conectar con {name}. Abre en él la app (con la sincronización automática activada) o su pantalla de sincronización, y comprueba que ambos estáis en la misma wifi.",
   "syncFailed": "La sincronización ha fallado. Vuelve a intentarlo o vincula de nuevo los dispositivos.",
   "syncDone": "Sincronizado con {name}: {sent} enviados, {received} recibidos",
   "syncReceived": "{name} ha sincronizado: {count} cambios recibidos",
@@ -218,5 +218,11 @@
   "updateDownload": "Descargar",
   "upToDate": "Tienes la última versión ({version}).",
   "noRelease": "No se ha encontrado ninguna versión publicada. Mientras el repositorio sea privado, la app no puede verlas.",
-  "checkFailed": "No se han podido buscar actualizaciones. Comprueba la conexión a internet y vuelve a intentarlo."
+  "checkFailed": "No se han podido buscar actualizaciones. Comprueba la conexión a internet y vuelve a intentarlo.",
+  "syncAutoTitle": "Sincronización automática",
+  "syncAutoPhone": "Con la app abierta: sincroniza al abrirla, unos segundos después de cada cambio y cada 15 minutos. La app del ordenador también debe estar abierta.",
+  "syncAutoComputer": "Con la app abierta, aunque esté minimizada, tu móvil puede sincronizar con este ordenador sin abrir esta pantalla",
+  "syncAllSubtitle": "Con todos los ordenadores emparejados, ahora",
+  "syncAllNone": "Aún no hay ningún ordenador emparejado. Empareja uno en Sincronizar con tus dispositivos.",
+  "syncAllDone": "Sincronizado: {count} cambios recibidos"
 }

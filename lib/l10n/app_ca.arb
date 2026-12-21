@@ -179,7 +179,7 @@
   "syncForget": "Oblida",
   "syncForgetTitle": "Vols oblidar {name}?",
   "syncForgetBody": "Els dos dispositius deixaran de sincronitzar. Les dades que ja té cadascun s'hi queden.",
-  "syncUnreachable": "No s'ha pogut connectar amb {name}. Obre-hi la pantalla de sincronització i comprova que tots dos són a la mateixa wifi.",
+  "syncUnreachable": "No s'ha pogut connectar amb {name}. Obre-hi l'app (amb la sincronització automàtica activada) o la seva pantalla de sincronització, i comprova que tots dos són a la mateixa wifi.",
   "syncFailed": "La sincronització ha fallat. Torna-ho a provar o torna a vincular els dispositius.",
   "syncDone": "Sincronitzat amb {name}: {sent} enviats, {received} rebuts",
   "syncReceived": "{name} ha sincronitzat: {count} canvis rebuts",
@@ -218,5 +218,11 @@
   "updateDownload": "Baixa",
   "upToDate": "Tens l'última versió ({version}).",
   "noRelease": "No s'ha trobat cap versió publicada. Mentre el repositori sigui privat, l'app no les pot veure.",
-  "checkFailed": "No s'han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar."
+  "checkFailed": "No s'han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar.",
+  "syncAutoTitle": "Sincronització automàtica",
+  "syncAutoPhone": "Amb l'app oberta: sincronitza en obrir-la, uns segons després de cada canvi i cada 15 minuts. L'app de l'ordinador també ha d'estar oberta.",
+  "syncAutoComputer": "Amb l'app oberta, encara que estigui minimitzada, el mòbil pot sincronitzar amb aquest ordinador sense obrir aquesta pantalla",
+  "syncAllSubtitle": "Amb tots els ordinadors aparellats, ara",
+  "syncAllNone": "Encara no hi ha cap ordinador aparellat. Aparella'n un a Sincronitza amb els teus dispositius.",
+  "syncAllDone": "Sincronitzat: {count} canvis rebuts"
 }
