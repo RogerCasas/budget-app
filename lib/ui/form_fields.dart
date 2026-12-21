@@ -40,6 +40,8 @@ class AmountField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label ?? AppLocalizations.of(context).amount,
         suffixText: '€',
+        // Same size as the number, so the sign sits on its line (F9).
+        suffixStyle: Theme.of(context).textTheme.headlineMedium,
         border: const OutlineInputBorder(),
       ),
       validator: (v) => parseAmountToCents(v ?? '') == null

@@ -15,8 +15,11 @@ import 'category_icons.dart';
 import 'form_fields.dart';
 
 class BudgetsScreen extends StatelessWidget {
-  const BudgetsScreen({super.key, required this.db});
+  const BudgetsScreen({super.key, required this.db, this.settings});
   final AppDatabase db;
+
+  /// The Settings button for the top bar (F14).
+  final Widget? settings;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +29,7 @@ class BudgetsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.budgetsTitle(DateFormat.yMMMM().format(month))),
+        actions: [?settings],
       ),
       body: StreamBuilder<List<BudgetStatus>>(
         stream: db.watchBudgetStatus(month),
@@ -144,6 +148,21 @@ class _BudgetDialogState extends State<_BudgetDialog> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    _amount.addListener(() => setState(() {}));
+  }
+
+  /// "10 % of this month's income (2.500,00 €)" for a typed amount.
+  String _amountPreview(AppLocalizations l) {
+    final income = widget.monthIncome;
+    if (income <= 0) return l.budgetNoIncomeYet;
+    final cents = parseAmountToCents(_amount.text) ?? 0;
+    final bp = (cents * 10000 / income).round();
+    return l.amountPreview(formatPercent(bp), formatCents(income));
+  }
+
+  @override
   void dispose() {
     _amount.dispose();
     _pct.dispose();
@@ -161,7 +180,10 @@ class _BudgetDialogState extends State<_BudgetDialog> {
     final l = AppLocalizations.of(context);
     final s = widget.status;
     final bp = _parsePercent(_pct.text);
+    // `scrollable`: with the phone keyboard open the dialog gets short;
+    // scrolling keeps the buttons from covering the preview line (F8).
     return AlertDialog(
+      scrollable: true,
       title: Text(l.categoryBudgetTitle(s.category.displayName(l))),
       content: Form(
         key: _form,
@@ -179,9 +201,12 @@ class _BudgetDialogState extends State<_BudgetDialog> {
               onSelectionChanged: (v) => setState(() => _percent = v.first),
             ),
             const SizedBox(height: 16),
-            if (!_percent)
-              AmountField(controller: _amount, autofocus: true, label: l.limit)
-            else ...[
+            if (!_percent) ...[
+              AmountField(controller: _amount, autofocus: true, label: l.limit),
+              // F11: the same live line as the % tab, the other way round.
+              const SizedBox(height: 12),
+              Text(_amountPreview(l), key: const Key('amountPreview')),
+            ] else ...[
               TextFormField(
                 key: const Key('percentField'),
                 controller: _pct,
@@ -197,6 +222,9 @@ class _BudgetDialogState extends State<_BudgetDialog> {
                 decoration: InputDecoration(
                   labelText: l.percentLabel,
                   suffixText: '%',
+                  // Same size as the number: a smaller % looked like it
+                  // jumped up when the field was selected (F9).
+                  suffixStyle: Theme.of(context).textTheme.headlineMedium,
                   helperText: l.percentHelp,
                   helperMaxLines: 3,
                   border: const OutlineInputBorder(),

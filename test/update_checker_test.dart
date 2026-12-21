@@ -47,12 +47,31 @@ void main() {
       'html_url': '$base/tag/v0.4.0',
       'assets': assets,
     });
-    Uri link(String body) => (readRelease(
-      body,
-      '0.3.0',
-      apkName: 'budget.apk',
-    ) as UpdateAvailable).pageUrl;
+    Uri link(String body) =>
+        (readRelease(body, '0.3.0', android: true) as UpdateAvailable).pageUrl;
 
+    // Versioned name (from 0.4.2 on).
+    final versioned = '$base/download/v0.4.0/budget-0.4.0.apk';
+    expect(
+      link(
+        reply([
+          {'name': 'budget-0.4.0.apk', 'browser_download_url': versioned},
+        ]),
+      ).toString(),
+      versioned,
+    );
+    // Another version's file name is not this release's APK.
+    expect(
+      link(
+        reply([
+          {
+            'name': 'budget-9.9.9.apk',
+            'browser_download_url': '$base/download/v0.4.0/budget-9.9.9.apk',
+          },
+        ]),
+      ).toString(),
+      '$base/tag/v0.4.0',
+    );
     final good = '$base/download/v0.4.0/budget.apk';
     expect(
       link(

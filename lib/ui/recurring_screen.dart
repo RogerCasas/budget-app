@@ -85,8 +85,11 @@ List<(RecurringRule, Category)> sortRecurring(
 }
 
 class RecurringScreen extends StatefulWidget {
-  const RecurringScreen({super.key, required this.db});
+  const RecurringScreen({super.key, required this.db, this.settings});
   final AppDatabase db;
+
+  /// The Settings button for the top bar (F14).
+  final Widget? settings;
 
   @override
   State<RecurringScreen> createState() => _RecurringScreenState();
@@ -134,6 +137,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                 ),
             ],
           ),
+          ?widget.settings,
         ],
       ),
       body: StreamBuilder<List<(RecurringRule, Category)>>(

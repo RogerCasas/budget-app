@@ -16,8 +16,11 @@ const _incomeColor = Color(0xFF2E7D32); // green 800
 const _expenseColor = Color(0xFFC62828); // red 800
 
 class ChartsScreen extends StatefulWidget {
-  const ChartsScreen({super.key, required this.db});
+  const ChartsScreen({super.key, required this.db, this.settings});
   final AppDatabase db;
+
+  /// The Settings button for the top bar (F14).
+  final Widget? settings;
 
   @override
   State<ChartsScreen> createState() => _ChartsScreenState();
@@ -53,6 +56,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
           ],
         ),
         centerTitle: true,
+        actions: [?widget.settings],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),

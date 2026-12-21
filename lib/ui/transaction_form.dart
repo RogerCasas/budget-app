@@ -5,6 +5,7 @@
 // category plus "Save" finishes the entry.
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -195,9 +196,16 @@ class _TransactionFormState extends State<TransactionForm> {
         }
       });
       messenger.showSnackBar(SnackBar(content: Text(l.scanCheck)));
-    } catch (_) {
-      // Never show raw errors (they could contain file paths); keep it simple.
-      messenger.showSnackBar(SnackBar(content: Text(l.scanFailed)));
+    } catch (e) {
+      // Never show raw error messages (they could contain file paths). We
+      // add only a short error code, such as "PlatformException:
+      // camera_access_denied", so a failure on a real phone can be
+      // diagnosed from a screenshot (F16).
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l.scanFailedCode(l.scanFailed, scanErrorCode(e))),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -296,4 +304,14 @@ class _TransactionFormState extends State<TransactionForm> {
       ),
     );
   }
+}
+
+/// A short, safe code for a scanning error: the error's type, plus the
+/// plugin's error code for platform errors. Never the message itself.
+String scanErrorCode(Object e) {
+  if (e is PlatformException) {
+    final code = e.code.replaceAll(RegExp(r'[^A-Za-z0-9_\-]'), '');
+    return 'PlatformException: ${code.length > 40 ? code.substring(0, 40) : code}';
+  }
+  return e.runtimeType.toString();
 }

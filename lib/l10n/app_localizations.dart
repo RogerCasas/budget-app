@@ -252,6 +252,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t read the photo. Try again.'**
   String get scanFailed;
 
+  /// No description provided for @scanFailedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} ({code})'**
+  String scanFailedCode(String message, String code);
+
   /// No description provided for @deleteEntryQuestion.
   ///
   /// In en, this message translates to:
@@ -791,6 +797,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Investment'**
   String get catInvestment;
+
+  /// No description provided for @backToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get backToTop;
+
+  /// No description provided for @amountPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % of this month\'s income ({income})'**
+  String amountPreview(String percent, String income);
 
   /// No description provided for @catSport.
   ///

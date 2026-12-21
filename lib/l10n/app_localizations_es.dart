@@ -107,6 +107,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scanFailed => 'No se ha podido leer la foto. Vuelve a intentarlo.';
 
   @override
+  String scanFailedCode(String message, String code) {
+    return '$message ($code)';
+  }
+
+  @override
   String get deleteEntryQuestion => '¿Eliminar este movimiento?';
 
   @override
@@ -413,6 +418,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get catInvestment => 'Inversión';
+
+  @override
+  String get backToTop => 'Volver arriba';
+
+  @override
+  String amountPreview(String percent, String income) {
+    return '$percent % de los ingresos de este mes ($income)';
+  }
 
   @override
   String get catSport => 'Deporte';
