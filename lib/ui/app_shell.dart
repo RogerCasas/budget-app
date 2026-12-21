@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../services/language.dart';
 import '../services/update_checker.dart';
 import 'recurring_screen.dart';
+import 'settings_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -40,6 +41,13 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+  final _pages = PageController();
+
+  Widget _settings() => SettingsButton(
+    db: widget.db,
+    lock: widget.lock,
+    language: widget.language,
+  );
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -55,6 +63,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _pages.dispose();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -98,23 +107,35 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      // IndexedStack keeps each tab alive, so switching keeps its state.
-      body: IndexedStack(
-        index: _tab,
+      // GOAL: swipe left/right to change tab (F15), keeping each tab's
+      //       state (scroll position, chosen month) like before.
+      // HOW:  a PageView instead of a stack of tabs; each page is wrapped in
+      //       _KeepAlive so it is not rebuilt when it leaves the screen.
+      //       No tab uses sideways gestures (the charts don't react to
+      //       touch, lists scroll up and down), so swiping cannot clash.
+      // RESULT: swipe or tap the bottom bar; both stay in step.
+      body: PageView(
+        controller: _pages,
+        onPageChanged: (i) => setState(() => _tab = i),
         children: [
-          HomeScreen(
-            db: widget.db,
-            lock: widget.lock,
-            language: widget.language,
+          _KeepAlive(
+            HomeScreen(
+              db: widget.db,
+              lock: widget.lock,
+              language: widget.language,
+            ),
           ),
-          BudgetsScreen(db: widget.db),
-          ChartsScreen(db: widget.db),
-          RecurringScreen(db: widget.db),
+          _KeepAlive(BudgetsScreen(db: widget.db, settings: _settings())),
+          _KeepAlive(ChartsScreen(db: widget.db, settings: _settings())),
+          _KeepAlive(RecurringScreen(db: widget.db, settings: _settings())),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          setState(() => _tab = i);
+          _pages.jumpToPage(i);
+        },
         destinations: [
           NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
@@ -139,5 +160,26 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
     );
+  }
+}
+
+/// Keeps a tab alive while another tab is on screen.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive(this.child);
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

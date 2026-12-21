@@ -33,8 +33,8 @@ Each step ends with something usable on the phone.
 | F11 | Feedback: a fixed-amount budget also shows what % of the month's income it is (the % tab already shows the amount) | In review |
 | F12 | Feedback: a small "back to top" button in Movements; find the place where it is least in the way | In review |
 | F13 | Feedback: the top bar turns green when the list scrolls under it. This is Material 3's "scrolled under" effect, by design; decide to keep, soften or turn off | Kept as is (by design, your call) |
-| F14 | Feedback: Settings only reachable from Movements; consider a settings button on every tab | To decide |
-| F15 | Feedback: swipe left/right to change tab; check for conflicts (charts touch, forms) | To decide |
+| F14 | Feedback: Settings only reachable from Movements; consider a settings button on every tab | In review |
+| F15 | Feedback: swipe left/right to change tab; check for conflicts (charts touch, forms) | In review |
 | F16 | Feedback: receipt photo did not work with two real receipts (Lidl, Espucarn). Found: Lidl's "Desc. total en compra 2,04" was taken as the total (fixed). The phone showed "Couldn't read the photo": an error while reading, not the parser. The message now adds a short error code to find the cause | In progress |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |

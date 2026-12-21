@@ -2,6 +2,8 @@
 
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/main.dart';
+import 'package:budget_app/ui/budgets_screen.dart';
+import 'package:budget_app/ui/settings_screen.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,43 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers.dart';
 
 void main() {
+  testWidgets('swiping sideways changes tab, and every tab has Settings', (
+    tester,
+  ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      BudgetApp(
+        openDb: () async => db,
+        lock: noLock(),
+        language: testLanguage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    int selected() =>
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+    expect(selected(), 0);
+
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1500);
+    await tester.pumpAndSettle();
+    expect(selected(), 1);
+    expect(
+      find.descendant(
+        of: find.byType(BudgetsScreen),
+        matching: find.byType(SettingsButton),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Entries').last);
+    await tester.pumpAndSettle();
+    expect(selected(), 0);
+
+    // Drift keeps a timer for stream cleanup; let it finish.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('add an expense and see it in the month list', (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -283,7 +322,18 @@ void main() {
     await tester.pumpAndSettle();
 
     final leisure = find.text('Leisure');
-    await tester.scrollUntilVisible(leisure, 100);
+    // Tabs now sit in a sideways PageView (also a Scrollable), so name the
+    // Budgets list explicitly.
+    await tester.scrollUntilVisible(
+      leisure,
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(BudgetsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.tap(leisure);
     // The dialog first reads the month's income from the database.
     await tester.runAsync(

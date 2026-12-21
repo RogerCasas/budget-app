@@ -15,8 +15,11 @@ import 'category_icons.dart';
 import 'form_fields.dart';
 
 class BudgetsScreen extends StatelessWidget {
-  const BudgetsScreen({super.key, required this.db});
+  const BudgetsScreen({super.key, required this.db, this.settings});
   final AppDatabase db;
+
+  /// The Settings button for the top bar (F14).
+  final Widget? settings;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +29,7 @@ class BudgetsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.budgetsTitle(DateFormat.yMMMM().format(month))),
+        actions: [?settings],
       ),
       body: StreamBuilder<List<BudgetStatus>>(
         stream: db.watchBudgetStatus(month),

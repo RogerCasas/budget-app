@@ -90,19 +90,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(
+          SettingsButton(
             key: const Key('settingsButton'),
-            tooltip: l.settings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SettingsScreen(
-                  db: widget.db,
-                  lock: widget.lock,
-                  language: widget.language,
-                ),
-              ),
-            ),
+            db: widget.db,
+            lock: widget.lock,
+            language: widget.language,
           ),
         ],
       ),

@@ -429,3 +429,27 @@ Future<void> showUpdateResult(BuildContext context, UpdateResult result) {
     ),
   );
 }
+
+/// The gear button that opens Settings, shown on every tab (feedback F14).
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({
+    super.key,
+    required this.db,
+    required this.lock,
+    required this.language,
+  });
+  final AppDatabase db;
+  final LockController lock;
+  final LanguageController language;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context).settings,
+    icon: const Icon(Icons.settings_outlined),
+    onPressed: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(db: db, lock: lock, language: language),
+      ),
+    ),
+  );
+}

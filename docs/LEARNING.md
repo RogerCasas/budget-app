@@ -1594,6 +1594,19 @@ tapping the tab again (hidden, nobody finds it). The scroll listener only
 rebuilds the screen when the button should appear or disappear, not on
 every pixel.
 
+**F14, Settings on every tab.** One shared `SettingsButton` widget, passed
+to each tab's top bar, so the four buttons can never drift apart.
+
+**F15, swiping between tabs.** The tabs used to sit in an `IndexedStack`
+(all built, one shown). Now they are pages of a `PageView`, which adds the
+sideways swipe and slide animation. A PageView normally forgets pages that
+leave the screen, so each is wrapped in a small `_KeepAlive` widget
+(`AutomaticKeepAliveClientMixin`): the chosen month and scroll position
+survive. Checked first that nothing inside the tabs uses sideways drags
+(the charts ignore touch, the lists scroll vertically), so the gestures
+don't fight. Tapping the bottom bar jumps to the page; swiping updates the
+bar.
+
 **F16, receipts.** A real Lidl receipt prints "Desc. total en compra"
 with the discount (2,04) on the next row; the word "total" made the app
 propose 2,04 € instead of 17,92 €. Discount words (`desc`, `dto`,
