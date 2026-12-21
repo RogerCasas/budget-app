@@ -437,7 +437,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesIntro =>
-      'Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.';
+      'Tap a category to rename it or change its icon. Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.';
 
   @override
   String get categoryLastOne => 'Keep at least one category on for each kind.';
@@ -815,4 +815,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncAllDone(int count) {
     return 'Synced: $count changes received';
   }
+
+  @override
+  String get sortCustom => 'My order';
+
+  @override
+  String get dragToReorder => 'Drag ≡ to put them in your own order.';
+
+  @override
+  String get categoryNew => 'New category';
+
+  @override
+  String get categoryEdit => 'Edit category';
+
+  @override
+  String get categoryName => 'Name';
+
+  @override
+  String get categoryNameEmpty => 'Enter a name';
+
+  @override
+  String get categoryIcon => 'Icon';
+
+  @override
+  String get categoryColor => 'Colour';
 }

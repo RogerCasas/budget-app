@@ -52,7 +52,8 @@ String scheduleLabel(AppLocalizations l, RecurringRule rule) {
 }
 
 /// How the recurring list is ordered (feedback F5).
-enum RecurringSort { nextFirst, nextLast, amountHigh, amountLow, name }
+/// [custom] is "My order": the order you dragged them into.
+enum RecurringSort { nextFirst, nextLast, amountHigh, amountLow, name, custom }
 
 // GOAL: order the recurring list the way you pick in the sort menu.
 // HOW:  compute each row's next date and display name once, then sort a
@@ -78,6 +79,10 @@ List<(RecurringRule, Category)> sortRecurring(
         a.$1,
         a.$2,
       ).toLowerCase().compareTo(nameOf(b.$1, b.$2).toLowerCase()),
+      // Placed bills first, in their place; new ones after them.
+      RecurringSort.custom => (a.$1.sortPosition ?? 1 << 30).compareTo(
+        b.$1.sortPosition ?? 1 << 30,
+      ),
     };
     return c != 0 ? c : byNext(a, b);
   });
@@ -129,6 +134,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                 (RecurringSort.amountHigh, l.sortAmountHigh),
                 (RecurringSort.amountLow, l.sortAmountLow),
                 (RecurringSort.name, l.sortName),
+                (RecurringSort.custom, l.sortCustom),
               ])
                 CheckedPopupMenuItem(
                   value: s,
@@ -156,38 +162,82 @@ class _RecurringScreenState extends State<RecurringScreen> {
               child: Text(l.recurringIntro),
             );
           }
-          return ListView(
-            children: [
-              for (final (rule, cat) in rows)
-                ListTile(
-                  onTap: () => _open(context, rule),
-                  leading: CircleAvatar(
-                    backgroundColor: Color(cat.colorValue)
-                        .withValues(alpha: 0.15),
-                    child: Icon(
-                      iconFor(cat.iconKey),
-                      color: Color(cat.colorValue),
-                    ),
-                  ),
-                  title: Text(
-                    rule.note.isEmpty ? cat.displayName(l) : rule.note,
-                  ),
-                  subtitle: Text(
-                    l.frequencyNext(
-                      scheduleLabel(l, rule),
-                      DateFormat.yMMMd().format(
-                        rule.dateOf(rule.generatedCount),
-                      ),
-                    ),
-                  ),
-                  trailing: Text(
-                    '${rule.kind == TxKind.income ? '+' : '−'}'
-                    '${formatCents(rule.amountCents)}',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+          Widget tile(RecurringRule rule, Category cat, {Widget? handle}) =>
+              ListTile(
+                key: ValueKey(rule.id),
+                onTap: () => _open(context, rule),
+                leading: CircleAvatar(
+                  backgroundColor: Color(cat.colorValue)
+                      .withValues(alpha: 0.15),
+                  child: Icon(
+                    iconFor(cat.iconKey),
+                    color: Color(cat.colorValue),
                   ),
                 ),
-              const SizedBox(height: 88),
-            ],
+                title: Text(nameOf(rule, cat)),
+                subtitle: Text(
+                  l.frequencyNext(
+                    scheduleLabel(l, rule),
+                    DateFormat.yMMMd().format(rule.dateOf(rule.generatedCount)),
+                  ),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${rule.kind == TxKind.income ? '+' : '−'}'
+                      '${formatCents(rule.amountCents)}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    ?handle,
+                  ],
+                ),
+              );
+          if (_sort != RecurringSort.custom) {
+            return ListView(
+              children: [
+                for (final (rule, cat) in rows) tile(rule, cat),
+                const SizedBox(height: 88),
+              ],
+            );
+          }
+          // GOAL: drag bills into your own order (leftovers, "My order").
+          // HOW:  a reorderable list; each row has a handle (≡) you drag.
+          //       On drop, the new order is saved at once, so the list
+          //       that the database sends back already matches.
+          // RESULT: the order stays until you drag again, on this device.
+          return ReorderableListView.builder(
+            buildDefaultDragHandles: false,
+            padding: const EdgeInsets.only(bottom: 88),
+            header: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                l.dragToReorder,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            itemCount: rows.length,
+            // onReorderItem already gives the final place of the row.
+            onReorderItem: (from, to) {
+              final ids = [for (final (r, _) in rows) r.id];
+              ids.insert(to, ids.removeAt(from));
+              db.reorderRecurring(ids);
+            },
+            itemBuilder: (context, i) {
+              final (rule, cat) = rows[i];
+              return tile(
+                rule,
+                cat,
+                handle: ReorderableDragStartListener(
+                  key: Key('dragRecurring${rule.id}'),
+                  index: i,
+                  child: const Padding(
+                    padding: EdgeInsets.only(left: 12),
+                    child: Icon(Icons.drag_handle),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

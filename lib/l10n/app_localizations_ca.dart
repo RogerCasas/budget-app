@@ -439,7 +439,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get categoriesIntro =>
-      'Les categories desactivades no surten en afegir moviments, periòdics o pressupostos. Els moviments anteriors les conserven.';
+      'Toca una categoria per canviar-ne el nom o la icona. Les categories desactivades no surten en afegir moviments, periòdics o pressupostos. Els moviments anteriors les conserven.';
 
   @override
   String get categoryLastOne =>
@@ -817,4 +817,28 @@ class AppLocalizationsCa extends AppLocalizations {
   String syncAllDone(int count) {
     return 'Sincronitzat: $count canvis rebuts';
   }
+
+  @override
+  String get sortCustom => 'El meu ordre';
+
+  @override
+  String get dragToReorder => 'Arrossega ≡ per posar-los en el teu ordre.';
+
+  @override
+  String get categoryNew => 'Categoria nova';
+
+  @override
+  String get categoryEdit => 'Edita la categoria';
+
+  @override
+  String get categoryName => 'Nom';
+
+  @override
+  String get categoryNameEmpty => 'Escriu un nom';
+
+  @override
+  String get categoryIcon => 'Icona';
+
+  @override
+  String get categoryColor => 'Color';
 }

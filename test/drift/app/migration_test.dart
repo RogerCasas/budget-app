@@ -13,6 +13,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -337,6 +338,53 @@ void main() {
         final b = (await newDb.select(newDb.budgets).get()).single;
         expect(b.limitCents, 20000);
         expect(b.percentBp, isNull);
+      },
+    );
+  });
+
+  // GOAL: existing recurring bills keep everything after v7's own order.
+  test('migration from v6 to v7 leaves recurring bills unplaced', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.categories, const [
+          v6.CategoriesData(
+            id: 1,
+            name: 'Home',
+            kind: 0,
+            iconKey: 'home',
+            colorValue: 0xFF000000,
+            archived: 0,
+            syncId: 'cat-1',
+            changedAt: '',
+            deleted: 0,
+          ),
+        ]);
+        batch.insertAll(oldDb.recurringRules, [
+          v6.RecurringRulesData(
+            id: 1,
+            amountCents: 90000,
+            kind: 0,
+            categoryId: 1,
+            note: 'Rent',
+            frequency: 1,
+            startDate: DateTime(2027, 1, 1).millisecondsSinceEpoch ~/ 1000,
+            generatedCount: 3,
+            syncId: 'rule-1',
+            changedAt: '',
+            deleted: 0,
+          ),
+        ]);
+      },
+      validateItems: (newDb) async {
+        final r = (await newDb.select(newDb.recurringRules).get()).single;
+        expect(r.note, 'Rent');
+        expect(r.generatedCount, 3);
+        expect(r.sortPosition, isNull);
       },
     );
   });

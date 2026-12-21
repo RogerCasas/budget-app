@@ -783,6 +783,17 @@ class $RecurringRulesTable extends RecurringRules
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sortPositionMeta = const VerificationMeta(
+    'sortPosition',
+  );
+  @override
+  late final GeneratedColumn<int> sortPosition = GeneratedColumn<int>(
+    'sort_position',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     syncId,
@@ -798,6 +809,7 @@ class $RecurringRulesTable extends RecurringRules
     generatedCount,
     dayRule,
     ruleWeekday,
+    sortPosition,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -883,6 +895,15 @@ class $RecurringRulesTable extends RecurringRules
         ),
       );
     }
+    if (data.containsKey('sort_position')) {
+      context.handle(
+        _sortPositionMeta,
+        sortPosition.isAcceptableOrUnknown(
+          data['sort_position']!,
+          _sortPositionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -950,6 +971,10 @@ class $RecurringRulesTable extends RecurringRules
         DriftSqlType.int,
         data['${effectivePrefix}rule_weekday'],
       ),
+      sortPosition: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_position'],
+      ),
     );
   }
 
@@ -990,6 +1015,12 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
 
   /// For weekday rules: 1 = Monday ... 7 = Sunday.
   final int? ruleWeekday;
+
+  /// Schema v7: the place in "My order" (drag to reorder, leftovers).
+  /// Null = not placed yet (new bills go to the end). This device's own
+  /// view, like [generatedCount]: never synced and not stamped, so
+  /// reordering on the phone can't overwrite an edit made on the laptop.
+  final int? sortPosition;
   const RecurringRule({
     required this.syncId,
     required this.changedAt,
@@ -1004,6 +1035,7 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     required this.generatedCount,
     this.dayRule,
     this.ruleWeekday,
+    this.sortPosition,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1035,6 +1067,9 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     if (!nullToAbsent || ruleWeekday != null) {
       map['rule_weekday'] = Variable<int>(ruleWeekday);
     }
+    if (!nullToAbsent || sortPosition != null) {
+      map['sort_position'] = Variable<int>(sortPosition);
+    }
     return map;
   }
 
@@ -1057,6 +1092,9 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
       ruleWeekday: ruleWeekday == null && nullToAbsent
           ? const Value.absent()
           : Value(ruleWeekday),
+      sortPosition: sortPosition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortPosition),
     );
   }
 
@@ -1085,6 +1123,7 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
         serializer.fromJson<int?>(json['dayRule']),
       ),
       ruleWeekday: serializer.fromJson<int?>(json['ruleWeekday']),
+      sortPosition: serializer.fromJson<int?>(json['sortPosition']),
     );
   }
   @override
@@ -1110,6 +1149,7 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
         $RecurringRulesTable.$converterdayRulen.toJson(dayRule),
       ),
       'ruleWeekday': serializer.toJson<int?>(ruleWeekday),
+      'sortPosition': serializer.toJson<int?>(sortPosition),
     };
   }
 
@@ -1127,6 +1167,7 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     int? generatedCount,
     Value<DayRule?> dayRule = const Value.absent(),
     Value<int?> ruleWeekday = const Value.absent(),
+    Value<int?> sortPosition = const Value.absent(),
   }) => RecurringRule(
     syncId: syncId ?? this.syncId,
     changedAt: changedAt ?? this.changedAt,
@@ -1141,6 +1182,7 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     generatedCount: generatedCount ?? this.generatedCount,
     dayRule: dayRule.present ? dayRule.value : this.dayRule,
     ruleWeekday: ruleWeekday.present ? ruleWeekday.value : this.ruleWeekday,
+    sortPosition: sortPosition.present ? sortPosition.value : this.sortPosition,
   );
   RecurringRule copyWithCompanion(RecurringRulesCompanion data) {
     return RecurringRule(
@@ -1165,6 +1207,9 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
       ruleWeekday: data.ruleWeekday.present
           ? data.ruleWeekday.value
           : this.ruleWeekday,
+      sortPosition: data.sortPosition.present
+          ? data.sortPosition.value
+          : this.sortPosition,
     );
   }
 
@@ -1183,7 +1228,8 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
           ..write('startDate: $startDate, ')
           ..write('generatedCount: $generatedCount, ')
           ..write('dayRule: $dayRule, ')
-          ..write('ruleWeekday: $ruleWeekday')
+          ..write('ruleWeekday: $ruleWeekday, ')
+          ..write('sortPosition: $sortPosition')
           ..write(')'))
         .toString();
   }
@@ -1203,6 +1249,7 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     generatedCount,
     dayRule,
     ruleWeekday,
+    sortPosition,
   );
   @override
   bool operator ==(Object other) =>
@@ -1220,7 +1267,8 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
           other.startDate == this.startDate &&
           other.generatedCount == this.generatedCount &&
           other.dayRule == this.dayRule &&
-          other.ruleWeekday == this.ruleWeekday);
+          other.ruleWeekday == this.ruleWeekday &&
+          other.sortPosition == this.sortPosition);
 }
 
 class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
@@ -1237,6 +1285,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
   final Value<int> generatedCount;
   final Value<DayRule?> dayRule;
   final Value<int?> ruleWeekday;
+  final Value<int?> sortPosition;
   const RecurringRulesCompanion({
     this.syncId = const Value.absent(),
     this.changedAt = const Value.absent(),
@@ -1251,6 +1300,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     this.generatedCount = const Value.absent(),
     this.dayRule = const Value.absent(),
     this.ruleWeekday = const Value.absent(),
+    this.sortPosition = const Value.absent(),
   });
   RecurringRulesCompanion.insert({
     this.syncId = const Value.absent(),
@@ -1266,6 +1316,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     this.generatedCount = const Value.absent(),
     this.dayRule = const Value.absent(),
     this.ruleWeekday = const Value.absent(),
+    this.sortPosition = const Value.absent(),
   }) : amountCents = Value(amountCents),
        kind = Value(kind),
        categoryId = Value(categoryId),
@@ -1285,6 +1336,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     Expression<int>? generatedCount,
     Expression<int>? dayRule,
     Expression<int>? ruleWeekday,
+    Expression<int>? sortPosition,
   }) {
     return RawValuesInsertable({
       if (syncId != null) 'sync_id': syncId,
@@ -1300,6 +1352,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
       if (generatedCount != null) 'generated_count': generatedCount,
       if (dayRule != null) 'day_rule': dayRule,
       if (ruleWeekday != null) 'rule_weekday': ruleWeekday,
+      if (sortPosition != null) 'sort_position': sortPosition,
     });
   }
 
@@ -1317,6 +1370,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     Value<int>? generatedCount,
     Value<DayRule?>? dayRule,
     Value<int?>? ruleWeekday,
+    Value<int?>? sortPosition,
   }) {
     return RecurringRulesCompanion(
       syncId: syncId ?? this.syncId,
@@ -1332,6 +1386,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
       generatedCount: generatedCount ?? this.generatedCount,
       dayRule: dayRule ?? this.dayRule,
       ruleWeekday: ruleWeekday ?? this.ruleWeekday,
+      sortPosition: sortPosition ?? this.sortPosition,
     );
   }
 
@@ -1383,6 +1438,9 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     if (ruleWeekday.present) {
       map['rule_weekday'] = Variable<int>(ruleWeekday.value);
     }
+    if (sortPosition.present) {
+      map['sort_position'] = Variable<int>(sortPosition.value);
+    }
     return map;
   }
 
@@ -1401,7 +1459,8 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
           ..write('startDate: $startDate, ')
           ..write('generatedCount: $generatedCount, ')
           ..write('dayRule: $dayRule, ')
-          ..write('ruleWeekday: $ruleWeekday')
+          ..write('ruleWeekday: $ruleWeekday, ')
+          ..write('sortPosition: $sortPosition')
           ..write(')'))
         .toString();
   }
@@ -3343,6 +3402,7 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
       Value<int> generatedCount,
       Value<DayRule?> dayRule,
       Value<int?> ruleWeekday,
+      Value<int?> sortPosition,
     });
 typedef $$RecurringRulesTableUpdateCompanionBuilder =
     RecurringRulesCompanion Function({
@@ -3359,6 +3419,7 @@ typedef $$RecurringRulesTableUpdateCompanionBuilder =
       Value<int> generatedCount,
       Value<DayRule?> dayRule,
       Value<int?> ruleWeekday,
+      Value<int?> sortPosition,
     });
 
 final class $$RecurringRulesTableReferences
@@ -3474,6 +3535,11 @@ class $$RecurringRulesTableFilterComposer
 
   ColumnFilters<int> get ruleWeekday => $composableBuilder(
     column: $table.ruleWeekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortPosition => $composableBuilder(
+    column: $table.sortPosition,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3595,6 +3661,11 @@ class $$RecurringRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortPosition => $composableBuilder(
+    column: $table.sortPosition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3667,6 +3738,11 @@ class $$RecurringRulesTableAnnotationComposer
 
   GeneratedColumn<int> get ruleWeekday => $composableBuilder(
     column: $table.ruleWeekday,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortPosition => $composableBuilder(
+    column: $table.sortPosition,
     builder: (column) => column,
   );
 
@@ -3762,6 +3838,7 @@ class $$RecurringRulesTableTableManager
                 Value<int> generatedCount = const Value.absent(),
                 Value<DayRule?> dayRule = const Value.absent(),
                 Value<int?> ruleWeekday = const Value.absent(),
+                Value<int?> sortPosition = const Value.absent(),
               }) => RecurringRulesCompanion(
                 syncId: syncId,
                 changedAt: changedAt,
@@ -3776,6 +3853,7 @@ class $$RecurringRulesTableTableManager
                 generatedCount: generatedCount,
                 dayRule: dayRule,
                 ruleWeekday: ruleWeekday,
+                sortPosition: sortPosition,
               ),
           createCompanionCallback:
               ({
@@ -3792,6 +3870,7 @@ class $$RecurringRulesTableTableManager
                 Value<int> generatedCount = const Value.absent(),
                 Value<DayRule?> dayRule = const Value.absent(),
                 Value<int?> ruleWeekday = const Value.absent(),
+                Value<int?> sortPosition = const Value.absent(),
               }) => RecurringRulesCompanion.insert(
                 syncId: syncId,
                 changedAt: changedAt,
@@ -3806,6 +3885,7 @@ class $$RecurringRulesTableTableManager
                 generatedCount: generatedCount,
                 dayRule: dayRule,
                 ruleWeekday: ruleWeekday,
+                sortPosition: sortPosition,
               ),
           withReferenceMapper: (p0) => p0
               .map(

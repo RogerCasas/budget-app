@@ -121,7 +121,7 @@
   "catSport": "Esport",
   "categoriesTile": "Categories",
   "categoriesTileSubtitle": "Tria quines categories es mostren",
-  "categoriesIntro": "Les categories desactivades no surten en afegir moviments, periòdics o pressupostos. Els moviments anteriors les conserven.",
+  "categoriesIntro": "Toca una categoria per canviar-ne el nom o la icona. Les categories desactivades no surten en afegir moviments, periòdics o pressupostos. Els moviments anteriors les conserven.",
   "categoryLastOne": "Deixa almenys una categoria activa de cada tipus.",
   "sortBy": "Ordena per",
   "sortNextFirst": "Propera data: la més propera primer",
@@ -224,5 +224,13 @@
   "syncAutoComputer": "Amb l'app oberta, encara que estigui minimitzada, el mòbil pot sincronitzar amb aquest ordinador sense obrir aquesta pantalla",
   "syncAllSubtitle": "Amb tots els ordinadors aparellats, ara",
   "syncAllNone": "Encara no hi ha cap ordinador aparellat. Aparella'n un a Sincronitza amb els teus dispositius.",
-  "syncAllDone": "Sincronitzat: {count} canvis rebuts"
+  "syncAllDone": "Sincronitzat: {count} canvis rebuts",
+  "sortCustom": "El meu ordre",
+  "dragToReorder": "Arrossega ≡ per posar-los en el teu ordre.",
+  "categoryNew": "Categoria nova",
+  "categoryEdit": "Edita la categoria",
+  "categoryName": "Nom",
+  "categoryNameEmpty": "Escriu un nom",
+  "categoryIcon": "Icona",
+  "categoryColor": "Color"
 }

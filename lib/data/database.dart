@@ -154,6 +154,12 @@ class RecurringRules extends Table with SyncColumns {
   IntColumn get ruleWeekday => integer().nullable().check(
     const CustomExpression<bool>('rule_weekday BETWEEN 1 AND 7'),
   )();
+
+  /// Schema v7: the place in "My order" (drag to reorder, leftovers).
+  /// Null = not placed yet (new bills go to the end). This device's own
+  /// view, like [generatedCount]: never synced and not stamped, so
+  /// reordering on the phone can't overwrite an edit made on the laptop.
+  IntColumn get sortPosition => integer().nullable()();
 }
 
 /// Small key/value facts about this device's database (schema v4), e.g.
@@ -255,7 +261,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump this and add a step in [migration] whenever a table changes.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -390,6 +396,16 @@ class AppDatabase extends _$AppDatabase {
       from5To6: (m, schema) async {
         await m.addColumn(schema.budgets, schema.budgets.percentBp);
       },
+      // GOAL: recurring bills can be put in your own order.
+      // HOW:  one new nullable column; existing bills get NULL = "not
+      //       placed yet", shown by next date until you drag one.
+      // RESULT: nothing changes until you use "My order".
+      from6To7: (m, schema) async {
+        await m.addColumn(
+          schema.recurringRules,
+          schema.recurringRules.sortPosition,
+        );
+      },
     ),
     // SQLite does not enforce foreign keys unless asked, per connection.
     beforeOpen: (details) async {
@@ -517,6 +533,48 @@ class AppDatabase extends _$AppDatabase {
     );
     return true;
   }
+
+  // GOAL: create your own category (manage categories).
+  // HOW:  a normal synced insert with a fresh stamp and no builtinKey, so
+  //       it shows exactly the name you typed, in every language.
+  // RESULT: the new category's id.
+  Future<int> addCategory({
+    required String name,
+    required TxKind kind,
+    required String iconKey,
+    required int colorValue,
+  }) async => into(categories).insert(
+    CategoriesCompanion.insert(
+      name: name.trim(),
+      kind: kind,
+      iconKey: iconKey,
+      colorValue: colorValue,
+      changedAt: Value(await stamp()),
+    ),
+  );
+
+  // GOAL: rename a category or change its icon or colour.
+  // HOW:  a synced write with a fresh stamp. A starter category shows a
+  //       translated name through its builtinKey; if you give it another
+  //       name, the key is dropped so your name shows in every language.
+  //       Its syncId stays "builtin:...", so it is never added again.
+  //       [renamed] says whether the name differs from the one shown.
+  // RESULT: the change appears everywhere, old entries included.
+  Future<void> editCategory(
+    Category c, {
+    required String name,
+    required bool renamed,
+    required String iconKey,
+    required int colorValue,
+  }) async => (update(categories)..where((x) => x.id.equals(c.id))).write(
+    CategoriesCompanion(
+      name: renamed ? Value(name.trim()) : const Value.absent(),
+      builtinKey: renamed ? const Value(null) : const Value.absent(),
+      iconKey: Value(iconKey),
+      colorValue: Value(colorValue),
+      changedAt: Value(await stamp()),
+    ),
+  );
 
   Future<void> fillBuiltinKeys() async {
     for (final c in defaultCategories) {
@@ -792,6 +850,21 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> updateRecurring(RecurringRule rule) async =>
       update(recurringRules).replace(rule.copyWith(changedAt: await stamp()));
+
+  // GOAL: save the order you dragged the recurring bills into.
+  // HOW:  one batch that writes each bill's place (0, 1, 2, ...). Not
+  //       stamped on purpose: the order is this device's own view and is
+  //       never synced (see RecurringRules.sortPosition).
+  // RESULT: "My order" shows them the same way next time.
+  Future<void> reorderRecurring(List<int> idsInOrder) => batch((b) {
+    for (final (i, id) in idsInOrder.indexed) {
+      b.update(
+        recurringRules,
+        RecurringRulesCompanion(sortPosition: Value(i)),
+        where: (r) => r.id.equals(id),
+      );
+    }
+  });
 
   /// Stops the rule (marks it deleted). Entries it already created stay.
   Future<void> deleteRecurring(int id) async =>

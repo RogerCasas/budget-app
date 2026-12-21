@@ -304,7 +304,7 @@
   "catSport": "Sport",
   "categoriesTile": "Categories",
   "categoriesTileSubtitle": "Choose which categories to show",
-  "categoriesIntro": "Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.",
+  "categoriesIntro": "Tap a category to rename it or change its icon. Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.",
   "categoryLastOne": "Keep at least one category on for each kind.",
   "sortBy": "Sort by",
   "sortNextFirst": "Next date: soonest first",
@@ -600,5 +600,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "sortCustom": "My order",
+  "dragToReorder": "Drag ≡ to put them in your own order.",
+  "categoryNew": "New category",
+  "categoryEdit": "Edit category",
+  "categoryName": "Name",
+  "categoryNameEmpty": "Enter a name",
+  "categoryIcon": "Icon",
+  "categoryColor": "Colour"
 }
