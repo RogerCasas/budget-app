@@ -12,6 +12,9 @@
 # - Release APKs must be signed with the permanent key (ci.yml fails
 #   otherwise), so every release can update the one before.
 name: Release
+# Shows "Release 0.4.2" in the list of runs instead of only "Release".
+# Display text only: the version is never run as a command here.
+run-name: Release ${{ inputs.version }}
 
 on:
   workflow_dispatch:
