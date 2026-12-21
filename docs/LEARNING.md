@@ -1630,6 +1630,23 @@ make that cheaper without weakening it:
 Considered and rejected: building Android only on main (a broken build
 would only be found after merging).
 
+## Receipt reading failed on the phone (F16, continued)
+
+With the error code added, the phone showed `PlatformException: error`,
+for the camera and for a saved image alike. So the photo was fine and the
+text recognition itself failed. "error" is not a code ML Kit's plugin
+uses: it is what Flutter reports when the Android side crashes with an
+unexpected exception. The most likely cause is **R8**, the tool that
+shrinks release builds: ML Kit finds some of its own parts by name at run
+time, and R8 can remove or rename them because nothing in the code seems
+to use them. Tests can't catch this (they run on the computer, without
+ML Kit), and only release builds are shrunk.
+
+The fix keeps ML Kit's classes as they are (`-keep` rules in
+`android/app/proguard-rules.pro`). In case that is not the whole story,
+the message now also shows the start of the Java error text for this
+generic code, with file paths cut out and odd characters removed.
+
 ---
 
 ## Glossary

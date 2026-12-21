@@ -8,3 +8,13 @@
 -dontwarn com.google.mlkit.vision.text.devanagari.**
 -dontwarn com.google.mlkit.vision.text.japanese.**
 -dontwarn com.google.mlkit.vision.text.korean.**
+
+# ML Kit finds some of its own parts by name at run time (reflection). If
+# R8 renames or removes them, text recognition fails on the phone with a
+# generic "PlatformException: error" even though everything compiles
+# (feedback F16, release builds only). Keep ML Kit and its internal vision
+# classes as they are. Costs a little APK size.
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_** { *; }
+-keep class com.google.android.gms.vision.** { *; }
+-keep class com.google.firebase.components.** { *; }
