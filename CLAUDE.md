@@ -19,4 +19,4 @@
   text in widgets. Commit the regenerated app_localizations*.dart.
 - Widget tests: wrap database calls made directly by the test in
   `tester.runAsync`, or they hang on the fake clock.
-- Before pushing: `dart format lib test`, `flutter analyze`, `flutter test`.
+- Before pushing: `dart format lib test device_checks`, `flutter analyze`, `flutter test`.

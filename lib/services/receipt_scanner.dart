@@ -43,11 +43,20 @@ class ReceiptScanner {
       requestFullMetadata: false,
     );
     if (photo == null) return null;
+    try {
+      return await readPhoto(photo.path);
+    } finally {
+      await _deleteQuietly(photo.path);
+    }
+  }
 
+  /// Reads a photo file with ML Kit (no picking, no deleting). Separate
+  /// so the on-device check (device_checks/) runs exactly this code.
+  Future<ReceiptGuess> readPhoto(String path) async {
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
       final result = await recognizer.processImage(
-        InputImage.fromFilePath(photo.path),
+        InputImage.fromFilePath(path),
       );
       final lines = [
         for (final block in result.blocks)
@@ -62,7 +71,6 @@ class ReceiptScanner {
       return parseReceipt(groupIntoRows(lines));
     } finally {
       await recognizer.close();
-      await _deleteQuietly(photo.path);
     }
   }
 
