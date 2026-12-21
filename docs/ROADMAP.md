@@ -40,6 +40,7 @@ Each step ends with something usable on the phone.
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
+| E | Android emulator check in GitHub Actions: build the release APK, start an emulator, and run on-device tests (first: read a sample receipt with ML Kit). Catches release-only bugs (like F16) before a release, so no test releases are needed. Runs on PRs that touch Android or scanning code | Next, before new features |
 | K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Before the next Flutter update |
 | A | Full security and privacy audit at every level, before v1.0.0 (extends step 6e) | Before going public |
 | – | Make the repository public for friends and family, as v1.0.0 | After the audit (A) |
