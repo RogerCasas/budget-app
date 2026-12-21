@@ -1613,6 +1613,23 @@ propose 2,04 € instead of 17,92 €. Discount words (`desc`, `dto`,
 `descompte`) now mark a row as "not the total". The test uses the rows of
 the real receipt.
 
+## Faster checks
+
+A pull request runs tests (about 3 minutes), then builds for Linux,
+Windows and Android in parallel (2, 5 and about 10 minutes). Two changes
+make that cheaper without weakening it:
+
+- **Docs-only changes skip CI** (`paths-ignore` for Markdown, `docs/` and
+  the licence). A typo fix in the roadmap can't break the app. Workflow
+  files are not ignored: changing how CI works must still run CI.
+- **Gradle cache** (`setup-java`'s `cache: gradle`): the Android build
+  reuses downloaded libraries instead of fetching them every time. Why it
+  is safe: GitHub only lets a branch read caches from itself or from main,
+  so a pull request can't slip files into a release build.
+
+Considered and rejected: building Android only on main (a broken build
+would only be found after merging).
+
 ---
 
 ## Glossary
