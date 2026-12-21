@@ -110,6 +110,13 @@ void main() {
     expect(again.received, 0);
   });
 
+  test('QR pairing: the phone shows the code the laptop asks about', () async {
+    String? phoneCode;
+    await client.pairWithInvite(invite(), showCode: (c) => phoneCode = c);
+    expect(phoneCode, matches(RegExp(r'^\d{6}$')));
+    expect(asked.single.code, phoneCode);
+  });
+
   test('typed address: both sides see the same 6-digit code', () async {
     server.startPairing();
     String? phoneCode;

@@ -600,5 +600,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "syncWaitingCode": "On the computer, check that it shows this same code, then press Pair:"
 }

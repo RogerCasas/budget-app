@@ -817,4 +817,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String syncAllDone(int count) {
     return 'Sincronitzat: $count canvis rebuts';
   }
+
+  @override
+  String get syncWaitingCode =>
+      'A l\'ordinador, comprova que mostra aquest mateix codi i prem Vincula:';
 }
