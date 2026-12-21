@@ -35,7 +35,8 @@ Each step ends with something usable on the phone.
 | F13 | Feedback: the top bar turns green when the list scrolls under it. This is Material 3's "scrolled under" effect, by design; decide to keep, soften or turn off | Kept as is (by design, your call) |
 | F14 | Feedback: Settings only reachable from Movements; consider a settings button on every tab | In review |
 | F15 | Feedback: swipe left/right to change tab; check for conflicts (charts touch, forms) | In review |
-| F16 | Feedback: receipt photo did not work with two real receipts (Lidl, Espucarn). Found: Lidl's "Desc. total en compra 2,04" was taken as the total (fixed). The phone showed "Couldn't read the photo": an error while reading, not the parser. The message now adds a short error code to find the cause | In progress |
+| F16 | Feedback: receipt photo did not work with two real receipts (Lidl, Espucarn). Found: Lidl's "Desc. total en compra 2,04" was taken as the total (fixed). The phone showed "Couldn't read the photo": an error while reading, not the parser. The message now adds a short error code to find the cause | Done in 0.4.3 (R8 was removing ML Kit classes; confirmed on the phone: Lidl read as 17,92 € on 19/12) |
+| F17 | Receipt shop name: a logo read by OCR gives nonsense ("Lgdl" for Lidl). Prefer the company line below it ("LIDL SUPERMERCADOS S.A.U." → "Lidl") | Next |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
