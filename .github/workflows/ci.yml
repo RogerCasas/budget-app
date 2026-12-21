@@ -14,9 +14,21 @@
 name: CI
 
 on:
+  # Changes to documentation only (README, docs/, other Markdown, the
+  # licence) can't break the app, so they skip the ~12 minutes of tests and
+  # builds. Anything else, including a workflow file, runs everything.
+  # Releases call this file directly, so they always run in full.
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - LICENSE
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - LICENSE
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -75,6 +87,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Keeps Gradle's downloaded libraries between runs (keyed on the
+          # Gradle files, so a dependency change starts fresh). Faster
+          # Android builds; GitHub keeps pull-request caches away from main,
+          # so a pull request can't plant files in a release build.
+          cache: gradle
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version-file: pubspec.yaml
