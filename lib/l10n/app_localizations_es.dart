@@ -107,6 +107,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scanFailed => 'No se ha podido leer la foto. Vuelve a intentarlo.';
 
   @override
+  String scanFailedCode(String message, String code) {
+    return '$message ($code)';
+  }
+
+  @override
   String get deleteEntryQuestion => '¿Eliminar este movimiento?';
 
   @override

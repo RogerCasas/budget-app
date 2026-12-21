@@ -25,6 +25,7 @@
   "scanCheck": "Revisa los valores, elige una categoría y guarda.",
   "scanUnreadable": "No se ha podido leer este tique. Introdúcelo a mano.",
   "scanFailed": "No se ha podido leer la foto. Vuelve a intentarlo.",
+  "scanFailedCode": "{message} ({code})",
   "deleteEntryQuestion": "¿Eliminar este movimiento?",
   "editEntry": "Editar movimiento",
   "newEntry": "Nuevo movimiento",

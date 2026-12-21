@@ -78,6 +78,17 @@
   "scanCheck": "Check the values, pick a category and save.",
   "scanUnreadable": "Couldn't read this receipt. Enter it by hand.",
   "scanFailed": "Couldn't read the photo. Try again.",
+  "scanFailedCode": "{message} ({code})",
+  "@scanFailedCode": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "deleteEntryQuestion": "Delete this entry?",
   "editEntry": "Edit entry",
   "newEntry": "New entry",

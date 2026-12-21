@@ -252,6 +252,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t read the photo. Try again.'**
   String get scanFailed;
 
+  /// No description provided for @scanFailedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} ({code})'**
+  String scanFailedCode(String message, String code);
+
   /// No description provided for @deleteEntryQuestion.
   ///
   /// In en, this message translates to:

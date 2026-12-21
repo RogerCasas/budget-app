@@ -25,6 +25,7 @@
   "scanCheck": "Revisa els valors, tria una categoria i desa.",
   "scanUnreadable": "No s'ha pogut llegir aquest tiquet. Introdueix-lo a mà.",
   "scanFailed": "No s'ha pogut llegir la foto. Torna-ho a provar.",
+  "scanFailedCode": "{message} ({code})",
   "deleteEntryQuestion": "Vols eliminar aquest moviment?",
   "editEntry": "Edita el moviment",
   "newEntry": "Nou moviment",
