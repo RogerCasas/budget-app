@@ -22,18 +22,6 @@ on:
       - "pubspec.lock"
       - "scripts/device_selfcheck.sh"
       - ".github/workflows/device.yml"
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "lib/services/receipt_scanner.dart"
-      - "lib/util/receipt_parser.dart"
-      - "lib/data/**"
-      - "device_checks/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "scripts/device_selfcheck.sh"
-      - ".github/workflows/device.yml"
   workflow_dispatch:
 
 permissions:
