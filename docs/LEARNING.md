@@ -1647,6 +1647,38 @@ The fix keeps ML Kit's classes as they are (`-keep` rules in
 the message now also shows the start of the Java error text for this
 generic code, with file paths cut out and odd characters removed.
 
+## An Android emulator in CI (roadmap item E)
+
+**The gap.** Our tests run on a computer: fast, but without ML Kit and
+without R8 (release shrinking). The receipt failure (F16) lived exactly
+there, so only a release on your phone could show it.
+
+**What runs now** (`.github/workflows/device.yml`):
+
+1. Build a **release** APK whose entry point is
+   `device_checks/ocr_selfcheck.dart` instead of the app. Same Gradle
+   settings, same R8 rules, same plugins; only the first Dart file differs.
+2. Start an Android 14 emulator on GitHub's Linux runner (KVM makes it
+   fast) with `reactivecircus/android-emulator-runner`, pinned to a commit
+   like every action we use.
+3. `scripts/device_selfcheck.sh` installs the APK, starts it, and waits
+   for one line in Android's log: `BUDGET_SELFCHECK OK total=1250`.
+
+The self-check draws a made-up receipt with Flutter's own drawing code
+(no real receipt, no image file in the repository), saves it as a PNG,
+and reads it with `ReceiptScanner.readPhoto`, the same function the app
+uses after you pick a photo.
+
+**Why not `flutter drive` / `integration_test`?** They need a connection
+into the running app (the "VM service"), which release builds don't have.
+They work in debug or profile mode, but those don't run R8, so they would
+have missed F16. A small release app that writes its result to the log
+tests the real thing.
+
+**When it runs.** Only on changes that can affect it (Android settings,
+the scanner and parser, dependencies, the check itself), because an
+emulator adds several minutes.
+
 ---
 
 ## Glossary
