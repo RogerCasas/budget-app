@@ -1,0 +1,79 @@
+# On-device check (roadmap item E): builds the RELEASE APK of a small
+# self-check app (device_checks/), runs it on an Android emulator and
+# checks that ML Kit really reads a receipt. Catches problems that only
+# appear in release builds on a device, which the normal tests (run on a
+# computer, without ML Kit) cannot see. See docs/LEARNING.md.
+#
+# Runs only when something that can affect it changes, because an
+# emulator adds several minutes.
+
+name: Device check
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - "lib/services/receipt_scanner.dart"
+      - "lib/util/receipt_parser.dart"
+      - "device_checks/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "scripts/device_selfcheck.sh"
+      - ".github/workflows/device.yml"
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "lib/services/receipt_scanner.dart"
+      - "lib/util/receipt_parser.dart"
+      - "device_checks/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "scripts/device_selfcheck.sh"
+      - ".github/workflows/device.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # Same release settings as the real app (R8 shrinking, our rules),
+      # only the entry point differs. Signed with the debug key: this APK
+      # is thrown away after the check and never published.
+      - name: Build the self-check release APK
+        run: flutter build apk --release -t device_checks/ocr_selfcheck.dart
+      # GitHub's Linux runners can run emulators fast once KVM is enabled.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on an Android emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: ./scripts/device_selfcheck.sh
