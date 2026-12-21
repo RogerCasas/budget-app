@@ -608,5 +608,6 @@
   "categoryName": "Name",
   "categoryNameEmpty": "Enter a name",
   "categoryIcon": "Icon",
-  "categoryColor": "Colour"
+  "categoryColor": "Colour",
+  "syncWaitingCode": "On the computer, check that it shows this same code, then press Pair:"
 }

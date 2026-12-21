@@ -232,5 +232,6 @@
   "categoryName": "Nom",
   "categoryNameEmpty": "Escriu un nom",
   "categoryIcon": "Icona",
-  "categoryColor": "Color"
+  "categoryColor": "Color",
+  "syncWaitingCode": "A l'ordinador, comprova que mostra aquest mateix codi i prem Vincula:"
 }

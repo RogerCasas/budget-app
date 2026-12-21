@@ -232,5 +232,6 @@
   "categoryName": "Nombre",
   "categoryNameEmpty": "Escribe un nombre",
   "categoryIcon": "Icono",
-  "categoryColor": "Color"
+  "categoryColor": "Color",
+  "syncWaitingCode": "En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:"
 }

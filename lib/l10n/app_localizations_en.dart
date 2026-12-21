@@ -839,4 +839,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryColor => 'Colour';
+
+  @override
+  String get syncWaitingCode =>
+      'On the computer, check that it shows this same code, then press Pair:';
 }

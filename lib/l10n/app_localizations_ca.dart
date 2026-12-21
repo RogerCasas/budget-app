@@ -841,4 +841,8 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get categoryColor => 'Color';
+
+  @override
+  String get syncWaitingCode =>
+      'A l\'ordinador, comprova que mostra aquest mateix codi i prem Vincula:';
 }

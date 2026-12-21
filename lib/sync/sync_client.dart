@@ -94,8 +94,14 @@ class SyncClient {
   //       yet), accept the laptop ONLY if its certificate matches the
   //       fingerprint in the QR code, then send our certificate and the
   //       one-time secret inside the encrypted connection.
+  //       The 6-digit code (from both certificates) is handed to
+  //       [showCode], so the phone shows the same code the laptop asks
+  //       you to compare (F18: the phone used to show none).
   // RESULT: after you confirm on the laptop, each device trusts the other.
-  Future<Peer> pairWithInvite(PairingInvite invite) async {
+  Future<Peer> pairWithInvite(
+    PairingInvite invite, {
+    void Function(String code)? showCode,
+  }) async {
     final socket = await SecureSocket.connect(
       _homeAddress(invite.host),
       invite.port,
@@ -103,6 +109,7 @@ class SyncClient {
       onBadCertificate: (c) => fingerprintOfDer(c.der) == invite.fingerprint,
       timeout: const Duration(seconds: 10),
     );
+    showCode?.call(pairingCode(identity.fingerprint, invite.fingerprint));
     return _pair(socket, invite.host, invite.port, {
       'mode': 'qr',
       'secret': invite.secret,

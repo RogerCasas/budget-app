@@ -1499,6 +1499,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Colour'**
   String get categoryColor;
+
+  /// No description provided for @syncWaitingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'On the computer, check that it shows this same code, then press Pair:'**
+  String get syncWaitingCode;
 }
 
 class _AppLocalizationsDelegate

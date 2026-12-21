@@ -17,7 +17,7 @@ Each step ends with something usable on the phone.
 | 6c | Pairing (QR, typed code as backup) and the mutual-TLS connection, as tested code; home addresses only | Done |
 | 6d | Sync screen: QR code on the computer, photo/typed pairing on the phone, "Sync now"; INTERNET permission | Done |
 | 6e | Security review and learning write-up | |
-| 6f | Automatic sync while the app is open (on/off): the phone syncs on opening, a few seconds after each change and every 15 min; the computer listens while its app is open. Plus a one-tap "Sync now" in Settings | In progress |
+| 6f | Automatic sync while the app is open (on/off): the phone syncs on opening, a few seconds after each change and every 15 min; the computer listens while its app is open. Plus a one-tap "Sync now" in Settings | Done |
 | 7 | Shared expenses with another person | |
 | F1 | Feedback: date fields look like the other fields (outlined box, calendar icon) in the entry and recurring forms | Done |
 | F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | Done |
@@ -37,6 +37,7 @@ Each step ends with something usable on the phone.
 | F15 | Feedback: swipe left/right to change tab; check for conflicts (charts touch, forms) | In review |
 | F16 | Feedback: receipt photo did not work with two real receipts (Lidl, Espucarn). Found: Lidl's "Desc. total en compra 2,04" was taken as the total (fixed). The phone showed "Couldn't read the photo": an error while reading, not the parser. The message now adds a short error code to find the cause | Done in 0.4.3 (R8 was removing ML Kit classes; confirmed on the phone: Lidl read as 17,92 € on 19/12) |
 | F17 | Receipt shop name: a logo read by OCR gives nonsense ("Lgdl" for Lidl). Prefer the company line below it ("LIDL SUPERMERCADOS S.A.U." → "Lidl") | Done |
+| F18 | Feedback: pairing by QR photo showed no 6-digit code on the phone, while the laptop asked to compare it. The phone now shows the same code while waiting | Done |
 | F19 | Manage categories: create your own (expense or income), rename any category, pick an icon and colour. A renamed starter category shows your name in every language | In review |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |

@@ -843,4 +843,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryColor => 'Color';
+
+  @override
+  String get syncWaitingCode =>
+      'En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:';
 }

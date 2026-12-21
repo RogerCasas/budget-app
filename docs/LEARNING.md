@@ -1752,6 +1752,20 @@ same result); a push from the computer to the phone (the phone would
 have to listen on the network, which means more exposure on the device
 you carry around).
 
+### F18: the code the phone forgot to show
+
+When you pair by photographing the QR code, the laptop asks "Only accept
+if Android shows this same code", but the phone only said "Accept the
+pairing on the computer". The QR path didn't need a code on the phone:
+the photo already carries the laptop's fingerprint and a one-time
+secret, which is stronger than comparing digits. But a dialog that asks
+you to compare with something that isn't there is confusing, and it
+trains people to press "Pair" without checking. Now the phone works out
+the same code (from both certificates) and shows it while it waits. A
+test checks that the phone's code equals the one the laptop asks about.
+
+---
+
 ## Small leftovers for 0.6.0
 
 ### "My order" for recurring bills (F5, second part)
