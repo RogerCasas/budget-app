@@ -121,7 +121,7 @@
   "catSport": "Deporte",
   "categoriesTile": "Categorías",
   "categoriesTileSubtitle": "Elige qué categorías mostrar",
-  "categoriesIntro": "Las categorías desactivadas no aparecen al añadir movimientos, periódicos o presupuestos. Los movimientos anteriores las conservan.",
+  "categoriesIntro": "Toca una categoría para cambiarle el nombre o el icono. Las categorías desactivadas no aparecen al añadir movimientos, periódicos o presupuestos. Los movimientos anteriores las conservan.",
   "categoryLastOne": "Deja al menos una categoría activa de cada tipo.",
   "sortBy": "Ordenar por",
   "sortNextFirst": "Próxima fecha: más cercana primero",
@@ -225,5 +225,13 @@
   "syncAllSubtitle": "Con todos los ordenadores emparejados, ahora",
   "syncAllNone": "Aún no hay ningún ordenador emparejado. Empareja uno en Sincronizar con tus dispositivos.",
   "syncAllDone": "Sincronizado: {count} cambios recibidos",
+  "sortCustom": "Mi orden",
+  "dragToReorder": "Arrastra ≡ para ponerlos en tu propio orden.",
+  "categoryNew": "Nueva categoría",
+  "categoryEdit": "Editar categoría",
+  "categoryName": "Nombre",
+  "categoryNameEmpty": "Escribe un nombre",
+  "categoryIcon": "Icono",
+  "categoryColor": "Color",
   "syncWaitingCode": "En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:"
 }

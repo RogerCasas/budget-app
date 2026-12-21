@@ -354,10 +354,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_file_dialog
-      sha256: "3765fca2a6babe983730a3105e9d652d852fe463c44bb7713344f11bec40d393"
+      sha256: "75ec32e015c7ace9eb203b2dda246ec269b2b3001da76bf67e70ec5a2fdbf674"
       url: "https://pub.dev"
     source: hosted
-    version: "3.3.6"
+    version: "3.3.8"
   flutter_lints:
     dependency: "direct dev"
     description:

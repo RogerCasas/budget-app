@@ -438,7 +438,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoriesIntro =>
-      'Las categorías desactivadas no aparecen al añadir movimientos, periódicos o presupuestos. Los movimientos anteriores las conservan.';
+      'Toca una categoría para cambiarle el nombre o el icono. Las categorías desactivadas no aparecen al añadir movimientos, periódicos o presupuestos. Los movimientos anteriores las conservan.';
 
   @override
   String get categoryLastOne =>
@@ -819,6 +819,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncAllDone(int count) {
     return 'Sincronizado: $count cambios recibidos';
   }
+
+  @override
+  String get sortCustom => 'Mi orden';
+
+  @override
+  String get dragToReorder => 'Arrastra ≡ para ponerlos en tu propio orden.';
+
+  @override
+  String get categoryNew => 'Nueva categoría';
+
+  @override
+  String get categoryEdit => 'Editar categoría';
+
+  @override
+  String get categoryName => 'Nombre';
+
+  @override
+  String get categoryNameEmpty => 'Escribe un nombre';
+
+  @override
+  String get categoryIcon => 'Icono';
+
+  @override
+  String get categoryColor => 'Color';
 
   @override
   String get syncWaitingCode =>

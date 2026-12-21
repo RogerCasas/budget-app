@@ -58,11 +58,14 @@ extension SyncChanges on AppDatabase {
       for (final r in rules)
         if (r.changedAt.compareTo(since) > 0)
           {
-            'table': 'recurringRules',
-            ...strip(r.toJson())..remove('categoryId'),
-            'categorySyncId': catSync[r.categoryId],
-            // Each device keeps its own count (see generateDueRecurring).
-          }..remove('generatedCount'),
+              'table': 'recurringRules',
+              ...strip(r.toJson())..remove('categoryId'),
+              'categorySyncId': catSync[r.categoryId],
+              // Each device keeps its own count (see generateDueRecurring)
+              // and its own order ("My order").
+            }
+            ..remove('generatedCount')
+            ..remove('sortPosition'),
       for (final t in await (select(
         transactions,
       )..where((t) => t.changedAt.isBiggerThanValue(since))).get())
@@ -153,8 +156,9 @@ extension SyncChanges on AppDatabase {
             ...c,
             'id': local?.id ?? 0,
             'categoryId': await categoryIdOf(c['categorySyncId']),
-            // Keep this device's own count (never sent).
+            // Keep this device's own count and order (never sent).
             'generatedCount': local?.generatedCount ?? 0,
+            'sortPosition': local?.sortPosition,
           });
           await _write(
             recurringRules,

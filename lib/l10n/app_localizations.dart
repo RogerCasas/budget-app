@@ -831,7 +831,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoriesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.'**
+  /// **'Tap a category to rename it or change its icon. Turned-off categories are hidden when you add entries, recurring items or budgets. Past entries keep theirs.'**
   String get categoriesIntro;
 
   /// No description provided for @categoryLastOne.
@@ -1451,6 +1451,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synced: {count} changes received'**
   String syncAllDone(int count);
+
+  /// No description provided for @sortCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'My order'**
+  String get sortCustom;
+
+  /// No description provided for @dragToReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag ≡ to put them in your own order.'**
+  String get dragToReorder;
+
+  /// No description provided for @categoryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get categoryNew;
+
+  /// No description provided for @categoryEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get categoryEdit;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get categoryName;
+
+  /// No description provided for @categoryNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get categoryNameEmpty;
+
+  /// No description provided for @categoryIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get categoryIcon;
+
+  /// No description provided for @categoryColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get categoryColor;
 
   /// No description provided for @syncWaitingCode.
   ///

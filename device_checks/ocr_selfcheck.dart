@@ -10,7 +10,10 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:budget_app/data/database.dart';
+import 'package:budget_app/data/open_database.dart';
 import 'package:budget_app/services/receipt_scanner.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -21,7 +24,8 @@ const marker = 'BUDGET_SELFCHECK';
 // HOW:  draw a made-up receipt (no real data, no image file in the repo),
 //       save it as a PNG, read it with the app's own ReceiptScanner code,
 //       and print OK or FAIL with the reason.
-// RESULT: "BUDGET_SELFCHECK OK total=1250" in the log, or a FAIL line.
+//       Then the same for the encrypted database (see _checkDatabase).
+// RESULT: "BUDGET_SELFCHECK OK total=1250 db=ok" in the log, or a FAIL.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   String result;
@@ -29,7 +33,7 @@ Future<void> main() async {
     final path = await _drawReceipt();
     final guess = await ReceiptScanner().readPhoto(path);
     result = guess.totalCents == 1250
-        ? 'OK total=1250'
+        ? 'OK total=1250 db=${await _checkDatabase()}'
         : 'FAIL wrong total: ${guess.totalCents}';
   } catch (e, stack) {
     // Synthetic data only, so the full error is safe to print here.
@@ -44,6 +48,50 @@ Future<void> main() async {
       child: Center(child: Text(result.split('\n').first)),
     ),
   );
+}
+
+// GOAL: prove the real database works in a release build on Android:
+//       the encrypted SQLite library, the key in the Android Keystore,
+//       every migration up to the newest schema, and the newest features
+//       (your own categories, "My order" for recurring bills).
+// HOW:  open it exactly like the app does, write made-up rows, read them
+//       back, and check the order. A failure throws, so main prints FAIL.
+// RESULT: "ok".
+Future<String> _checkDatabase() async {
+  final db = await openAppDatabase();
+  try {
+    final cat = await db.addCategory(
+      name: 'Selfcheck',
+      kind: TxKind.expense,
+      iconKey: 'pets',
+      colorValue: 0xFF00897B,
+    );
+    Future<int> rule(String note, int day) => db.addRecurring(
+      RecurringRulesCompanion.insert(
+        amountCents: 100,
+        kind: TxKind.expense,
+        categoryId: cat,
+        frequency: Frequency.monthly,
+        startDate: DateTime(2027, 1, day),
+        note: Value(note),
+      ),
+    );
+    final a = await rule('A', 1), b = await rule('B', 2);
+    await db.reorderRecurring([b, a]);
+    final rows = await db.watchRecurring().first;
+    final order = [
+      for (final (r, _)
+          in rows.toList()..sort(
+            (x, y) =>
+                (x.$1.sortPosition ?? 99).compareTo(y.$1.sortPosition ?? 99),
+          ))
+        r.note,
+    ];
+    if (order.join() != 'BA') throw StateError('order $order');
+    return 'ok';
+  } finally {
+    await db.close();
+  }
 }
 
 /// Draws black text on white, like a printed receipt, and saves a PNG.

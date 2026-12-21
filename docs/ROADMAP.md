@@ -23,7 +23,7 @@ Each step ends with something usable on the phone.
 | F2 | Feedback: recurring dates by rule, not only a fixed day: start, middle or end of the month, last day, first Monday, last Friday, last working day, Nth weekday | Done |
 | F3 | Feedback: a budget can be a percentage of the month's total income (e.g. invest 10%) instead of a fixed amount | Done |
 | F4 | Feedback: the Save button is cut off at the bottom of the form on the phone and sometimes hard to tap; move it up | In review |
-| F5 | Feedback: order recurring items by hand (drag) or by a chosen sort: amount high to low or low to high, date in the month first to last or last to first | In review |
+| F5 | Feedback: order recurring items by hand (drag) or by a chosen sort: amount high to low or low to high, date in the month first to last or last to first | In review (sort menu done; drag "My order" added for 0.6.0, kept per device) |
 | F6 | Feedback: an "Investment" category (icon: a stack of coins); decide whether "Sport" gets its own category or stays under Leisure | In review |
 | F6+ | Feedback: a "Sport" category, and a switch per category in Settings › Categories to hide the ones you don't use | In review |
 | F7 | Feedback: inside each day of the list, income first, then expenses, each from the largest amount to the smallest | In review |
@@ -38,16 +38,18 @@ Each step ends with something usable on the phone.
 | F16 | Feedback: receipt photo did not work with two real receipts (Lidl, Espucarn). Found: Lidl's "Desc. total en compra 2,04" was taken as the total (fixed). The phone showed "Couldn't read the photo": an error while reading, not the parser. The message now adds a short error code to find the cause | Done in 0.4.3 (R8 was removing ML Kit classes; confirmed on the phone: Lidl read as 17,92 € on 19/12) |
 | F17 | Receipt shop name: a logo read by OCR gives nonsense ("Lgdl" for Lidl). Prefer the company line below it ("LIDL SUPERMERCADOS S.A.U." → "Lidl") | Done |
 | F18 | Feedback: pairing by QR photo showed no 6-digit code on the phone, while the laptop asked to compare it. The phone now shows the same code while waiting | Done |
+| F19 | Manage categories: create your own (expense or income), rename any category, pick an icon and colour. A renamed starter category shows your name in every language | In review |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
 | E | Android emulator check in GitHub Actions: build the release APK, start an emulator, and run on-device tests (first: read a sample receipt with ML Kit). Catches release-only bugs (like F16) before a release, so no test releases are needed. Runs on PRs that touch Android or scanning code | In progress |
-| K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Before the next Flutter update |
+| K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Done: flutter_file_dialog 3.3.7+ no longer applies the plugin; upgraded to 3.3.8 (no new permission) |
 | T | Learn and apply established testing practices before v1.0.0: fuzzing (random and malformed input for the parsers, backup import and sync messages), property-based tests, mutation testing (do the tests notice a planted bug?), coverage, golden (screenshot) tests, and on-device tests on more Android versions. With a learning write-up | When the app is ready for v1.0.0, alongside the audit (A) |
 | A | Full security and privacy audit at every level, before v1.0.0 (extends step 6e) | Before going public |
 | – | Make the repository public for friends and family, as v1.0.0 | After the audit (A) |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After the repo is public and the app in daily use |
+| Q | Pair by pointing the camera at the QR code (live detection) instead of taking a photo. Option found: Google's code scanner in Play services, which needs no camera permission. On hold: Roger prefers not to depend on Google Play services for now. Study the options properly first (Play services scanner, a camera permission only while pairing, the camera app opening a pairing link) | Future, to study |
 
 Out of scope: multiple currencies (EUR only), bank connections.
 

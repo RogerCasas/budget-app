@@ -1766,6 +1766,77 @@ test checks that the phone's code equals the one the laptop asks about.
 
 ---
 
+## Small leftovers for 0.6.0
+
+### "My order" for recurring bills (F5, second part)
+
+The sort menu gained a sixth choice, **My order**. In it, each row has a
+handle (≡); drag it to move the bill. The new place of every bill is
+saved at once in a new column, `sortPosition` (schema v7). Bills that
+were never placed (all of them at first, and new ones) go after the
+placed ones, by next date.
+
+**Decision: the order is not synced.** The first plan said "a synced
+field". But sync decides per row, "newest change wins" (step 6a).
+Dragging one bill renumbers many rows; if those rows were stamped, a
+reorder on the phone could win over an amount you just changed on the
+laptop, and your change would be lost. The order is a way of *looking*
+at your bills, like the sort menu, so each device keeps its own,
+exactly like `generatedCount`: not stamped, never sent, and kept when a
+sync updates the row. A test checks that reordering changes no stamp and
+sends nothing. Alternative considered: sync it with its own stamp per
+row (a second clock just for the order), which costs a lot of
+complexity for little gain.
+
+**Flutter detail.** `ReorderableListView` with `buildDefaultDragHandles:
+false` and our own `ReorderableDragStartListener` on the ≡ icon, so a
+tap on the row still opens it and the amount stays visible. The newer
+`onReorderItem` callback already gives the final index (the older
+`onReorder` needed a "minus one when moving down" fix).
+
+### Manage categories (F19)
+
+Settings › Categories now has a **New category** button, and tapping
+any category opens it to change its name, icon (36 to pick from) and
+colour (12). The switch stays at the right to turn it on or off.
+
+- The database already had everything: `builtinKey` is null for your
+  own categories, so no schema change was needed.
+- **Starter categories** show a translated name through their
+  `builtinKey` ("Supermercat" in Catalan). If you only change the icon
+  or colour, the translation stays. If you change the name, the key is
+  removed, so your name shows in every language. Their `syncId` stays
+  `builtin:groceries`, so the "add missing starters" step never brings a
+  second copy back.
+- Every change is stamped, so it reaches your other devices.
+
+**Testing note.** A widget test that saved twice in a row hung: the
+second database write started on the test's fake clock and held the
+database while the test waited for it in real time. The rename is now
+checked with a plain database test, and the widget test covers the
+form (empty name refused, icon and colour saved).
+
+### The file dialog warning (K)
+
+The Android build warned that `flutter_file_dialog` applied the Kotlin
+Gradle Plugin, which future Flutter versions will refuse. Its author
+fixed that in 3.3.7, so the answer was the simplest one: upgrade (to
+3.3.8). Its Android manifest still asks for no permission. The
+alternatives (moving to `file_selector`, which can't save files on
+Android, or writing our own bridge) are no longer needed.
+
+### The emulator check now covers the database
+
+The on-device check (item E) used to read a receipt only. It now also
+opens the real encrypted database exactly like the app (key in the
+Android Keystore, encrypted SQLite, every migration up to v7), creates a
+category and two recurring bills, reorders them, and reads the order
+back. The check also runs when anything in `lib/data/` changes. The
+screens themselves are covered by widget tests: a release build can't
+be driven by a test from outside (see item E).
+
+---
+
 ## Glossary
 
 - **APK:** the Android app package file.

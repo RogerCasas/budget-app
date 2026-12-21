@@ -1,6 +1,7 @@
 # On-device check (roadmap item E): builds the RELEASE APK of a small
 # self-check app (device_checks/), runs it on an Android emulator and
-# checks that ML Kit really reads a receipt. Catches problems that only
+# checks that ML Kit really reads a receipt and that the encrypted
+# database opens, migrates and saves. Catches problems that only
 # appear in release builds on a device, which the normal tests (run on a
 # computer, without ML Kit) cannot see. See docs/LEARNING.md.
 #
@@ -15,6 +16,7 @@ on:
       - "android/**"
       - "lib/services/receipt_scanner.dart"
       - "lib/util/receipt_parser.dart"
+      - "lib/data/**"
       - "device_checks/**"
       - "pubspec.yaml"
       - "pubspec.lock"
@@ -26,6 +28,7 @@ on:
       - "android/**"
       - "lib/services/receipt_scanner.dart"
       - "lib/util/receipt_parser.dart"
+      - "lib/data/**"
       - "device_checks/**"
       - "pubspec.yaml"
       - "pubspec.lock"
