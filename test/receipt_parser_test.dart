@@ -168,4 +168,22 @@ void main() {
     expect(g.totalCents, 160);
     expect(g.date, DateTime(2026, 12, 19));
   });
+
+  test('a misread logo gives way to the company line (F17)', () {
+    expect(
+      findMerchant([
+        'Lgdl',
+        'LIDL SUPERMERCADOS S.A.U.',
+        'Crta. Sta Creu de Calafell, 111',
+      ]),
+      'Lidl',
+    );
+    // A long first row is a real name, even with a company line below.
+    expect(
+      findMerchant(['Bar La Plaza', 'RESTAURACIO PLAZA S.L.']),
+      'Bar La Plaza',
+    );
+    // A short first row without any company line is kept.
+    expect(findMerchant(['DIA', 'C/ Mayor 12']), 'Dia');
+  });
 }

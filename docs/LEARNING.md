@@ -1647,6 +1647,16 @@ The fix keeps ML Kit's classes as they are (`-keep` rules in
 the message now also shows the start of the Java error text for this
 generic code, with file paths cut out and odd characters removed.
 
+## F17: the shop name behind a logo
+
+On the Lidl receipt, OCR read the printed logo as "Lgdl", and the app took
+the first name-like row. Now, when that first row is one short word and
+a company line with a legal form follows ("LIDL SUPERMERCADOS S.A.U."),
+the app uses the company line instead, minus the legal form and words
+that describe the business ("supermercados"): "Lidl". A long first row
+("Bar La Plaza") still wins, because a shop's own name is usually what
+you want, not its company.
+
 ---
 
 ## Glossary
