@@ -224,5 +224,6 @@
   "syncAutoComputer": "Amb l'app oberta, encara que estigui minimitzada, el mòbil pot sincronitzar amb aquest ordinador sense obrir aquesta pantalla",
   "syncAllSubtitle": "Amb tots els ordinadors aparellats, ara",
   "syncAllNone": "Encara no hi ha cap ordinador aparellat. Aparella'n un a Sincronitza amb els teus dispositius.",
-  "syncAllDone": "Sincronitzat: {count} canvis rebuts"
+  "syncAllDone": "Sincronitzat: {count} canvis rebuts",
+  "syncWaitingCode": "A l'ordinador, comprova que mostra aquest mateix codi i prem Vincula:"
 }

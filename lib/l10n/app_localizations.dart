@@ -1451,6 +1451,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synced: {count} changes received'**
   String syncAllDone(int count);
+
+  /// No description provided for @syncWaitingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'On the computer, check that it shows this same code, then press Pair:'**
+  String get syncWaitingCode;
 }
 
 class _AppLocalizationsDelegate

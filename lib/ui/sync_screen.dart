@@ -56,6 +56,10 @@ class _SyncScreenState extends State<SyncScreen> {
   /// Something is running (pairing or syncing); buttons wait.
   bool _busy = false;
 
+  /// While pairing from the phone: the 6-digit code the computer shows
+  /// too, so you can check they match before pressing "Pair" there.
+  String? _waitingCode;
+
   @override
   void initState() {
     super.initState();
@@ -303,7 +307,14 @@ class _SyncScreenState extends State<SyncScreen> {
       return;
     }
     final invite = result;
-    await _runPairing(() => _client().pairWithInvite(invite));
+    await _runPairing(
+      () => _client().pairWithInvite(
+        invite,
+        showCode: (code) {
+          if (mounted) setState(() => _waitingCode = code);
+        },
+      ),
+    );
   }
 
   Future<void> _pairByAddress() async {
@@ -347,7 +358,8 @@ class _SyncScreenState extends State<SyncScreen> {
         ],
       ),
     );
-    if (ok ?? false) setState(() {}); // shows "accept on the computer"
+    // Keep the code on screen while the computer asks for the OK.
+    if (ok ?? false) setState(() => _waitingCode = code);
     return ok ?? false;
   }
 
@@ -365,7 +377,12 @@ class _SyncScreenState extends State<SyncScreen> {
     } catch (_) {
       if (mounted) _say(l.syncPairFailed);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _waitingCode = null;
+        });
+      }
       await _reloadPeers();
     }
   }
@@ -435,7 +452,12 @@ class _SyncScreenState extends State<SyncScreen> {
               child: ListView(
                 children: [
                   if (_busy) const LinearProgressIndicator(),
-                  if (_busy) _Note(l.syncWaiting),
+                  if (_busy)
+                    _Note(
+                      _waitingCode == null ? l.syncWaiting : l.syncWaitingCode,
+                    ),
+                  if (_busy && _waitingCode != null)
+                    Center(child: _CodeText(_waitingCode!)),
                   if (_setup.canHost) ..._hostPart(l),
                   ListTile(
                     key: const Key('pairWithComputer'),

@@ -224,5 +224,6 @@
   "syncAutoComputer": "Con la app abierta, aunque esté minimizada, tu móvil puede sincronizar con este ordenador sin abrir esta pantalla",
   "syncAllSubtitle": "Con todos los ordenadores emparejados, ahora",
   "syncAllNone": "Aún no hay ningún ordenador emparejado. Empareja uno en Sincronizar con tus dispositivos.",
-  "syncAllDone": "Sincronizado: {count} cambios recibidos"
+  "syncAllDone": "Sincronizado: {count} cambios recibidos",
+  "syncWaitingCode": "En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:"
 }

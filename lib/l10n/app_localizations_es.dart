@@ -819,4 +819,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncAllDone(int count) {
     return 'Sincronizado: $count cambios recibidos';
   }
+
+  @override
+  String get syncWaitingCode =>
+      'En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:';
 }

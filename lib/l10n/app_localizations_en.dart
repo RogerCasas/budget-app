@@ -815,4 +815,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncAllDone(int count) {
     return 'Synced: $count changes received';
   }
+
+  @override
+  String get syncWaitingCode =>
+      'On the computer, check that it shows this same code, then press Pair:';
 }
