@@ -1,11 +1,13 @@
-# Budget
+<p align="center">
+  <img src="docs/logo/banner.png" alt="Budget: private budget and expense tracker for Android, Windows and Linux" width="100%">
+</p>
 
 A free, private budget and expense tracker for Android, Windows and Linux, built with Flutter.
 
 - **Private by design:** your data stays on your phone, in an encrypted
   database. No ads, no tracking, no account, no cloud. Your devices sync
-  directly with each other over your home Wi-Fi, encrypted, and only when
-  you ask.
+  directly with each other over your home Wi-Fi, encrypted, while the app
+  is open (automatically, or when you tap "Sync now").
 - **Fast entry:** amount, category, save. Income and expenses, month by month.
 - **Catalan, Spanish and English:** follows your phone, or pick one in
   Settings; it switches instantly.
