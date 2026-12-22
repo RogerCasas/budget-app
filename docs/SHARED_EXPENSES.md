@@ -1,6 +1,6 @@
 # Shared expenses (step 7): design
 
-Status: **approved** (22 Dec 2026). Data part built (schema v8); screens and transports next.
+Status: **approved** (22 Dec 2026). Data, screens, pairing and transport A built; transport B next.
 
 ## What it does
 
@@ -104,10 +104,12 @@ always computed from the list, never stored, so it can't drift.
   send it on WhatsApp, Telegram, email, anything.
 - She opens it with **Import update** on her Shared screen (Android's
   file picker, as for backups: no storage permission).
-- The file holds every shared change she hasn't confirmed yet, plus
-  "I have received your changes up to X". Each file confirms the other
-  side's earlier ones, so nothing is lost if a file is skipped, and
-  importing the same file twice changes nothing.
+- The file holds **all** shared expenses, deletes included, not only
+  what changed. (The first idea was "changes since what she confirmed",
+  but an edit synced in late from your laptop could carry an older stamp
+  and be skipped.) A year of shared expenses is a few hundred rows, a
+  few kilobytes once compressed, and importing the same file twice
+  changes nothing.
 - File layout: `BUDGETSH` magic, version, sender partner id, nonce,
   then AES-256-GCM ciphertext and tag; the header is authenticated.
   Only her phone has the key, so WhatsApp, a cloud backup or anyone who

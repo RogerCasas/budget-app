@@ -32,8 +32,12 @@ class QrPhotoReader {
   //       2. ML Kit looks for QR codes in it;
   //       3. the first one in our format wins. The photo is deleted in
   //          `finally`, even if reading fails.
-  // RESULT: a PairingInvite, or a QrResult saying why there is none.
-  Future<Object> read() async {
+  // RESULT: an invite, or a QrResult saying why there is none.
+  Future<Object> read() => readAs(PairingInvite.tryParse);
+
+  /// The same, for any QR format: [parse] returns null for codes that are
+  /// not ours (used for partner pairing, step 7).
+  Future<Object> readAs<T extends Object>(T? Function(String) parse) async {
     final photo = await _picker.pickImage(
       source: ImageSource.camera,
       requestFullMetadata: false,
@@ -45,7 +49,7 @@ class QrPhotoReader {
         InputImage.fromFilePath(photo.path),
       );
       for (final code in codes) {
-        final invite = PairingInvite.tryParse(code.rawValue ?? '');
+        final invite = parse(code.rawValue ?? '');
         if (invite != null) return invite;
       }
       return QrResult.notFound;

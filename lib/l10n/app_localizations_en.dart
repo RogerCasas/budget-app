@@ -977,4 +977,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editShared => 'Edit shared expense';
+
+  @override
+  String get pairPartner => 'Pair with your partner';
+
+  @override
+  String get partnerYourName => 'Your name (your partner will see it)';
+
+  @override
+  String get partnerShowCode => 'Show my code';
+
+  @override
+  String get partnerLetPhoto =>
+      'Let your partner take a photo of this code with the app.';
+
+  @override
+  String get partnerTakePhoto => 'Photograph your partner\'s code';
+
+  @override
+  String partnerCompare(String name, String code) {
+    return 'Check that $name\'s phone shows the same code: $code';
+  }
+
+  @override
+  String get partnerCodesMatch => 'Codes match';
+
+  @override
+  String partnerPaired(String name) {
+    return 'Paired with $name';
+  }
+
+  @override
+  String get partnerPhoneOnly =>
+      'Pairing with a partner works from the phone. Your laptop then gets the shared expenses through sync.';
+
+  @override
+  String get partnerNoCode => 'No partner code found in the photo';
+
+  @override
+  String get partnerSelf => 'That\'s your own code';
+
+  @override
+  String get partnerLinkElsewhere =>
+      'Sending and importing updates works on the phone that was paired.';
+
+  @override
+  String get sendUpdate => 'Send update';
+
+  @override
+  String get importUpdate => 'Import update';
+
+  @override
+  String updateImported(int count) {
+    return 'Update imported ($count changes)';
+  }
+
+  @override
+  String get updateUnreadable =>
+      'This file isn\'t an update from your partner, or it is damaged';
+
+  @override
+  String get updateNewer =>
+      'This update comes from a newer version of the app. Update the app first.';
+
+  @override
+  String get updateInvalid =>
+      'This update contains data that isn\'t valid; nothing was changed';
+
+  @override
+  String get updateTooBig => 'This file is too big to be an update';
+
+  @override
+  String get updateSaved => 'Update saved';
+
+  @override
+  String get unpairPartner => 'Unpair';
+
+  @override
+  String unpairQuestion(String name) {
+    return 'Unpair from $name? The shared expenses stay as history; you can pair again later.';
+  }
 }

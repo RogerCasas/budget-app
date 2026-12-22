@@ -4,6 +4,7 @@
 import 'package:budget_app/services/app_lock.dart';
 import 'package:budget_app/services/language.dart';
 import 'package:budget_app/sync/auto_sync.dart';
+import 'package:budget_app/sync/partner.dart';
 import 'package:budget_app/ui/lock_gate.dart';
 
 class FakeAuthenticator extends Authenticator {
@@ -63,4 +64,26 @@ class MemoryAutoSyncSettings extends AutoSyncSettings {
   Future<bool> isOn() async => on;
   @override
   Future<void> setOn(bool value) async => on = value;
+}
+
+/// The partner key in memory instead of secure storage (step 7).
+class MemoryPartnerStore extends PartnerStore {
+  PartnerLink? link;
+  (List<int>, List<int>)? pending;
+
+  @override
+  Future<PartnerLink?> read() async => link;
+  @override
+  Future<void> write(PartnerLink l) async => link = l;
+  @override
+  Future<void> clear() async {
+    link = null;
+    pending = null;
+  }
+
+  @override
+  Future<(List<int>, List<int>)> pendingKeyPair() async =>
+      pending ??= await newPartnerKeyPair();
+  @override
+  Future<void> clearPending() async => pending = null;
 }

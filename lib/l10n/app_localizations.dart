@@ -1727,6 +1727,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit shared expense'**
   String get editShared;
+
+  /// No description provided for @pairPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with your partner'**
+  String get pairPartner;
+
+  /// No description provided for @partnerYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name (your partner will see it)'**
+  String get partnerYourName;
+
+  /// No description provided for @partnerShowCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my code'**
+  String get partnerShowCode;
+
+  /// No description provided for @partnerLetPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your partner take a photo of this code with the app.'**
+  String get partnerLetPhoto;
+
+  /// No description provided for @partnerTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph your partner\'s code'**
+  String get partnerTakePhoto;
+
+  /// No description provided for @partnerCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that {name}\'s phone shows the same code: {code}'**
+  String partnerCompare(String name, String code);
+
+  /// No description provided for @partnerCodesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes match'**
+  String get partnerCodesMatch;
+
+  /// No description provided for @partnerPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired with {name}'**
+  String partnerPaired(String name);
+
+  /// No description provided for @partnerPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing with a partner works from the phone. Your laptop then gets the shared expenses through sync.'**
+  String get partnerPhoneOnly;
+
+  /// No description provided for @partnerNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No partner code found in the photo'**
+  String get partnerNoCode;
+
+  /// No description provided for @partnerSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own code'**
+  String get partnerSelf;
+
+  /// No description provided for @partnerLinkElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending and importing updates works on the phone that was paired.'**
+  String get partnerLinkElsewhere;
+
+  /// No description provided for @sendUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Send update'**
+  String get sendUpdate;
+
+  /// No description provided for @importUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Import update'**
+  String get importUpdate;
+
+  /// No description provided for @updateImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Update imported ({count} changes)'**
+  String updateImported(int count);
+
+  /// No description provided for @updateUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t an update from your partner, or it is damaged'**
+  String get updateUnreadable;
+
+  /// No description provided for @updateNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This update comes from a newer version of the app. Update the app first.'**
+  String get updateNewer;
+
+  /// No description provided for @updateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This update contains data that isn\'t valid; nothing was changed'**
+  String get updateInvalid;
+
+  /// No description provided for @updateTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too big to be an update'**
+  String get updateTooBig;
+
+  /// No description provided for @updateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Update saved'**
+  String get updateSaved;
+
+  /// No description provided for @unpairPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair'**
+  String get unpairPartner;
+
+  /// No description provided for @unpairQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair from {name}? The shared expenses stay as history; you can pair again later.'**
+  String unpairQuestion(String name);
 }
 
 class _AppLocalizationsDelegate

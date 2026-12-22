@@ -979,4 +979,85 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get editShared => 'Editar despesa compartida';
+
+  @override
+  String get pairPartner => 'Vincula amb la teva parella';
+
+  @override
+  String get partnerYourName => 'El teu nom (el veurà la teva parella)';
+
+  @override
+  String get partnerShowCode => 'Mostra el meu codi';
+
+  @override
+  String get partnerLetPhoto =>
+      'Deixa que la teva parella faci una foto d\'aquest codi amb l\'app.';
+
+  @override
+  String get partnerTakePhoto => 'Fotografia el codi de la teva parella';
+
+  @override
+  String partnerCompare(String name, String code) {
+    return 'Comprova que el mòbil de $name mostra el mateix codi: $code';
+  }
+
+  @override
+  String get partnerCodesMatch => 'Els codis coincideixen';
+
+  @override
+  String partnerPaired(String name) {
+    return 'Vinculat amb $name';
+  }
+
+  @override
+  String get partnerPhoneOnly =>
+      'La vinculació amb la teva parella es fa des del mòbil. Després el portàtil rep les despeses compartides en sincronitzar.';
+
+  @override
+  String get partnerNoCode => 'No s\'ha trobat cap codi de parella a la foto';
+
+  @override
+  String get partnerSelf => 'Aquest és el teu propi codi';
+
+  @override
+  String get partnerLinkElsewhere =>
+      'Enviar i importar actualitzacions es fa des del mòbil vinculat.';
+
+  @override
+  String get sendUpdate => 'Envia l\'actualització';
+
+  @override
+  String get importUpdate => 'Importa l\'actualització';
+
+  @override
+  String updateImported(int count) {
+    return 'Actualització importada ($count canvis)';
+  }
+
+  @override
+  String get updateUnreadable =>
+      'Aquest fitxer no és una actualització de la teva parella o està malmès';
+
+  @override
+  String get updateNewer =>
+      'Aquesta actualització ve d\'una versió més nova de l\'app. Actualitza l\'app primer.';
+
+  @override
+  String get updateInvalid =>
+      'Aquesta actualització conté dades no vàlides; no s\'ha canviat res';
+
+  @override
+  String get updateTooBig =>
+      'Aquest fitxer és massa gran per ser una actualització';
+
+  @override
+  String get updateSaved => 'Actualització desada';
+
+  @override
+  String get unpairPartner => 'Desvincula';
+
+  @override
+  String unpairQuestion(String name) {
+    return 'Vols desvincular-te de $name? Les despeses compartides es queden com a historial; us podeu tornar a vincular.';
+  }
 }

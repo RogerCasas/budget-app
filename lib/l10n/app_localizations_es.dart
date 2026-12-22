@@ -981,4 +981,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editShared => 'Editar gasto compartido';
+
+  @override
+  String get pairPartner => 'Vincular con tu pareja';
+
+  @override
+  String get partnerYourName => 'Tu nombre (lo verá tu pareja)';
+
+  @override
+  String get partnerShowCode => 'Mostrar mi código';
+
+  @override
+  String get partnerLetPhoto =>
+      'Deja que tu pareja haga una foto de este código con la app.';
+
+  @override
+  String get partnerTakePhoto => 'Fotografiar el código de tu pareja';
+
+  @override
+  String partnerCompare(String name, String code) {
+    return 'Comprueba que el móvil de $name muestra el mismo código: $code';
+  }
+
+  @override
+  String get partnerCodesMatch => 'Los códigos coinciden';
+
+  @override
+  String partnerPaired(String name) {
+    return 'Vinculado con $name';
+  }
+
+  @override
+  String get partnerPhoneOnly =>
+      'La vinculación con tu pareja se hace desde el móvil. Después tu portátil recibe los gastos compartidos al sincronizar.';
+
+  @override
+  String get partnerNoCode =>
+      'No se ha encontrado ningún código de pareja en la foto';
+
+  @override
+  String get partnerSelf => 'Ese es tu propio código';
+
+  @override
+  String get partnerLinkElsewhere =>
+      'Enviar e importar actualizaciones se hace desde el móvil vinculado.';
+
+  @override
+  String get sendUpdate => 'Enviar actualización';
+
+  @override
+  String get importUpdate => 'Importar actualización';
+
+  @override
+  String updateImported(int count) {
+    return 'Actualización importada ($count cambios)';
+  }
+
+  @override
+  String get updateUnreadable =>
+      'Este archivo no es una actualización de tu pareja o está dañado';
+
+  @override
+  String get updateNewer =>
+      'Esta actualización viene de una versión más nueva de la app. Actualiza la app primero.';
+
+  @override
+  String get updateInvalid =>
+      'Esta actualización contiene datos no válidos; no se ha cambiado nada';
+
+  @override
+  String get updateTooBig =>
+      'Este archivo es demasiado grande para ser una actualización';
+
+  @override
+  String get updateSaved => 'Actualización guardada';
+
+  @override
+  String get unpairPartner => 'Desvincular';
+
+  @override
+  String unpairQuestion(String name) {
+    return '¿Desvincular de $name? Los gastos compartidos se quedan como historial; podéis volver a vincularos.';
+  }
 }

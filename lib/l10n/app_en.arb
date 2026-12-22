@@ -728,5 +728,58 @@
   "noPartnerYet": "Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.",
   "sharedCategoryLocked": "Shared expenses use this category, so it stays on",
   "deleteSharedQuestion": "Delete this shared expense on both phones?",
-  "editShared": "Edit shared expense"
+  "editShared": "Edit shared expense",
+  "pairPartner": "Pair with your partner",
+  "partnerYourName": "Your name (your partner will see it)",
+  "partnerShowCode": "Show my code",
+  "partnerLetPhoto": "Let your partner take a photo of this code with the app.",
+  "partnerTakePhoto": "Photograph your partner's code",
+  "partnerCompare": "Check that {name}'s phone shows the same code: {code}",
+  "@partnerCompare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerCodesMatch": "Codes match",
+  "partnerPaired": "Paired with {name}",
+  "@partnerPaired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerPhoneOnly": "Pairing with a partner works from the phone. Your laptop then gets the shared expenses through sync.",
+  "partnerNoCode": "No partner code found in the photo",
+  "partnerSelf": "That's your own code",
+  "partnerLinkElsewhere": "Sending and importing updates works on the phone that was paired.",
+  "sendUpdate": "Send update",
+  "importUpdate": "Import update",
+  "updateImported": "Update imported ({count} changes)",
+  "@updateImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateUnreadable": "This file isn't an update from your partner, or it is damaged",
+  "updateNewer": "This update comes from a newer version of the app. Update the app first.",
+  "updateInvalid": "This update contains data that isn't valid; nothing was changed",
+  "updateTooBig": "This file is too big to be an update",
+  "updateSaved": "Update saved",
+  "unpairPartner": "Unpair",
+  "unpairQuestion": "Unpair from {name}? The shared expenses stay as history; you can pair again later.",
+  "@unpairQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
