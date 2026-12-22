@@ -39,6 +39,7 @@ Each step ends with something usable on the phone.
 | F17 | Receipt shop name: a logo read by OCR gives nonsense ("Lgdl" for Lidl). Prefer the company line below it ("LIDL SUPERMERCADOS S.A.U." → "Lidl") | Done |
 | F18 | Feedback: pairing by QR photo showed no 6-digit code on the phone, while the laptop asked to compare it. The phone now shows the same code while waiting | Done |
 | F19 | Manage categories: create your own (expense or income), rename any category, pick an icon and colour. A renamed starter category shows your name in every language | In review |
+| F20 | Feedback on 0.6.0: in "My order" a dragged row flickered back for a moment before landing; the category form's Save button sat under the navigation bar. Also: forgetting a device on the phone leaves it listed on the laptop (harmless, see LEARNING) | Done |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |

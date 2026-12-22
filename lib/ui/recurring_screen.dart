@@ -104,6 +104,11 @@ class _RecurringScreenState extends State<RecurringScreen> {
   // Remembered while the app is open (static), so switching tabs keeps it.
   static RecurringSort _sort = RecurringSort.nextFirst;
 
+  /// The order just dragged, shown until the database sends it back.
+  /// Without it the list showed the old order for a moment (the save is
+  /// asynchronous) and the row flickered back before jumping into place.
+  List<int>? _dragged;
+
   AppDatabase get db => widget.db;
 
   void _open(BuildContext context, [RecurringRule? rule]) {
@@ -155,7 +160,22 @@ class _RecurringScreenState extends State<RecurringScreen> {
           }
           String nameOf(RecurringRule r, Category c) =>
               r.note.isEmpty ? c.displayName(l) : r.note;
-          final rows = sortRecurring(data, _sort, nameOf);
+          var rows = sortRecurring(data, _sort, nameOf);
+          // GOAL: no flicker after a drag (feedback on 0.6.0).
+          // HOW:  while the saved order hasn't come back yet, show the
+          //       dragged order; drop it as soon as the database agrees.
+          // RESULT: the row stays where you let go of it.
+          final dragged = _dragged;
+          if (dragged != null && _sort == RecurringSort.custom) {
+            final ids = [for (final (r, _) in rows) r.id];
+            if (ids.join(',') == dragged.join(',')) {
+              _dragged = null;
+            } else if (ids.length == dragged.length &&
+                ids.toSet().containsAll(dragged)) {
+              final byId = {for (final row in rows) row.$1.id: row};
+              rows = [for (final id in dragged) byId[id]!];
+            }
+          }
           if (rows.isEmpty) {
             return Padding(
               padding: const EdgeInsets.all(16),
@@ -221,6 +241,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
             onReorderItem: (from, to) {
               final ids = [for (final (r, _) in rows) r.id];
               ids.insert(to, ids.removeAt(from));
+              setState(() => _dragged = ids);
               db.reorderRecurring(ids);
             },
             itemBuilder: (context, i) {
