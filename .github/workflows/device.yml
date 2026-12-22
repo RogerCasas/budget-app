@@ -80,19 +80,23 @@ jobs:
       # It then sometimes installs the emulator only partly, and the check
       # fails with "emulator: not found" or a missing
       # "hardware-properties.ini" (twice in December 2026). So install the
-      # newest command-line tools first. sdkmanager can't replace itself
-      # while running, so it puts them in "latest-2"; we move them to
+      # newer command-line tools first. sdkmanager can't replace itself
+      # while running, so it puts them in another folder; we move them to
       # "latest", the folder the emulator action uses.
+      # Pinned to 19.0, not "latest": on 22 Dec 2026 "latest" became the new
+      # Android CLI, which no longer ships avdmanager, and the emulator
+      # action failed with "avdmanager: not found".
       - name: Update Android command-line tools
         run: |
           T="$ANDROID_HOME/cmdline-tools"
-          yes | "$T/latest/bin/sdkmanager" --install "cmdline-tools;latest" > /dev/null
-          NEW=$(ls -d "$T"/latest-* 2>/dev/null | sort | tail -1)
-          if [ -n "$NEW" ]; then
+          yes | "$T/latest/bin/sdkmanager" --install "cmdline-tools;19.0" > /dev/null
+          NEW="$T/19.0"
+          if [ -d "$NEW" ]; then
             sudo rm -rf "$T/latest"
             sudo mv "$NEW" "$T/latest"
           fi
           "$T/latest/bin/sdkmanager" --version
+          test -x "$T/latest/bin/avdmanager"
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
