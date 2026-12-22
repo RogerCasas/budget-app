@@ -1,9 +1,17 @@
-# Runs on every push and pull request:
+# Runs on every pull request:
 #   1. static analysis + all tests,
 #   2. builds a release APK you can install on your phone,
 #   3. checks the APK asks only for the permissions we justified, and that
-#      ML Kit's statistics upload is removed,
-#   4. builds the Windows (laptop) and Linux (desktop) versions.
+#      ML Kit's statistics upload is removed.
+# Releases (and a manual run) also:
+#   4. build the Windows (laptop) and Linux (desktop) versions.
+#
+# MINUTES: a private repo gets 2,000 free Actions minutes a month, and
+# Windows minutes count double. In December 2026 they ran out and blocked
+# a release. So the desktop builds (the most expensive jobs) run only for
+# releases, and nothing runs again on main after a merge: the PR already
+# passed the same checks on the merged code. A Windows-only build break
+# would show up when releasing, before anything is published.
 # release.yml also runs it (workflow_call) with a version number, to build
 # the files of a GitHub Release.
 #
@@ -18,12 +26,6 @@ on:
   # licence) can't break the app, so they skip the ~12 minutes of tests and
   # builds. Anything else, including a workflow file, runs everything.
   # Releases call this file directly, so they always run in full.
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - LICENSE
   pull_request:
     paths-ignore:
       - "**.md"
@@ -172,6 +174,7 @@ jobs:
   # The laptop version (sync step 6b): same code, built for Windows.
   windows:
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -197,6 +200,7 @@ jobs:
   # The Linux desktop version: same code, built for Linux (GTK).
   linux:
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

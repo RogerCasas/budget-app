@@ -22,18 +22,6 @@ on:
       - "pubspec.lock"
       - "scripts/device_selfcheck.sh"
       - ".github/workflows/device.yml"
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "lib/services/receipt_scanner.dart"
-      - "lib/util/receipt_parser.dart"
-      - "lib/data/**"
-      - "device_checks/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "scripts/device_selfcheck.sh"
-      - ".github/workflows/device.yml"
   workflow_dispatch:
 
 permissions:
@@ -87,6 +75,24 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The runner's preinstalled sdkmanager is older than Google's package
+      # list ("only understands SDK XML versions up to 3 ... version 4").
+      # It then sometimes installs the emulator only partly, and the check
+      # fails with "emulator: not found" or a missing
+      # "hardware-properties.ini" (twice in December 2026). So install the
+      # newest command-line tools first. sdkmanager can't replace itself
+      # while running, so it puts them in "latest-2"; we move them to
+      # "latest", the folder the emulator action uses.
+      - name: Update Android command-line tools
+        run: |
+          T="$ANDROID_HOME/cmdline-tools"
+          yes | "$T/latest/bin/sdkmanager" --install "cmdline-tools;latest" > /dev/null
+          NEW=$(ls -d "$T"/latest-* 2>/dev/null | sort | tail -1)
+          if [ -n "$NEW" ]; then
+            sudo rm -rf "$T/latest"
+            sudo mv "$NEW" "$T/latest"
+          fi
+          "$T/latest/bin/sdkmanager" --version
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:

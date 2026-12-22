@@ -1835,6 +1835,28 @@ back. The check also runs when anything in `lib/data/` changes. The
 screens themselves are covered by widget tests: a release build can't
 be driven by a test from outside (see item E).
 
+## When the free Actions minutes ran out
+
+Release 0.6.0 never started: GitHub refused the job because the
+private repository had used its 2,000 free Actions minutes for the
+month (Windows minutes count double, and the emulator check takes about
+10 minutes). The code was fine.
+
+What changed, to spend far fewer minutes:
+
+- **Desktop builds only for releases.** Windows and Linux builds were
+  the most expensive jobs, and ran on every PR. Now they run when you
+  release (or start CI by hand). If a change breaks only the Windows
+  build, the release fails at the build step, before anything is
+  published.
+- **No second run after merging.** Every check used to run again on
+  main after a merge, on the same code the PR had just checked.
+- Tests, the Android build with its permission check, and the emulator
+  check (when relevant files change) still run on every PR.
+
+Once the repository is public (v1.0.0), standard runners are free and
+this matters much less.
+
 ---
 
 ## Glossary
