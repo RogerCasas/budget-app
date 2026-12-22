@@ -63,11 +63,18 @@ class CategoriesScreen extends StatelessWidget {
                       color: categoryTint(context, c.colorValue),
                     ),
                     title: Text(c.displayName(l)),
+                    // "Shared" holds your share of your partner's
+                    // expenses, so it can be renamed but not hidden.
+                    subtitle: c.syncId == sharedCategorySyncId
+                        ? Text(l.sharedCategoryLocked)
+                        : null,
                     onTap: () => _edit(context, c.kind, c),
                     trailing: Switch(
                       key: Key('category_${c.syncId}'),
                       value: !c.archived,
-                      onChanged: (on) => _toggle(context, c, on),
+                      onChanged: c.syncId == sharedCategorySyncId
+                          ? null
+                          : (on) => _toggle(context, c, on),
                     ),
                   ),
               ],
@@ -119,6 +126,10 @@ class _CategoryFormState extends State<CategoryForm> {
 
   /// The name as shown when the form opened (translated for starters).
   String _shownName = '';
+
+  /// "Shared" (step 7) can only be recoloured, so it stays recognisable
+  /// next to shared expenses (Roger, 22 Dec).
+  bool get _colourOnly => widget.existing?.syncId == sharedCategorySyncId;
 
   @override
   void didChangeDependencies() {
@@ -191,6 +202,7 @@ class _CategoryFormState extends State<CategoryForm> {
             TextFormField(
               key: const Key('categoryName'),
               controller: _name,
+              enabled: !_colourOnly,
               maxLength: 40,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
@@ -201,24 +213,33 @@ class _CategoryFormState extends State<CategoryForm> {
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? l.categoryNameEmpty : null,
             ),
-            const SizedBox(height: 8),
-            Text(l.categoryIcon, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final e in categoryIcons.entries)
-                  ChoiceChip(
-                    key: Key('icon_${e.key}'),
-                    label: Icon(e.value, size: 20),
-                    showCheckmark: false,
-                    selected: _icon == e.key,
-                    onSelected: (_) => setState(() => _icon = e.key),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
+            if (_colourOnly) ...[
+              Text(l.sharedCategoryLocked),
+              const SizedBox(height: 16),
+            ],
+            if (!_colourOnly) ...[
+              const SizedBox(height: 8),
+              Text(
+                l.categoryIcon,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final e in categoryIcons.entries)
+                    ChoiceChip(
+                      key: Key('icon_${e.key}'),
+                      label: Icon(e.value, size: 20),
+                      showCheckmark: false,
+                      selected: _icon == e.key,
+                      onSelected: (_) => setState(() => _icon = e.key),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             Text(
               l.categoryColor,
               style: Theme.of(context).textTheme.labelLarge,

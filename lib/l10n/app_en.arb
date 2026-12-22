@@ -635,5 +635,98 @@
   "accentBlue": "Blue",
   "accentIndigo": "Indigo",
   "accentPurple": "Purple",
-  "accentOrange": "Orange"
+  "accentOrange": "Orange",
+  "tabShared": "Shared",
+  "sharedWith": "Shared with {name}",
+  "@sharedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paidByLabel": "Paid by",
+  "paidByMe": "Me",
+  "splitLabel": "Split",
+  "splitHalf": "Half each",
+  "splitForName": "All for {name}",
+  "@splitForName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitForMe": "All for me",
+  "splitCustom": "Custom",
+  "payerPartLabel": "Payer's part (%)",
+  "sharePercentInvalid": "Enter a % from 0 to 100",
+  "owesYou": "{name} owes you {amount}",
+  "@owesYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youOwe": "You owe {name} {amount}",
+  "@youOwe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allSquare": "All square",
+  "settleUp": "Settle up",
+  "settleYouPay": "Record that you paid {name} {amount}?",
+  "@settleYouPay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settleTheyPay": "Record that {name} paid you {amount}?",
+  "@settleTheyPay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidByYou": "Paid by you",
+  "paidByName": "Paid by {name}",
+  "@paidByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPart": "Your part: {amount}",
+  "@yourPart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noSharedYet": "No shared expenses yet. Switch on \"Shared\" when you add an expense.",
+  "noPartnerYet": "Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.",
+  "sharedCategoryLocked": "Shared expenses use this category, so it stays on",
+  "deleteSharedQuestion": "Delete this shared expense on both phones?",
+  "editShared": "Edit shared expense"
 }

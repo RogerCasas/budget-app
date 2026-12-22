@@ -1577,6 +1577,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Orange'**
   String get accentOrange;
+
+  /// No description provided for @tabShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get tabShared;
+
+  /// No description provided for @sharedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {name}'**
+  String sharedWith(String name);
+
+  /// No description provided for @paidByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get paidByLabel;
+
+  /// No description provided for @paidByMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get paidByMe;
+
+  /// No description provided for @splitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get splitLabel;
+
+  /// No description provided for @splitHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Half each'**
+  String get splitHalf;
+
+  /// No description provided for @splitForName.
+  ///
+  /// In en, this message translates to:
+  /// **'All for {name}'**
+  String splitForName(String name);
+
+  /// No description provided for @splitForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'All for me'**
+  String get splitForMe;
+
+  /// No description provided for @splitCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get splitCustom;
+
+  /// No description provided for @payerPartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payer\'s part (%)'**
+  String get payerPartLabel;
+
+  /// No description provided for @sharePercentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a % from 0 to 100'**
+  String get sharePercentInvalid;
+
+  /// No description provided for @owesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you {amount}'**
+  String owesYou(String name, String amount);
+
+  /// No description provided for @youOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name} {amount}'**
+  String youOwe(String name, String amount);
+
+  /// No description provided for @allSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'All square'**
+  String get allSquare;
+
+  /// No description provided for @settleUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle up'**
+  String get settleUp;
+
+  /// No description provided for @settleYouPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Record that you paid {name} {amount}?'**
+  String settleYouPay(String name, String amount);
+
+  /// No description provided for @settleTheyPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Record that {name} paid you {amount}?'**
+  String settleTheyPay(String name, String amount);
+
+  /// No description provided for @paidByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by you'**
+  String get paidByYou;
+
+  /// No description provided for @paidByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name}'**
+  String paidByName(String name);
+
+  /// No description provided for @yourPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part: {amount}'**
+  String yourPart(String amount);
+
+  /// No description provided for @noSharedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared expenses yet. Switch on \"Shared\" when you add an expense.'**
+  String get noSharedYet;
+
+  /// No description provided for @noPartnerYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.'**
+  String get noPartnerYet;
+
+  /// No description provided for @sharedCategoryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared expenses use this category, so it stays on'**
+  String get sharedCategoryLocked;
+
+  /// No description provided for @deleteSharedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this shared expense on both phones?'**
+  String get deleteSharedQuestion;
+
+  /// No description provided for @editShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit shared expense'**
+  String get editShared;
 }
 
 class _AppLocalizationsDelegate

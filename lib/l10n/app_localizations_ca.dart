@@ -884,4 +884,99 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get accentOrange => 'Taronja';
+
+  @override
+  String get tabShared => 'Compartit';
+
+  @override
+  String sharedWith(String name) {
+    return 'Compartit amb $name';
+  }
+
+  @override
+  String get paidByLabel => 'Pagat per';
+
+  @override
+  String get paidByMe => 'Jo';
+
+  @override
+  String get splitLabel => 'Repartiment';
+
+  @override
+  String get splitHalf => 'A mitges';
+
+  @override
+  String splitForName(String name) {
+    return 'Tot per a $name';
+  }
+
+  @override
+  String get splitForMe => 'Tot per a mi';
+
+  @override
+  String get splitCustom => 'Personalitzat';
+
+  @override
+  String get payerPartLabel => 'Part de qui paga (%)';
+
+  @override
+  String get sharePercentInvalid => 'Escriu un % de 0 a 100';
+
+  @override
+  String owesYou(String name, String amount) {
+    return '$name et deu $amount';
+  }
+
+  @override
+  String youOwe(String name, String amount) {
+    return 'Deus $amount a $name';
+  }
+
+  @override
+  String get allSquare => 'Esteu en paus';
+
+  @override
+  String get settleUp => 'Saldar comptes';
+
+  @override
+  String settleYouPay(String name, String amount) {
+    return 'Vols registrar que has pagat $amount a $name?';
+  }
+
+  @override
+  String settleTheyPay(String name, String amount) {
+    return 'Vols registrar que $name t\'ha pagat $amount?';
+  }
+
+  @override
+  String get paidByYou => 'Pagat per tu';
+
+  @override
+  String paidByName(String name) {
+    return 'Pagat per $name';
+  }
+
+  @override
+  String yourPart(String amount) {
+    return 'La teva part: $amount';
+  }
+
+  @override
+  String get noSharedYet =>
+      'Encara no hi ha despeses compartides. Activa «Compartit» quan afegeixis una despesa.';
+
+  @override
+  String get noPartnerYet =>
+      'Vincula\'t amb la teva parella per compartir despeses. Només viatgen entre els vostres mòbils les despeses que compartiu; la resta continua sent privada.';
+
+  @override
+  String get sharedCategoryLocked =>
+      'Les despeses compartides fan servir aquesta categoria, així que sempre està activa';
+
+  @override
+  String get deleteSharedQuestion =>
+      'Vols esborrar aquesta despesa compartida als dos mòbils?';
+
+  @override
+  String get editShared => 'Editar despesa compartida';
 }
