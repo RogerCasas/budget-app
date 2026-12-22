@@ -162,6 +162,72 @@ class RecurringRules extends Table with SyncColumns {
   IntColumn get sortPosition => integer().nullable()();
 }
 
+// GOAL: the people shared expenses are split between (step 7): you and
+//       one partner.
+// HOW:  syncId is the person's id, the same on all your devices and on
+//       your partner's phone, so "who paid" can be stored as that id.
+//       [isMe] is true for you. Synced between your own devices only;
+//       your partner's app keeps its own two rows.
+// RESULT: "paid by Roger" means the same person on every device.
+@DataClassName('Person')
+class People extends Table with SyncColumns {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+  BoolColumn get isMe => boolean().withDefault(const Constant(false))();
+}
+
+// GOAL: one expense shared with your partner (step 7, docs/SHARED_EXPENSES.md).
+// HOW:  the whole amount, who paid (a person's syncId) and the payer's
+//       share in hundredths of a percent (50 % = 5000, "I paid for her" =
+//       0). A settlement is a payment with payerShareBp 0: the other person
+//       owes it back, which cancels the debt.
+//       [transactionId] links the normal entry for YOUR share, so it
+//       counts in your budget. It stays on your devices: your partner
+//       files the same expense under her own category.
+// RESULT: the Shared screen lists these rows and computes the balance.
+@DataClassName('SharedExpense')
+class SharedExpenses extends Table with SyncColumns {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text().withLength(min: 1, max: 60)();
+  IntColumn get totalCents =>
+      integer().check(const CustomExpression<bool>('total_cents > 0'))();
+  DateTimeColumn get date => dateTime()();
+
+  /// The syncId of the [People] row of whoever paid.
+  TextColumn get paidBy => text().withLength(min: 1, max: 64)();
+
+  /// The payer's own share: 0 to 10000 (= 100 %).
+  IntColumn get payerShareBp => integer().check(
+    const CustomExpression<bool>('payer_share_bp BETWEEN 0 AND 10000'),
+  )();
+
+  BoolColumn get isSettlement => boolean().withDefault(const Constant(false))();
+
+  /// The category the payer chose ("Eating out"), shown next to the
+  /// expense on both phones so it is easy to recognise. Only a label: on
+  /// your phone your share is filed under your own category.
+  /// [categoryKey] is set for starter categories, so the name shows in
+  /// each phone's language; [categoryName] is the name as typed;
+  /// [categoryIcon] the icon name (lib/ui/category_icons.dart).
+  TextColumn get categoryKey => text().nullable().withLength(max: 30)();
+  TextColumn get categoryName =>
+      text().withLength(max: 40).withDefault(const Constant(''))();
+  TextColumn get categoryIcon =>
+      text().withLength(max: 30).withDefault(const Constant('other'))();
+
+  /// On a deleted row: the [changedAt] of the version that was deleted.
+  /// A delete only wins over the version its author saw: an edit the
+  /// deleter never saw brings the expense back (Roger: "keeping beats
+  /// deleting"). See applyPartnerChanges.
+  TextColumn get deletedVersion => text().nullable()();
+
+  IntColumn get transactionId => integer().nullable().references(
+    Transactions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+}
+
 /// Small key/value facts about this device's database (schema v4), e.g.
 /// its device id. Not synced.
 @DataClassName('SyncMetaEntry')
@@ -248,7 +314,15 @@ class MonthTotals {
 }
 
 @DriftDatabase(
-  tables: [Categories, Transactions, Budgets, RecurringRules, SyncMeta],
+  tables: [
+    Categories,
+    Transactions,
+    Budgets,
+    RecurringRules,
+    SyncMeta,
+    People,
+    SharedExpenses,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// [executor] is the connection; production passes an encrypted file
@@ -261,7 +335,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump this and add a step in [migration] whenever a table changes.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -406,6 +480,13 @@ class AppDatabase extends _$AppDatabase {
           schema.recurringRules.sortPosition,
         );
       },
+      // GOAL: shared expenses with a partner (step 7).
+      // HOW:  two new, empty tables; nothing existing changes.
+      // RESULT: the Shared screen starts empty.
+      from7To8: (m, schema) async {
+        await m.createTable(schema.people);
+        await m.createTable(schema.sharedExpenses);
+      },
     ),
     // SQLite does not enforce foreign keys unless asked, per connection.
     beforeOpen: (details) async {
@@ -441,7 +522,9 @@ class AppDatabase extends _$AppDatabase {
       'SELECT MAX(changed_at) AS m FROM categories UNION ALL '
       'SELECT MAX(changed_at) FROM transactions UNION ALL '
       'SELECT MAX(changed_at) FROM budgets UNION ALL '
-      'SELECT MAX(changed_at) FROM recurring_rules)',
+      'SELECT MAX(changed_at) FROM recurring_rules UNION ALL '
+      'SELECT MAX(changed_at) FROM people UNION ALL '
+      'SELECT MAX(changed_at) FROM shared_expenses)',
     ).getSingle();
     return row.read<String?>('m') ?? '';
   }
@@ -1046,6 +1129,7 @@ final defaultCategories = <CategoriesCompanion>[
   _cat('Sport', TxKind.expense, 'sport', 0xFF00BCD4, 'sport'),
   _cat('Education', TxKind.expense, 'school', 0xFF3F51B5, 'education'),
   _cat('Investment', TxKind.expense, 'coins', 0xFFFFA000, 'investment'),
+  _cat('Shared', TxKind.expense, 'people', 0xFF26A69A, 'shared'),
   _cat('Other', TxKind.expense, 'other', 0xFF9E9E9E, 'other'),
   _cat('Salary', TxKind.income, 'work', 0xFF009688, 'salary'),
   _cat('Other income', TxKind.income, 'savings', 0xFF8BC34A, 'otherIncome'),

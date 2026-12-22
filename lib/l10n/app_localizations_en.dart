@@ -419,6 +419,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catInvestment => 'Investment';
 
   @override
+  String get catShared => 'Shared';
+
+  @override
   String get backToTop => 'Back to top';
 
   @override

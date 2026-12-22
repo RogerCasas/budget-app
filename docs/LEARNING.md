@@ -1916,6 +1916,57 @@ that read well on white only:
 - The pairing QR code stays black on white on purpose: cameras read it
   better that way.
 
+## Shared expenses, part 1: the data (step 7)
+
+The full design is in SHARED_EXPENSES.md. This part adds the tables and
+the rules, with no screens yet.
+
+**Two new tables (schema v8).** `People` (you and your partner) and
+`SharedExpenses`. "Who paid" is stored as a person's id, not as "me" or
+"her", because the same row means opposite things on the two phones: on
+Roger's phone "paid by Roger" is "paid by me", on his partner's it is
+"paid by my partner". An id is the same everywhere.
+
+**Shares in hundredths of a percent.** 50 % is stored as 5000, like the
+percentage budgets. Money is split in whole cents: the payer's part is
+rounded, and the other part is "the rest", so the two always add up to
+the total (10,01 € split 50/50 is 5,01 € + 5,00 €, never 10,00 € or
+10,02 €).
+
+**A settlement is just a payment for the other person.** Settling up
+20 € is stored like "I paid 20 € for her" (payer's share 0 %), so the
+balance needs no special case: it cancels the debt by itself. It is
+marked as a settlement only so it isn't counted as spending.
+
+**The balance is never stored.** It is computed from the list each time.
+A stored total could drift from the list after a bug or a merge;
+computing it costs nothing at this size.
+
+**Your share is a normal entry.** Each shared expense links to one
+ordinary transaction for your part, so budgets, charts and the monthly
+list keep working without knowing about sharing. The link never leaves
+your devices: your partner files the same dinner under her own category.
+The payer's category travels only as a label ("Eating out"), so both
+phones can show it.
+
+**"Keeping beats deleting."** Normal sync uses "the newest change wins".
+For two people that can lose work: if one of you deletes an expense at
+10:01 while the other corrected its amount at 10:00 without knowing,
+newest-wins throws the correction away. So a deleted row also records
+which version it deleted (`deletedVersion`). A delete only wins over that
+version or an older one; an edit the deleter never saw is newer than
+that version, so it wins and the expense comes back on both phones.
+Between your own devices newest-wins stays, because only one person
+edits. Alternative considered: never delete for real, only hide
+(rejected: a mistake typed by one of you would stay forever on the
+other phone).
+
+**Strict checks on what arrives.** A partner's update is untrusted input
+from outside the app (a file from a chat app). Only the known fields are
+accepted, "paid by" must be one of the two of you, amounts are between
+0,01 € and 1,000,000 €, and one bad row rejects the whole update without
+changing anything (one database transaction).
+
 ---
 
 ## Glossary

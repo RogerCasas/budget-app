@@ -1,6 +1,6 @@
 # Shared expenses (step 7): design
 
-Status: **draft for review** (22 Dec 2026). Nothing here is built yet.
+Status: **approved** (22 Dec 2026). Data part built (schema v8); screens and transports next.
 
 ## What it does
 
@@ -16,8 +16,14 @@ Only the expenses you **share** travel between your two phones.
 - A **Shared** screen lists the shared expenses and the **balance**
   (for example "Your partner owes you 42,50 €"). **Settle up** records a payment that brings
   the balance back to zero.
-- Both of you can edit or delete a shared expense; the newest change
-  wins, as with your own sync.
+- Both of you can edit or delete a shared expense. **Keeping beats
+  deleting** (Roger, 22 Dec): a delete only wins over the version its
+  author saw. If one of you deletes while the other edits without having
+  seen the delete, the expense comes back on both phones. Otherwise the
+  newest change wins, as with your own sync.
+- Each shared expense shows the **original category** the payer chose
+  ("Eating out"), on both phones, as a label. Her share still goes into
+  "Shared" (you can move it), yours into the category you picked.
 
 ## Answers that shaped it (Roger, 22 Dec)
 
@@ -64,7 +70,9 @@ categories or notes from your own data. A shared expense holds:
 | date | The day |
 | paidBy | The partner id of who paid |
 | shareBp | The payer's share in hundredths of a percent (50 % = 5000, "I paid for her" = 0) |
-| isSettlement | true for a "Settle up" payment |
+| isSettlement | true for a "Settle up" payment (stored as a payment with a payer's share of 0) |
+| categoryKey, categoryName, categoryIcon | The payer's category, as a label: the starter key (shown in each phone's language), the name as typed, the icon |
+| deletedVersion | On a deleted row: which version was deleted (for "keeping beats deleting") |
 
 What stays on each phone and **never travels**: the category you file
 your share under, and the link to the normal transaction for your
@@ -158,9 +166,9 @@ always computed from the list, never stored, so it can't drift.
 
 A and B ship separately: A first (0.8.0), B next (0.9.0).
 
-## Open questions
+## Answered questions
 
-1. Is "Shared" a good default category for her items, or should the app
-   ask each time an update arrives?
-2. Should each of you be able to delete an expense the other added, or
-   only edit it?
+1. "Shared" is the default category for her items, and the original
+   category is shown with each expense.
+2. Each of you can delete any shared expense; keeping beats deleting
+   when both of you changed it.

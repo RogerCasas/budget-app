@@ -420,6 +420,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catInvestment => 'Inversión';
 
   @override
+  String get catShared => 'Compartido';
+
+  @override
   String get backToTop => 'Volver arriba';
 
   @override

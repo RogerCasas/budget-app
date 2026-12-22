@@ -53,6 +53,10 @@ extension BackupData on AppDatabase {
         for (final r in await select(transactions).get()) r.toJson(),
       ],
       'budgets': [for (final r in await select(budgets).get()) r.toJson()],
+      'people': [for (final r in await select(people).get()) r.toJson()],
+      'sharedExpenses': [
+        for (final r in await select(sharedExpenses).get()) r.toJson(),
+      ],
     };
     return utf8.encode(jsonEncode(data));
   }
@@ -68,6 +72,8 @@ extension BackupData on AppDatabase {
     final List<RecurringRule> rules;
     final List<Transaction> txs;
     final List<Budget> buds;
+    final List<Person> persons;
+    final List<SharedExpense> shared;
     try {
       final decoded = jsonDecode(utf8.decode(bytes));
       if (decoded is! Map<String, dynamic>) throw const FormatException();
@@ -87,6 +93,11 @@ extension BackupData on AppDatabase {
       rules = rows('recurringRules', RecurringRule.fromJson);
       txs = rows('transactions', Transaction.fromJson);
       buds = rows('budgets', Budget.fromJson);
+      // Backups from before schema 8 have no shared expenses.
+      persons = data['people'] == null ? [] : rows('people', Person.fromJson);
+      shared = data['sharedExpenses'] == null
+          ? []
+          : rows('sharedExpenses', SharedExpense.fromJson);
     } on BackupFormatError {
       rethrow;
     } catch (_) {
@@ -96,6 +107,8 @@ extension BackupData on AppDatabase {
 
     try {
       await transaction(() async {
+        await delete(sharedExpenses).go();
+        await delete(people).go();
         await delete(budgets).go();
         await delete(transactions).go();
         await delete(recurringRules).go();
@@ -105,6 +118,8 @@ extension BackupData on AppDatabase {
           b.insertAll(recurringRules, rules);
           b.insertAll(transactions, txs);
           b.insertAll(budgets, buds);
+          b.insertAll(people, persons);
+          b.insertAll(sharedExpenses, shared);
         });
         // Backups from before translations (schema 1-2) have no
         // builtinKey: tag their starter categories like the migration does.

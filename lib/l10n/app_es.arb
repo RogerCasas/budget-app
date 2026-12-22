@@ -116,6 +116,7 @@
   "catLeisure": "Ocio",
   "catEducation": "Formación",
   "catInvestment": "Inversión",
+  "catShared": "Compartido",
   "backToTop": "Volver arriba",
   "amountPreview": "{percent} % de los ingresos de este mes ({income})",
   "catSport": "Deporte",

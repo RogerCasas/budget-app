@@ -43,6 +43,7 @@ const categoryIcons = <String, IconData>{
   'percent': Icons.percent,
   'refund': Icons.undo,
   'heart': Icons.favorite,
+  'people': Icons.group,
 };
 
 /// Colours to pick from for a category (ARGB), readable on light and dark.
