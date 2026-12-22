@@ -228,6 +228,9 @@ class SharedExpenses extends Table with SyncColumns {
   )();
 }
 
+/// The fixed id of the "Shared" starter category (step 7).
+const sharedCategorySyncId = 'builtin:shared';
+
 /// Small key/value facts about this device's database (schema v4), e.g.
 /// its device id. Not synced.
 @DataClassName('SyncMetaEntry')
@@ -597,6 +600,9 @@ class AppDatabase extends _$AppDatabase {
   //       you could not add that kind of entry any more.
   // RESULT: true if changed, false if it was the last one left on.
   Future<bool> setCategoryEnabled(Category c, bool enabled) async {
+    // Your share of your partner's expenses goes into "Shared" (step 7):
+    // hidden, those entries would vanish from the pickers.
+    if (!enabled && c.syncId == sharedCategorySyncId) return false;
     if (!enabled) {
       final on =
           await (select(categories)..where(
@@ -649,15 +655,20 @@ class AppDatabase extends _$AppDatabase {
     required bool renamed,
     required String iconKey,
     required int colorValue,
-  }) async => (update(categories)..where((x) => x.id.equals(c.id))).write(
-    CategoriesCompanion(
-      name: renamed ? Value(name.trim()) : const Value.absent(),
-      builtinKey: renamed ? const Value(null) : const Value.absent(),
-      iconKey: Value(iconKey),
-      colorValue: Value(colorValue),
-      changedAt: Value(await stamp()),
-    ),
-  );
+  }) async {
+    // "Shared" (step 7) can only be recoloured: its name and icon stay.
+    final colourOnly = c.syncId == sharedCategorySyncId;
+    if (colourOnly) renamed = false;
+    await (update(categories)..where((x) => x.id.equals(c.id))).write(
+      CategoriesCompanion(
+        name: renamed ? Value(name.trim()) : const Value.absent(),
+        builtinKey: renamed ? const Value(null) : const Value.absent(),
+        iconKey: colourOnly ? const Value.absent() : Value(iconKey),
+        colorValue: Value(colorValue),
+        changedAt: Value(await stamp()),
+      ),
+    );
+  }
 
   Future<void> fillBuiltinKeys() async {
     for (final c in defaultCategories) {

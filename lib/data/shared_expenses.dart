@@ -183,13 +183,21 @@ extension SharedExpensesData on AppDatabase {
             ]))
           .watch();
 
+  /// The shared expense whose share is entry [transactionId], if any.
+  Future<SharedExpense?> sharedForTransaction(int transactionId) =>
+      (select(sharedExpenses)..where(
+            (e) =>
+                e.transactionId.equals(transactionId) & e.deleted.equals(false),
+          ))
+          .getSingleOrNull();
+
   /// The "Shared" starter category, where your share of your partner's
   /// expenses goes by default.
   Future<int> _sharedCategoryId() async {
     await ensureStarterCategories();
     final c = await (select(
       categories,
-    )..where((c) => c.syncId.equals('builtin:shared'))).getSingle();
+    )..where((c) => c.syncId.equals(sharedCategorySyncId))).getSingle();
     return c.id;
   }
 
@@ -226,21 +234,28 @@ extension SharedExpensesData on AppDatabase {
   });
 
   /// Saves an edited shared expense; a new [category] also moves your
-  /// share's entry there.
-  Future<void> editShared(SharedExpense e, {Category? category}) =>
-      transaction(() async {
-        await update(sharedExpenses).replace(
-          e.copyWith(
-            changedAt: await stamp(),
-            categoryKey: category == null
-                ? Value(e.categoryKey)
-                : Value(category.builtinKey),
-            categoryName: category?.name ?? e.categoryName,
-            categoryIcon: category?.iconKey ?? e.categoryIcon,
-          ),
-        );
-        await _reconcileShare(e.id, categoryId: category?.id);
-      });
+  /// share's entry there. With [relabel] (the default) it also becomes the
+  /// label both phones show; the form only relabels when you paid, so
+  /// moving your share of your partner's dinner to "Shared" doesn't change
+  /// the "Eating out" label she chose.
+  Future<void> editShared(
+    SharedExpense e, {
+    Category? category,
+    bool relabel = true,
+  }) => transaction(() async {
+    final label = relabel ? category : null;
+    await update(sharedExpenses).replace(
+      e.copyWith(
+        changedAt: await stamp(),
+        categoryKey: label == null
+            ? Value(e.categoryKey)
+            : Value(label.builtinKey),
+        categoryName: label?.name ?? e.categoryName,
+        categoryIcon: label?.iconKey ?? e.categoryIcon,
+      ),
+    );
+    await _reconcileShare(e.id, categoryId: category?.id);
+  });
 
   // GOAL: delete a shared expense (either of you can).
   // HOW:  a tombstone, as everywhere, that also records which version was

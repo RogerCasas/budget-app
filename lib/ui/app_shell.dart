@@ -1,5 +1,5 @@
-// The app's frame: four tabs at the bottom (Entries, Budgets, Charts,
-// Recurring).
+// The app's frame: five tabs at the bottom (Entries, Budgets, Charts,
+// Recurring, Shared).
 // It is also where due recurring bills are turned into entries, at start-up
 // and each time the app comes back to the foreground.
 
@@ -18,6 +18,7 @@ import '../services/update_checker.dart';
 import '../sync/auto_sync.dart';
 import 'recurring_screen.dart';
 import 'settings_screen.dart';
+import 'shared_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -165,6 +166,7 @@ class _AppShellState extends State<AppShell> {
           _KeepAlive(BudgetsScreen(db: widget.db, settings: _settings())),
           _KeepAlive(ChartsScreen(db: widget.db, settings: _settings())),
           _KeepAlive(RecurringScreen(db: widget.db, settings: _settings())),
+          _KeepAlive(SharedScreen(db: widget.db, settings: _settings())),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -193,6 +195,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.event_repeat_outlined),
             selectedIcon: Icon(Icons.event_repeat),
             label: l.tabRecurring,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.group_outlined),
+            selectedIcon: Icon(Icons.group),
+            label: l.tabShared,
           ),
         ],
       ),

@@ -886,4 +886,99 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accentOrange => 'Naranja';
+
+  @override
+  String get tabShared => 'Compartido';
+
+  @override
+  String sharedWith(String name) {
+    return 'Compartido con $name';
+  }
+
+  @override
+  String get paidByLabel => 'Pagado por';
+
+  @override
+  String get paidByMe => 'Yo';
+
+  @override
+  String get splitLabel => 'Reparto';
+
+  @override
+  String get splitHalf => 'A medias';
+
+  @override
+  String splitForName(String name) {
+    return 'Todo para $name';
+  }
+
+  @override
+  String get splitForMe => 'Todo para mí';
+
+  @override
+  String get splitCustom => 'Personalizado';
+
+  @override
+  String get payerPartLabel => 'Parte de quien paga (%)';
+
+  @override
+  String get sharePercentInvalid => 'Escribe un % de 0 a 100';
+
+  @override
+  String owesYou(String name, String amount) {
+    return '$name te debe $amount';
+  }
+
+  @override
+  String youOwe(String name, String amount) {
+    return 'Debes $amount a $name';
+  }
+
+  @override
+  String get allSquare => 'Estáis en paz';
+
+  @override
+  String get settleUp => 'Saldar cuentas';
+
+  @override
+  String settleYouPay(String name, String amount) {
+    return '¿Registrar que has pagado $amount a $name?';
+  }
+
+  @override
+  String settleTheyPay(String name, String amount) {
+    return '¿Registrar que $name te ha pagado $amount?';
+  }
+
+  @override
+  String get paidByYou => 'Pagado por ti';
+
+  @override
+  String paidByName(String name) {
+    return 'Pagado por $name';
+  }
+
+  @override
+  String yourPart(String amount) {
+    return 'Tu parte: $amount';
+  }
+
+  @override
+  String get noSharedYet =>
+      'Aún no hay gastos compartidos. Activa «Compartido» al añadir un gasto.';
+
+  @override
+  String get noPartnerYet =>
+      'Vincúlate con tu pareja para compartir gastos. Solo viajan entre vuestros móviles los gastos que compartís; el resto sigue siendo privado.';
+
+  @override
+  String get sharedCategoryLocked =>
+      'Los gastos compartidos usan esta categoría, así que siempre está activa';
+
+  @override
+  String get deleteSharedQuestion =>
+      '¿Borrar este gasto compartido en los dos móviles?';
+
+  @override
+  String get editShared => 'Editar gasto compartido';
 }

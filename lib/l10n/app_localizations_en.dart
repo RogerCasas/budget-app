@@ -882,4 +882,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentOrange => 'Orange';
+
+  @override
+  String get tabShared => 'Shared';
+
+  @override
+  String sharedWith(String name) {
+    return 'Shared with $name';
+  }
+
+  @override
+  String get paidByLabel => 'Paid by';
+
+  @override
+  String get paidByMe => 'Me';
+
+  @override
+  String get splitLabel => 'Split';
+
+  @override
+  String get splitHalf => 'Half each';
+
+  @override
+  String splitForName(String name) {
+    return 'All for $name';
+  }
+
+  @override
+  String get splitForMe => 'All for me';
+
+  @override
+  String get splitCustom => 'Custom';
+
+  @override
+  String get payerPartLabel => 'Payer\'s part (%)';
+
+  @override
+  String get sharePercentInvalid => 'Enter a % from 0 to 100';
+
+  @override
+  String owesYou(String name, String amount) {
+    return '$name owes you $amount';
+  }
+
+  @override
+  String youOwe(String name, String amount) {
+    return 'You owe $name $amount';
+  }
+
+  @override
+  String get allSquare => 'All square';
+
+  @override
+  String get settleUp => 'Settle up';
+
+  @override
+  String settleYouPay(String name, String amount) {
+    return 'Record that you paid $name $amount?';
+  }
+
+  @override
+  String settleTheyPay(String name, String amount) {
+    return 'Record that $name paid you $amount?';
+  }
+
+  @override
+  String get paidByYou => 'Paid by you';
+
+  @override
+  String paidByName(String name) {
+    return 'Paid by $name';
+  }
+
+  @override
+  String yourPart(String amount) {
+    return 'Your part: $amount';
+  }
+
+  @override
+  String get noSharedYet =>
+      'No shared expenses yet. Switch on \"Shared\" when you add an expense.';
+
+  @override
+  String get noPartnerYet =>
+      'Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.';
+
+  @override
+  String get sharedCategoryLocked =>
+      'Shared expenses use this category, so it stays on';
+
+  @override
+  String get deleteSharedQuestion =>
+      'Delete this shared expense on both phones?';
+
+  @override
+  String get editShared => 'Edit shared expense';
 }

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../data/shared_expenses.dart';
 import '../services/appearance.dart';
 import '../util/money.dart';
 import '../l10n/app_localizations.dart';
@@ -60,10 +61,23 @@ class _HomeScreenState extends State<HomeScreen> {
   void _shiftMonth(int delta) =>
       setState(() => _month = DateTime(_month.year, _month.month + delta));
 
-  void _openForm([Transaction? existing]) {
+  // GOAL: open the right form for an entry.
+  // HOW:  an entry that is your share of a shared expense opens the shared
+  //       expense (step 7), so the whole amount and the split stay in step;
+  //       any other entry opens as before.
+  // RESULT: editing your share never puts the two phones out of step.
+  Future<void> _openForm([Transaction? existing]) async {
+    final shared = existing == null
+        ? null
+        : await widget.db.sharedForTransaction(existing.id);
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => TransactionForm(db: widget.db, existing: existing),
+        builder: (_) => TransactionForm(
+          db: widget.db,
+          existing: shared == null ? existing : null,
+          existingShared: shared,
+        ),
       ),
     );
   }

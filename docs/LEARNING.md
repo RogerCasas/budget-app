@@ -1967,6 +1967,40 @@ accepted, "paid by" must be one of the two of you, amounts are between
 0,01 € and 1,000,000 €, and one bad row rejects the whole update without
 changing anything (one database transaction).
 
+## Shared expenses, part 2: the screens (step 7)
+
+**One form for both.** The normal entry form gets a "Shared with Anna"
+switch (only for new expenses, once a partner is paired). Switched on,
+it asks who paid and how to split: half each, all for the other person,
+or a custom payer's share in %. Alternative considered: a separate
+"New shared expense" form; rejected, because you'd have to decide before
+typing the amount, and two forms drift apart over time.
+
+**Editing your share edits the shared expense.** Tapping your share in
+the Entries list opens the whole shared expense, not the small entry.
+Otherwise you could change your 30 € share to 25 € while the shared
+expense still says 60 € half each, and the phones would disagree.
+
+**Who changes the label.** The category label travels to the other
+phone. If you paid, choosing a different category also changes the
+label; if your partner paid, it only moves your share (to "Shared", say)
+and her "Eating out" label stays.
+
+**The Shared tab.** A fifth tab: the balance at the top ("Anna owes you
+18,00 €" or "All square") with "Settle up", and the list below with who
+paid, the payer's category and your part.
+
+**"Shared" can only be recoloured** (Roger's call): it can't be hidden,
+renamed or given another icon, so it stays recognisable. The rule lives
+in the database too, not only in the screen, so a bug elsewhere can't
+break it.
+
+**Testing tip learned on the way.** Widget tests run on a fake clock. A
+save started by a tap runs a database transaction on that fake clock;
+reading the database "for real" (`runAsync`) before it finishes waits
+forever, because the transaction holds the database. The fix is to let
+the fake clock run a few more rounds before reading.
+
 ---
 
 ## Glossary
