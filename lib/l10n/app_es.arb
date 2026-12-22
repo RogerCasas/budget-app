@@ -234,5 +234,15 @@
   "categoryIcon": "Icono",
   "categoryColor": "Color",
   "syncWaitingCode": "En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:",
-  "syncForgotten": "Has olvidado {name}. Recuerda olvidar también este dispositivo en {name}."
+  "syncForgotten": "Has olvidado {name}. Recuerda olvidar también este dispositivo en {name}.",
+  "appearance": "Apariencia",
+  "themeSystem": "Dispositivo",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "accentGreen": "Verde",
+  "accentTeal": "Turquesa",
+  "accentBlue": "Azul",
+  "accentIndigo": "Índigo",
+  "accentPurple": "Morado",
+  "accentOrange": "Naranja"
 }

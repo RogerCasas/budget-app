@@ -7,12 +7,10 @@ import 'data/database.dart';
 import 'data/open_database.dart';
 import 'l10n/app_localizations.dart';
 import 'services/app_lock.dart';
+import 'services/appearance.dart';
 import 'services/language.dart';
 import 'ui/app_shell.dart';
 import 'ui/lock_gate.dart';
-
-/// The green of the logo (docs/logo), the seed of the app's colours.
-const brandGreen = Color(0xFF06976C);
 
 Future<void> main() async {
   // Plugins (secure storage, file paths) need the Flutter engine running.
@@ -26,6 +24,7 @@ class BudgetApp extends StatefulWidget {
     this.openDb = openAppDatabase,
     this.lock,
     this.language,
+    this.appearance,
   });
 
   /// How to get the database. Tests pass an in-memory one.
@@ -36,6 +35,9 @@ class BudgetApp extends StatefulWidget {
 
   /// The language choice. Tests pass one that does not need a phone.
   final LanguageController? language;
+
+  /// Light/dark mode and accent colour (themes). Null means the real one.
+  final AppearanceController? appearance;
 
   @override
   State<BudgetApp> createState() => _BudgetAppState();
@@ -49,11 +51,14 @@ class _BudgetAppState extends State<BudgetApp> {
       LockController(authenticator: Authenticator(), settings: LockSettings());
   late final LanguageController _language =
       widget.language ?? LanguageController(LanguageSettings());
+  late final AppearanceController _appearance =
+      widget.appearance ?? AppearanceController(AppearanceSettings());
 
   @override
   void initState() {
     super.initState();
     _language.load();
+    _appearance.load();
   }
 
   @override
@@ -62,9 +67,13 @@ class _BudgetAppState extends State<BudgetApp> {
     // HOW:  rebuild MaterialApp whenever the LanguageController changes;
     //       `locale: null` means "follow the phone".
     // RESULT: every screen, date and Android dialog uses the new language.
-    return ListenableBuilder(
-      listenable: _language,
-      builder: (context, _) => _app(),
+    // The same for the look (themes): mode and accent colour.
+    return AppearanceController.scope(
+      _appearance,
+      ListenableBuilder(
+        listenable: Listenable.merge([_language, _appearance]),
+        builder: (context, _) => _app(),
+      ),
     );
   }
 
@@ -81,25 +90,14 @@ class _BudgetAppState extends State<BudgetApp> {
         Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
         return child!;
       },
-      // GOAL: the app's colours come from the logo's green.
-      // HOW:  Material 3 builds a whole palette (buttons, cards, dark
-      //       mode...) from one "seed" colour. The "fidelity" variant keeps
-      //       the main colour close to the seed itself, instead of a
-      //       softened tone, so buttons match the logo.
-      // RESULT: green light and dark themes, following the device's mode.
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: brandGreen,
-          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-        ),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: brandGreen,
-          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-          brightness: Brightness.dark,
-        ),
-      ),
+      // GOAL: colours from the chosen accent (the logo's green by
+      //       default), in light, dark or the device's mode.
+      // HOW:  AppearanceController builds both themes from one seed;
+      //       themeMode picks which one shows.
+      // RESULT: changing either in Settings recolours the app at once.
+      theme: _appearance.theme(Brightness.light),
+      darkTheme: _appearance.theme(Brightness.dark),
+      themeMode: _appearance.mode,
       home: FutureBuilder<AppDatabase>(
         future: _db,
         builder: (context, snap) {

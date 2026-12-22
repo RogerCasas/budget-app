@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
 import '../util/money.dart';
@@ -191,7 +192,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                       .withValues(alpha: 0.15),
                   child: Icon(
                     iconFor(cat.iconKey),
-                    color: Color(cat.colorValue),
+                    color: categoryTint(context, cat.colorValue),
                   ),
                 ),
                 title: Text(nameOf(rule, cat)),

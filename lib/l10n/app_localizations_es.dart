@@ -853,4 +853,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncForgotten(String name) {
     return 'Has olvidado $name. Recuerda olvidar también este dispositivo en $name.';
   }
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get themeSystem => 'Dispositivo';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get accentGreen => 'Verde';
+
+  @override
+  String get accentTeal => 'Turquesa';
+
+  @override
+  String get accentBlue => 'Azul';
+
+  @override
+  String get accentIndigo => 'Índigo';
+
+  @override
+  String get accentPurple => 'Morado';
+
+  @override
+  String get accentOrange => 'Naranja';
 }

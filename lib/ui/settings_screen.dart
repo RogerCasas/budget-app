@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/backup_data.dart';
 import '../data/database.dart';
 import '../l10n/app_localizations.dart';
+import '../services/appearance.dart';
 import '../services/language.dart';
 import '../services/backup_crypto.dart';
 import '../services/backup_service.dart';
@@ -93,6 +94,81 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } else {
       _say(l.syncAllDone(r.received));
     }
+  }
+
+  // GOAL: pick light, dark or the device's mode, and an accent colour.
+  // HOW:  the AppearanceController (above MaterialApp) rebuilds the app
+  //       with the new theme at once and saves the choice on this device.
+  // RESULT: an "Appearance" section; hidden when a test shows this screen
+  //       without the app around it.
+  List<Widget> _appearancePart(AppLocalizations l) {
+    final look = AppearanceController.maybeOf(context);
+    if (look == null) return const [];
+    String accentName(String key) => switch (key) {
+      'teal' => l.accentTeal,
+      'blue' => l.accentBlue,
+      'indigo' => l.accentIndigo,
+      'purple' => l.accentPurple,
+      'orange' => l.accentOrange,
+      _ => l.accentGreen,
+    };
+    return [
+      _Header(l.appearance),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: SegmentedButton<ThemeMode>(
+          key: const Key('themeMode'),
+          segments: [
+            ButtonSegment(
+              value: ThemeMode.system,
+              icon: const Icon(Icons.brightness_auto),
+              label: Text(l.themeSystem),
+            ),
+            ButtonSegment(
+              value: ThemeMode.light,
+              icon: const Icon(Icons.light_mode),
+              label: Text(l.themeLight),
+            ),
+            ButtonSegment(
+              value: ThemeMode.dark,
+              icon: const Icon(Icons.dark_mode),
+              label: Text(l.themeDark),
+            ),
+          ],
+          selected: {look.mode},
+          onSelectionChanged: (s) => look.set(mode: s.first),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            for (final e in accentColors.entries)
+              Tooltip(
+                message: accentName(e.key),
+                child: InkWell(
+                  key: Key('accent_${e.key}'),
+                  customBorder: const CircleBorder(),
+                  onTap: () => look.set(accent: e.key),
+                  child: CircleAvatar(
+                    radius: 20,
+                    backgroundColor: e.value,
+                    child: look.accent == e.key
+                        ? Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            semanticLabel: accentName(e.key),
+                          )
+                        : Semantics(label: accentName(e.key)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
   }
 
   void _say(String text) =>
@@ -218,6 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+            ..._appearancePart(l),
             _Header(l.security),
             SwitchListTile(
               key: const Key('lockSwitch'),

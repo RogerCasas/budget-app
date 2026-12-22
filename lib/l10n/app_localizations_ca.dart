@@ -851,4 +851,34 @@ class AppLocalizationsCa extends AppLocalizations {
   String syncForgotten(String name) {
     return 'Has oblidat $name. Recorda oblidar també aquest dispositiu a $name.';
   }
+
+  @override
+  String get appearance => 'Aparença';
+
+  @override
+  String get themeSystem => 'Dispositiu';
+
+  @override
+  String get themeLight => 'Clar';
+
+  @override
+  String get themeDark => 'Fosc';
+
+  @override
+  String get accentGreen => 'Verd';
+
+  @override
+  String get accentTeal => 'Turquesa';
+
+  @override
+  String get accentBlue => 'Blau';
+
+  @override
+  String get accentIndigo => 'Índigo';
+
+  @override
+  String get accentPurple => 'Lila';
+
+  @override
+  String get accentOrange => 'Taronja';
 }

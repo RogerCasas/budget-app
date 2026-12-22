@@ -234,5 +234,15 @@
   "categoryIcon": "Icona",
   "categoryColor": "Color",
   "syncWaitingCode": "A l'ordinador, comprova que mostra aquest mateix codi i prem Vincula:",
-  "syncForgotten": "Has oblidat {name}. Recorda oblidar també aquest dispositiu a {name}."
+  "syncForgotten": "Has oblidat {name}. Recorda oblidar també aquest dispositiu a {name}.",
+  "appearance": "Aparença",
+  "themeSystem": "Dispositiu",
+  "themeLight": "Clar",
+  "themeDark": "Fosc",
+  "accentGreen": "Verd",
+  "accentTeal": "Turquesa",
+  "accentBlue": "Blau",
+  "accentIndigo": "Índigo",
+  "accentPurple": "Lila",
+  "accentOrange": "Taronja"
 }

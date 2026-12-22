@@ -30,9 +30,6 @@ and pick your file (the version is in its name, e.g. `budget-0.4.2.apk`):
 On the phone, Settings › Updates › *Search for updates* finds and opens
 the right APK for you.
 
-While the repository is private, the links only work when you are signed in
-to GitHub with access to it.
-
 ## Install on your Android phone (Android 9 or newer)
 
 1. Download `budget-<version>.apk` (above) on the phone.

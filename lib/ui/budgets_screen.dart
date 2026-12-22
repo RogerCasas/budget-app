@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
 import '../util/money.dart';
@@ -289,7 +290,10 @@ class _BudgetTile extends StatelessWidget {
       onTap: onTap,
       leading: CircleAvatar(
         backgroundColor: Color(c.colorValue).withValues(alpha: 0.15),
-        child: Icon(iconFor(c.iconKey), color: Color(c.colorValue)),
+        child: Icon(
+          iconFor(c.iconKey),
+          color: categoryTint(context, c.colorValue),
+        ),
       ),
       title: Text(
         status.percentBp == null
