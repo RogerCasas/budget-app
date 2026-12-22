@@ -90,8 +90,17 @@ jobs:
       - name: Update Android command-line tools
         run: |
           T="$ANDROID_HOME/cmdline-tools"
-          yes | "$T/latest/bin/sdkmanager" --install "cmdline-tools;19.0" > /dev/null
-          yes | "$T/latest/bin/sdkmanager" --install "cmdline-tools;latest" > /dev/null
+          # Google's download server sometimes fails one request ("Failed
+          # to download package!"): try each install up to three times.
+          install() {
+            for i in 1 2 3; do
+              yes | "$T/latest/bin/sdkmanager" --install "$1" > /dev/null && return 0
+              echo "Retrying $1 ($i)"; sleep 10
+            done
+            return 1
+          }
+          install "cmdline-tools;19.0"
+          install "cmdline-tools;latest"
           NEW=$(ls -d "$T"/latest-* 2>/dev/null | sort | tail -1)
           if [ -n "$NEW" ]; then
             sudo rm -rf "$T/latest"
