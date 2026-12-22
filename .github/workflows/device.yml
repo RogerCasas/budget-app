@@ -3,7 +3,7 @@
 # checks that ML Kit really reads a receipt and that the encrypted
 # database opens, migrates and saves. Catches problems that only
 # appear in release builds on a device, which the normal tests (run on a
-# computer, without ML Kit) cannot see. See docs/LEARNING.md.
+# computer, without ML Kit) cannot see.
 #
 # Runs only when something that can affect it changes, because an
 # emulator adds several minutes.

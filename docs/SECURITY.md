@@ -37,13 +37,13 @@ against it.
 ## Decisions that kept the permission count low
 
 - **Budget alerts** are shown inside the app instead of as phone
-  notifications (which need `POST_NOTIFICATIONS`). See LEARNING.md 2.2.
+  notifications (which need `POST_NOTIFICATIONS`): a budget only changes
+  when you add an expense in the app, so that is when the alert is useful.
 - **Recurring bills** are created when the app opens or resumes instead of by
-  a background job or alarm. See LEARNING.md 2.3.
+  a background job or alarm: you only see entries with the app open anyway.
 - **Receipt scanning** uses the phone's camera app and photo picker instead
   of the CAMERA and storage permissions, and removes the INTERNET and
-  ACCESS_NETWORK_STATE permissions that ML Kit's libraries try to add. See
-  LEARNING.md 4.1 and 4.3.
+  ACCESS_NETWORK_STATE permissions that ML Kit's libraries try to add.
 
 - **App lock** needs `USE_BIOMETRIC` (and possibly its old name
   `USE_FINGERPRINT`). Both are "normal" permissions: granted at install with
@@ -56,8 +56,7 @@ against it.
   considered: Bluetooth (needs location or nearby-devices permissions, and
   is slow), or a USB cable (awkward every time). INTERNET is a "normal"
   permission (no prompt) but it is powerful, so it is fenced in code: home
-  addresses only, pinned certificates, only on your action. See
-  LEARNING.md, step 6d.
+  addresses only, pinned certificates, only on your action.
 
 ## Dependencies and why we trust them
 
@@ -101,7 +100,7 @@ against it.
    permission check updated on purpose. Ask for runtime permissions only at
    the moment they are needed.
 2. **New dependency?** Prefer none. Otherwise: widely used, maintained,
-   minimal permissions; write down why in docs/LEARNING.md.
+   minimal permissions; write down why in the table above.
 3. **Never** log amounts, notes or keys (`print`/`debugPrint`), and never put
    secrets in the code or the repo.
 4. **Never** build SQL by gluing strings with user input. Use drift queries.

@@ -1,6 +1,6 @@
 // Sync screen (step 6d): pair devices and sync over the home Wi-Fi.
 //
-// Two roles (see docs/LEARNING.md, step 6d):
+// Two roles:
 // - a computer WAITS: while this screen is open it listens on the home
 //   network, can show a pairing QR code, and asks you before trusting a
 //   new device;

@@ -39,7 +39,7 @@ Each step ends with something usable on the phone.
 | F17 | Receipt shop name: a logo read by OCR gives nonsense ("Lgdl" for Lidl). Prefer the company line below it ("LIDL SUPERMERCADOS S.A.U." → "Lidl") | Done |
 | F18 | Feedback: pairing by QR photo showed no 6-digit code on the phone, while the laptop asked to compare it. The phone now shows the same code while waiting | Done |
 | F19 | Manage categories: create your own (expense or income), rename any category, pick an icon and colour. A renamed starter category shows your name in every language | Done |
-| F20 | Feedback on 0.6.0: in "My order" a dragged row flickered back for a moment before landing; the category form's Save button sat under the navigation bar. Also: forgetting a device on the phone leaves it listed on the laptop (harmless, see LEARNING) | Done |
+| F20 | Feedback on 0.6.0: in "My order" a dragged row flickered back for a moment before landing; the category form's Save button sat under the navigation bar. Also: forgetting a device on the phone leaves it listed on the laptop (harmless: phones never listen, and the phone refuses the laptop until paired again) | Done |
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
@@ -51,7 +51,7 @@ Each step ends with something usable on the phone.
 | – | Share the app with friends and family as v1.0.0 (the repository itself became public on 22 Dec 2026, when the free Actions minutes ran out) | After the audit (A) and testing (T); planned around June 2027 |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After v1.0.0, once the app is in daily use |
 | Q | Pair by pointing the camera at the QR code (live detection) instead of taking a photo. Option found: Google's code scanner in Play services, which needs no camera permission. On hold: Roger prefers not to depend on Google Play services for now. Study the options properly first (Play services scanner, a camera permission only while pairing, the camera app opening a pairing link) | Future, to study |
-| S2 | Shared expenses with more than one person. Step 1: several one-to-one links (you + partner, you + a friend), each expense shared with one of them. Step 2: groups of three or more splitting one expense (a flat, a trip), with a group key and "who owes whom" simplified. See LEARNING, step 7 | After v1.0.0 |
+| S2 | Shared expenses with more than one person. Step 1: several one-to-one links (you + partner, you + a friend), each expense shared with one of them. Step 2: groups of three or more splitting one expense (a flat, a trip), with a group key and "who owes whom" simplified | After v1.0.0 |
 
 Out of scope: multiple currencies (EUR only), bank connections.
 
