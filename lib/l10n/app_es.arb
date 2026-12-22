@@ -178,7 +178,7 @@
   "syncConnectsHere": "Se conecta a este ordenador",
   "syncForget": "Olvidar",
   "syncForgetTitle": "¿Olvidar {name}?",
-  "syncForgetBody": "Los dos dispositivos dejarán de sincronizar. Los datos que ya tiene cada uno se quedan.",
+  "syncForgetBody": "Los dos dispositivos dejarán de sincronizar. Los datos que ya tiene cada uno se quedan.\n\n{name} seguirá mostrando este dispositivo hasta que también lo olvides allí.",
   "syncUnreachable": "No se ha podido conectar con {name}. Abre en él la app (con la sincronización automática activada) o su pantalla de sincronización, y comprueba que ambos estáis en la misma wifi.",
   "syncFailed": "La sincronización ha fallado. Vuelve a intentarlo o vincula de nuevo los dispositivos.",
   "syncDone": "Sincronizado con {name}: {sent} enviados, {received} recibidos",
@@ -233,5 +233,6 @@
   "categoryNameEmpty": "Escribe un nombre",
   "categoryIcon": "Icono",
   "categoryColor": "Color",
-  "syncWaitingCode": "En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:"
+  "syncWaitingCode": "En el ordenador, comprueba que muestra este mismo código y pulsa Vincular:",
+  "syncForgotten": "Has olvidado {name}. Recuerda olvidar también este dispositivo en {name}."
 }

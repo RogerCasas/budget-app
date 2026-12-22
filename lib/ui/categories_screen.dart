@@ -6,6 +6,7 @@ import '../data/database.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
 import 'category_icons.dart';
+import 'form_fields.dart';
 
 /// One switch per category. Off = hidden from the pickers (not deleted),
 /// so old entries keep their category and it can be turned on again.
@@ -172,7 +173,8 @@ class _CategoryFormState extends State<CategoryForm> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          // Keeps Save clear of the phone's navigation bar (F4, again).
+          padding: formPadding(context),
           children: [
             if (isNew) ...[
               SegmentedButton<TxKind>(

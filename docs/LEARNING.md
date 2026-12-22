@@ -1857,6 +1857,27 @@ What changed, to spend far fewer minutes:
 Once the repository is public (v1.0.0), standard runners are free and
 this matters much less.
 
+### Feedback on 0.6.0 (F20)
+
+- **Flicker after a drag.** Letting go of a row saves the new order, but
+  the save is asynchronous: for one frame the list was rebuilt from the
+  old data, so the row jumped back, then forward when the database
+  answered. Now the screen keeps the dragged order itself until the
+  database sends the same order back ("optimistic update", a common UI
+  pattern: show the result you expect, then confirm it).
+- **Save under the navigation bar.** The new category form forgot the
+  shared `formPadding` that every other form uses since F4. A reminder
+  to reuse the helper in every new form.
+- **Forgetting a device on one side only.** "Forget" removes the other
+  device from *this* device's trust list. The laptop still lists the
+  phone, but that's harmless: phones never listen, so the laptop can't
+  start a connection, and the phone refuses the laptop until you pair
+  again. Pairing again replaces the old entry (same device id), so
+  there are no duplicates. If a phone is lost, forget it on the laptop
+  too, so its certificate is no longer accepted there. The Forget
+  dialog and the message after it now say this, so nobody has to
+  remember it.
+
 ---
 
 ## Glossary

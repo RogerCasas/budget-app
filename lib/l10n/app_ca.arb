@@ -178,7 +178,7 @@
   "syncConnectsHere": "Es connecta a aquest ordinador",
   "syncForget": "Oblida",
   "syncForgetTitle": "Vols oblidar {name}?",
-  "syncForgetBody": "Els dos dispositius deixaran de sincronitzar. Les dades que ja té cadascun s'hi queden.",
+  "syncForgetBody": "Els dos dispositius deixaran de sincronitzar. Les dades que ja té cadascun s'hi queden.\n\n{name} continuarà mostrant aquest dispositiu fins que també l'oblidis allà.",
   "syncUnreachable": "No s'ha pogut connectar amb {name}. Obre-hi l'app (amb la sincronització automàtica activada) o la seva pantalla de sincronització, i comprova que tots dos són a la mateixa wifi.",
   "syncFailed": "La sincronització ha fallat. Torna-ho a provar o torna a vincular els dispositius.",
   "syncDone": "Sincronitzat amb {name}: {sent} enviats, {received} rebuts",
@@ -233,5 +233,6 @@
   "categoryNameEmpty": "Escriu un nom",
   "categoryIcon": "Icona",
   "categoryColor": "Color",
-  "syncWaitingCode": "A l'ordinador, comprova que mostra aquest mateix codi i prem Vincula:"
+  "syncWaitingCode": "A l'ordinador, comprova que mostra aquest mateix codi i prem Vincula:",
+  "syncForgotten": "Has oblidat {name}. Recorda oblidar també aquest dispositiu a {name}."
 }

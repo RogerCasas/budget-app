@@ -424,7 +424,7 @@
       }
     }
   },
-  "syncForgetBody": "The two devices will stop syncing. The data already on each one stays there.",
+  "syncForgetBody": "The two devices will stop syncing. The data already on each one stays there.\n\n{name} will still list this device until you forget it there too.",
   "syncUnreachable": "Couldn't reach {name}. Open the app on it (with automatic sync on) or its Sync screen, and check that both are on the same Wi-Fi.",
   "@syncUnreachable": {
     "placeholders": {
@@ -609,5 +609,20 @@
   "categoryNameEmpty": "Enter a name",
   "categoryIcon": "Icon",
   "categoryColor": "Colour",
-  "syncWaitingCode": "On the computer, check that it shows this same code, then press Pair:"
+  "syncWaitingCode": "On the computer, check that it shows this same code, then press Pair:",
+  "syncForgotten": "Forgot {name}. Remember to forget this device on {name} too.",
+  "@syncForgetBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@syncForgotten": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

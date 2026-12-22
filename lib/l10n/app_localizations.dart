@@ -1173,8 +1173,8 @@ abstract class AppLocalizations {
   /// No description provided for @syncForgetBody.
   ///
   /// In en, this message translates to:
-  /// **'The two devices will stop syncing. The data already on each one stays there.'**
-  String get syncForgetBody;
+  /// **'The two devices will stop syncing. The data already on each one stays there.\n\n{name} will still list this device until you forget it there too.'**
+  String syncForgetBody(String name);
 
   /// No description provided for @syncUnreachable.
   ///
@@ -1505,6 +1505,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the computer, check that it shows this same code, then press Pair:'**
   String get syncWaitingCode;
+
+  /// No description provided for @syncForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot {name}. Remember to forget this device on {name} too.'**
+  String syncForgotten(String name);
 }
 
 class _AppLocalizationsDelegate
