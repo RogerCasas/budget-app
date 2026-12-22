@@ -91,6 +91,27 @@ class AppearanceController extends ChangeNotifier {
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
       brightness: brightness,
     ),
+    navigationBarTheme: navigationBarLabels,
+  );
+
+  // GOAL: five tab names that fit on one line in every language (0.8.0
+  //       feedback: "Presupuestos" and "Movimientos" broke in two on a
+  //       360-wide phone).
+  // HOW:  11 instead of Material's 12 points, no extra letter spacing; the
+  //       selected tab stays a bit bolder. test/tab_labels_test.dart
+  //       measures them with the real font in all three languages.
+  // RESULT: "Movimientos · Presupuestos · Gráficos · Periódicos ·
+  //         Compartido" fit side by side.
+  static final navigationBarLabels = NavigationBarThemeData(
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => TextStyle(
+        fontSize: 11,
+        letterSpacing: 0,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w600
+            : FontWeight.w500,
+      ),
+    ),
   );
 
   /// The controller for widgets below the app (Settings), or null when a

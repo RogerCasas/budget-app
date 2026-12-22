@@ -169,39 +169,44 @@ class _AppShellState extends State<AppShell> {
           _KeepAlive(SharedScreen(db: widget.db, settings: _settings())),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          setState(() => _tab = i);
-          _pages.jumpToPage(i);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
-            label: l.tabEntries,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.pie_chart_outline),
-            selectedIcon: Icon(Icons.pie_chart),
-            label: l.tabBudgets,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: l.tabCharts,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_repeat_outlined),
-            selectedIcon: Icon(Icons.event_repeat),
-            label: l.tabRecurring,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.group_outlined),
-            selectedIcon: Icon(Icons.group),
-            label: l.tabShared,
-          ),
-        ],
+      // A larger text size in the phone's settings would break the five
+      // tab names again, so the bar keeps its own size (every other
+      // screen still follows the setting).
+      bottomNavigationBar: MediaQuery.withNoTextScaling(
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) {
+            setState(() => _tab = i);
+            _pages.jumpToPage(i);
+          },
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: l.tabEntries,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.pie_chart_outline),
+              selectedIcon: Icon(Icons.pie_chart),
+              label: l.tabBudgets,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart_outlined),
+              selectedIcon: Icon(Icons.bar_chart),
+              label: l.tabCharts,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.event_repeat_outlined),
+              selectedIcon: Icon(Icons.event_repeat),
+              label: l.tabRecurring,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.group_outlined),
+              selectedIcon: Icon(Icons.group),
+              label: l.tabShared,
+            ),
+          ],
+        ),
       ),
     );
   }
