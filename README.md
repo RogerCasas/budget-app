@@ -98,7 +98,6 @@ flutter run                   # with a phone connected by USB, or an emulator
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): the plan, step by step.
 - [docs/SECURITY.md](docs/SECURITY.md): threat model and security rules.
-- [docs/LEARNING.md](docs/LEARNING.md): theory and the reasoning behind every decision.
 - [docs/RELEASING.md](docs/RELEASING.md): signing key and releases.
 
 ## License

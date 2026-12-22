@@ -164,7 +164,7 @@ always computed from the list, never stored, so it can't drift.
 3. **Transport A:** update file, encryption, share sheet, import.
 4. **Transport B:** direct link over Wi-Fi or hotspot.
 5. Tests (merge rules, balance, file tampering, wrong key), emulator
-   check, LEARNING and SECURITY (T14).
+   check, SECURITY (T14).
 
 A and B ship separately: A first (0.8.0), B next (0.9.0).
 

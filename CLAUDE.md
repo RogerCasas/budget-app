@@ -3,8 +3,12 @@
 - Personal project of the repo owner, separate from any other workspace.
 - Plan: docs/ROADMAP.md. Security rules: docs/SECURITY.md (read before
   adding a dependency, permission, or anything touching storage or network).
-- Keep docs/LEARNING.md updated: every decision with its reasons and the
-  alternatives considered, written simply. The owner builds this to learn.
+- The owner builds this to learn. The learning write-up (theory, every
+  decision with its reasons and alternatives, walkthroughs) lives outside
+  this repo, in the owner's private knowledge base. Don't add learning
+  documents here. After each step, add its decisions to that write-up if
+  the session can reach it; otherwise list them, with reasons and
+  alternatives, in the final message to the owner so they can be added.
 - Code comments explain the why. Non-trivial blocks get GOAL / HOW / RESULT.
 - After changing tables in lib/data/database.dart: bump schemaVersion, run
   `dart run build_runner build`, then `dart run drift_dev make-migrations`,
