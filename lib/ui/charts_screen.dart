@@ -6,14 +6,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
 import '../util/chart_data.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
-
-const _incomeColor = Color(0xFF2E7D32); // green 800
-const _expenseColor = Color(0xFFC62828); // red 800
 
 class ChartsScreen extends StatefulWidget {
   const ChartsScreen({super.key, required this.db, this.settings});
@@ -139,7 +137,7 @@ class _CategoryDonut extends StatelessWidget {
                         for (final s in slices)
                           PieChartSectionData(
                             value: s.cents.toDouble(),
-                            color: Color(s.colorValue),
+                            color: categoryTint(context, s.colorValue),
                             radius: 36,
                             showTitle: false,
                           ),
@@ -171,7 +169,7 @@ class _CategoryDonut extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
                   iconFor(t.category.iconKey),
-                  color: Color(t.category.colorValue),
+                  color: categoryTint(context, t.category.colorValue),
                 ),
                 title: Text(t.category.displayName(l)),
                 trailing: Text(
@@ -282,12 +280,12 @@ class _MonthlyBars extends StatelessWidget {
                         barRods: [
                           BarChartRodData(
                             toY: months[i].incomeCents.toDouble(),
-                            color: _incomeColor,
+                            color: incomeColor(context),
                             width: barWidth,
                           ),
                           BarChartRodData(
                             toY: months[i].expenseCents.toDouble(),
-                            color: _expenseColor,
+                            color: expenseColor(context),
                             width: barWidth,
                           ),
                         ],
@@ -299,9 +297,9 @@ class _MonthlyBars extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                _LegendDot(color: _incomeColor, label: l.income),
+                _LegendDot(color: incomeColor(context), label: l.income),
                 const SizedBox(width: 16),
-                _LegendDot(color: _expenseColor, label: l.expenses),
+                _LegendDot(color: expenseColor(context), label: l.expenses),
               ],
             ),
             const SizedBox(height: 16),

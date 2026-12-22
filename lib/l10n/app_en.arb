@@ -624,5 +624,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appearance": "Appearance",
+  "themeSystem": "Device",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "accentGreen": "Green",
+  "accentTeal": "Teal",
+  "accentBlue": "Blue",
+  "accentIndigo": "Indigo",
+  "accentPurple": "Purple",
+  "accentOrange": "Orange"
 }

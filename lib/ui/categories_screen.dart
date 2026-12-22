@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
 import 'category_icons.dart';
@@ -59,7 +60,7 @@ class CategoriesScreen extends StatelessWidget {
                     key: Key('editCategory_${c.syncId}'),
                     leading: Icon(
                       iconFor(c.iconKey),
-                      color: Color(c.colorValue),
+                      color: categoryTint(context, c.colorValue),
                     ),
                     title: Text(c.displayName(l)),
                     onTap: () => _edit(context, c.kind, c),

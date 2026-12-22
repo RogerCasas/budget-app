@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/appearance.dart';
 import '../util/money.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
@@ -175,8 +176,8 @@ class _TotalsCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(
               children: [
-                cell(l.income, t.incomeCents, Colors.green.shade700),
-                cell(l.expenses, t.expenseCents, Colors.red.shade700),
+                cell(l.income, t.incomeCents, incomeColor(context)),
+                cell(l.expenses, t.expenseCents, expenseColor(context)),
                 cell(l.balance, t.balanceCents, null),
               ],
             ),
@@ -304,7 +305,10 @@ class _EntryTile extends StatelessWidget {
       onTap: onTap,
       leading: CircleAvatar(
         backgroundColor: Color(c.colorValue).withValues(alpha: 0.15),
-        child: Icon(iconFor(c.iconKey), color: Color(c.colorValue)),
+        child: Icon(
+          iconFor(c.iconKey),
+          color: categoryTint(context, c.colorValue),
+        ),
       ),
       title: Text(c.displayName(l)),
       subtitle: t.note.isEmpty ? null : Text(t.note, maxLines: 1),
@@ -312,7 +316,7 @@ class _EntryTile extends StatelessWidget {
         '${isIncome ? '+' : '−'}${formatCents(t.amountCents)}',
         style: TextStyle(
           fontWeight: FontWeight.w600,
-          color: isIncome ? Colors.green.shade700 : null,
+          color: isIncome ? incomeColor(context) : null,
         ),
       ),
     );

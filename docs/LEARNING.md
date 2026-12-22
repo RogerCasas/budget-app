@@ -1878,6 +1878,44 @@ this matters much less.
   dialog and the message after it now say this, so nobody has to
   remember it.
 
+## Themes (0.7.0)
+
+**What you get.** Settings › Appearance: a three-way switch (Device,
+Light, Dark) and six accent colours (green, the default, plus teal,
+blue, indigo, purple and orange). The whole app recolours at once.
+
+**How Material 3 colours work.** A Material 3 theme is not a list of
+colours picked by hand: `ColorScheme.fromSeed` takes one "seed" colour
+and computes a whole palette from it (primary, containers, surfaces,
+text on each), for light and for dark, with contrast rules built in. So
+an accent choice is just a different seed. We keep the "fidelity"
+variant, which keeps buttons close to the seed itself.
+
+**Decisions and their reasons.**
+- **Per device, not synced**, like the language: how a screen looks is
+  a personal preference of that device (a laptop in dark mode, a phone
+  in light). Stored in secure storage with the other settings.
+- **No red accent:** red already means "expense" and "over budget"; a
+  red app would make every screen look like a warning.
+- **A preset list, not a colour picker:** any colour works as a seed,
+  but a free picker lets you pick colours that make text hard to read;
+  six tested presets keep contrast safe. Alternative considered: also a
+  "true black" mode for OLED screens; left out until someone asks.
+- **How the choice reaches Settings:** an `InheritedNotifier` placed
+  above the app (`AppearanceController.maybeOf(context)`), instead of
+  passing the controller through every screen's constructor. Widgets
+  that read it rebuild when it changes.
+
+**Dark mode fixes found on the way.** Some colours were fixed shades
+that read well on white only:
+- income and expense amounts (green 700 / red 700) were dim on the
+  dark background; now `incomeColor` / `expenseColor` give lighter
+  shades in dark mode (a test checks their brightness);
+- category icons and chart bars use `categoryTint`, which mixes dark
+  category colours (indigo, brown) a third towards white in dark mode.
+- The pairing QR code stays black on white on purpose: cameras read it
+  better that way.
+
 ---
 
 ## Glossary

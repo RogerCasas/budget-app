@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
 import '../util/money.dart';
@@ -108,7 +109,7 @@ class CategoryPicker extends StatelessWidget {
                 avatar: Icon(
                   iconFor(c.iconKey),
                   size: 18,
-                  color: Color(c.colorValue),
+                  color: categoryTint(context, c.colorValue),
                 ),
                 label: Text(c.displayName(AppLocalizations.of(context))),
                 selected: c.id == selectedId,

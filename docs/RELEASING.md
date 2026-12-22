@@ -69,8 +69,9 @@ older one. The version name is only what people see.
 Settings › Updates › *Search for updates* asks GitHub for the latest
 release and, if it is newer, opens its page in your browser. *Check
 automatically* does the same once a day when the app opens. The app never
-downloads or installs anything itself. While the repository is private,
-GitHub hides the releases, so the app reports "No release found".
+downloads or installs anything itself. (This needs the repository to be
+public, as it is since December 2026: GitHub hides a private repository's
+releases, and the app then reports "No release found".)
 
 ## Automatic updates on the phone: Obtainium (optional)
 
@@ -80,10 +81,7 @@ Use it if you prefer updates to be installed for you.
 
 1. Install Obtainium from its GitHub Releases page (or F-Droid / IzzyOnDroid).
 2. **Add app**, paste `https://github.com/RogerCasas/budget-app`.
-3. While the repository is private, Obtainium needs a GitHub token to see
-   the releases: create a *fine-grained* token with **read-only access to
-   Contents of this repository only**, and paste it in Obtainium's settings
-   for GitHub. Once the repository is public, no token is needed.
+3. No GitHub token is needed: the repository is public.
 4. Obtainium checks in the background and asks before installing (Android
    always shows its own "Update this app?" prompt the first time).
 
