@@ -14,6 +14,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -385,6 +386,40 @@ void main() {
         expect(r.note, 'Rent');
         expect(r.generatedCount, 3);
         expect(r.sortPosition, isNull);
+      },
+    );
+  });
+
+  // GOAL: shared expenses (v8) start empty and leave everything else alone.
+  test('migration from v7 to v8 adds empty shared expense tables', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.categories, const [
+          v7.CategoriesData(
+            id: 1,
+            name: 'Home',
+            kind: 0,
+            iconKey: 'home',
+            colorValue: 0xFF000000,
+            archived: 0,
+            syncId: 'cat-1',
+            changedAt: '',
+            deleted: 0,
+          ),
+        ]);
+      },
+      validateItems: (newDb) async {
+        expect(
+          (await newDb.select(newDb.categories).get()).single.name,
+          'Home',
+        );
+        expect(await newDb.select(newDb.people).get(), isEmpty);
+        expect(await newDb.select(newDb.sharedExpenses).get(), isEmpty);
       },
     );
   });

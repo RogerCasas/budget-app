@@ -421,6 +421,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get catInvestment => 'Inversió';
 
   @override
+  String get catShared => 'Compartit';
+
+  @override
   String get backToTop => 'Torna a dalt';
 
   @override

@@ -289,6 +289,7 @@
   "catLeisure": "Leisure",
   "catEducation": "Education",
   "catInvestment": "Investment",
+  "catShared": "Shared",
   "backToTop": "Back to top",
   "amountPreview": "{percent} % of this month's income ({income})",
   "@amountPreview": {

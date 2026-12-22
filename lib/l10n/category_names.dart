@@ -19,6 +19,7 @@ extension CategoryName on Category {
     'leisure' => l.catLeisure,
     'sport' => l.catSport,
     'investment' => l.catInvestment,
+    'shared' => l.catShared,
     'education' => l.catEducation,
     'other' => l.catOther,
     'salary' => l.catSalary,

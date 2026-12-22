@@ -798,6 +798,12 @@ abstract class AppLocalizations {
   /// **'Investment'**
   String get catInvestment;
 
+  /// No description provided for @catShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get catShared;
+
   /// No description provided for @backToTop.
   ///
   /// In en, this message translates to:

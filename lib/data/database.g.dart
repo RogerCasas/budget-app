@@ -2761,6 +2761,1303 @@ class SyncMetaCompanion extends UpdateCompanion<SyncMetaEntry> {
   }
 }
 
+class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PeopleTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+    clientDefault: newSyncId,
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<String> changedAt = GeneratedColumn<String>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isMeMeta = const VerificationMeta('isMe');
+  @override
+  late final GeneratedColumn<bool> isMe = GeneratedColumn<bool>(
+    'is_me',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_me" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    syncId,
+    changedAt,
+    deleted,
+    id,
+    name,
+    isMe,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'people';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Person> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('is_me')) {
+      context.handle(
+        _isMeMeta,
+        isMe.isAcceptableOrUnknown(data['is_me']!, _isMeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Person map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Person(
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      )!,
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}changed_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      isMe: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_me'],
+      )!,
+    );
+  }
+
+  @override
+  $PeopleTable createAlias(String alias) {
+    return $PeopleTable(attachedDatabase, alias);
+  }
+}
+
+class Person extends DataClass implements Insertable<Person> {
+  final String syncId;
+  final String changedAt;
+  final bool deleted;
+  final int id;
+  final String name;
+  final bool isMe;
+  const Person({
+    required this.syncId,
+    required this.changedAt,
+    required this.deleted,
+    required this.id,
+    required this.name,
+    required this.isMe,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sync_id'] = Variable<String>(syncId);
+    map['changed_at'] = Variable<String>(changedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['is_me'] = Variable<bool>(isMe);
+    return map;
+  }
+
+  PeopleCompanion toCompanion(bool nullToAbsent) {
+    return PeopleCompanion(
+      syncId: Value(syncId),
+      changedAt: Value(changedAt),
+      deleted: Value(deleted),
+      id: Value(id),
+      name: Value(name),
+      isMe: Value(isMe),
+    );
+  }
+
+  factory Person.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Person(
+      syncId: serializer.fromJson<String>(json['syncId']),
+      changedAt: serializer.fromJson<String>(json['changedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      isMe: serializer.fromJson<bool>(json['isMe']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'syncId': serializer.toJson<String>(syncId),
+      'changedAt': serializer.toJson<String>(changedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'isMe': serializer.toJson<bool>(isMe),
+    };
+  }
+
+  Person copyWith({
+    String? syncId,
+    String? changedAt,
+    bool? deleted,
+    int? id,
+    String? name,
+    bool? isMe,
+  }) => Person(
+    syncId: syncId ?? this.syncId,
+    changedAt: changedAt ?? this.changedAt,
+    deleted: deleted ?? this.deleted,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    isMe: isMe ?? this.isMe,
+  );
+  Person copyWithCompanion(PeopleCompanion data) {
+    return Person(
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      isMe: data.isMe.present ? data.isMe.value : this.isMe,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Person(')
+          ..write('syncId: $syncId, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('isMe: $isMe')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(syncId, changedAt, deleted, id, name, isMe);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Person &&
+          other.syncId == this.syncId &&
+          other.changedAt == this.changedAt &&
+          other.deleted == this.deleted &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.isMe == this.isMe);
+}
+
+class PeopleCompanion extends UpdateCompanion<Person> {
+  final Value<String> syncId;
+  final Value<String> changedAt;
+  final Value<bool> deleted;
+  final Value<int> id;
+  final Value<String> name;
+  final Value<bool> isMe;
+  const PeopleCompanion({
+    this.syncId = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.isMe = const Value.absent(),
+  });
+  PeopleCompanion.insert({
+    this.syncId = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.id = const Value.absent(),
+    required String name,
+    this.isMe = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<Person> custom({
+    Expression<String>? syncId,
+    Expression<String>? changedAt,
+    Expression<bool>? deleted,
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<bool>? isMe,
+  }) {
+    return RawValuesInsertable({
+      if (syncId != null) 'sync_id': syncId,
+      if (changedAt != null) 'changed_at': changedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (isMe != null) 'is_me': isMe,
+    });
+  }
+
+  PeopleCompanion copyWith({
+    Value<String>? syncId,
+    Value<String>? changedAt,
+    Value<bool>? deleted,
+    Value<int>? id,
+    Value<String>? name,
+    Value<bool>? isMe,
+  }) {
+    return PeopleCompanion(
+      syncId: syncId ?? this.syncId,
+      changedAt: changedAt ?? this.changedAt,
+      deleted: deleted ?? this.deleted,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      isMe: isMe ?? this.isMe,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<String>(changedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (isMe.present) {
+      map['is_me'] = Variable<bool>(isMe.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeopleCompanion(')
+          ..write('syncId: $syncId, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('isMe: $isMe')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SharedExpensesTable extends SharedExpenses
+    with TableInfo<$SharedExpensesTable, SharedExpense> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SharedExpensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+    clientDefault: newSyncId,
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<String> changedAt = GeneratedColumn<String>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalCentsMeta = const VerificationMeta(
+    'totalCents',
+  );
+  @override
+  late final GeneratedColumn<int> totalCents = GeneratedColumn<int>(
+    'total_cents',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<bool>('total_cents > 0'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paidByMeta = const VerificationMeta('paidBy');
+  @override
+  late final GeneratedColumn<String> paidBy = GeneratedColumn<String>(
+    'paid_by',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payerShareBpMeta = const VerificationMeta(
+    'payerShareBp',
+  );
+  @override
+  late final GeneratedColumn<int> payerShareBp = GeneratedColumn<int>(
+    'payer_share_bp',
+    aliasedName,
+    false,
+    check: () =>
+        const CustomExpression<bool>('payer_share_bp BETWEEN 0 AND 10000'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isSettlementMeta = const VerificationMeta(
+    'isSettlement',
+  );
+  @override
+  late final GeneratedColumn<bool> isSettlement = GeneratedColumn<bool>(
+    'is_settlement',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_settlement" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _categoryKeyMeta = const VerificationMeta(
+    'categoryKey',
+  );
+  @override
+  late final GeneratedColumn<String> categoryKey = GeneratedColumn<String>(
+    'category_key',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 30),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryNameMeta = const VerificationMeta(
+    'categoryName',
+  );
+  @override
+  late final GeneratedColumn<String> categoryName = GeneratedColumn<String>(
+    'category_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 40),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _categoryIconMeta = const VerificationMeta(
+    'categoryIcon',
+  );
+  @override
+  late final GeneratedColumn<String> categoryIcon = GeneratedColumn<String>(
+    'category_icon',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 30),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('other'),
+  );
+  static const VerificationMeta _deletedVersionMeta = const VerificationMeta(
+    'deletedVersion',
+  );
+  @override
+  late final GeneratedColumn<String> deletedVersion = GeneratedColumn<String>(
+    'deleted_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON DELETE SET NULL',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    syncId,
+    changedAt,
+    deleted,
+    id,
+    title,
+    totalCents,
+    date,
+    paidBy,
+    payerShareBp,
+    isSettlement,
+    categoryKey,
+    categoryName,
+    categoryIcon,
+    deletedVersion,
+    transactionId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shared_expenses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SharedExpense> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('total_cents')) {
+      context.handle(
+        _totalCentsMeta,
+        totalCents.isAcceptableOrUnknown(data['total_cents']!, _totalCentsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalCentsMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('paid_by')) {
+      context.handle(
+        _paidByMeta,
+        paidBy.isAcceptableOrUnknown(data['paid_by']!, _paidByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paidByMeta);
+    }
+    if (data.containsKey('payer_share_bp')) {
+      context.handle(
+        _payerShareBpMeta,
+        payerShareBp.isAcceptableOrUnknown(
+          data['payer_share_bp']!,
+          _payerShareBpMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payerShareBpMeta);
+    }
+    if (data.containsKey('is_settlement')) {
+      context.handle(
+        _isSettlementMeta,
+        isSettlement.isAcceptableOrUnknown(
+          data['is_settlement']!,
+          _isSettlementMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_key')) {
+      context.handle(
+        _categoryKeyMeta,
+        categoryKey.isAcceptableOrUnknown(
+          data['category_key']!,
+          _categoryKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_name')) {
+      context.handle(
+        _categoryNameMeta,
+        categoryName.isAcceptableOrUnknown(
+          data['category_name']!,
+          _categoryNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_icon')) {
+      context.handle(
+        _categoryIconMeta,
+        categoryIcon.isAcceptableOrUnknown(
+          data['category_icon']!,
+          _categoryIconMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted_version')) {
+      context.handle(
+        _deletedVersionMeta,
+        deletedVersion.isAcceptableOrUnknown(
+          data['deleted_version']!,
+          _deletedVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SharedExpense map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SharedExpense(
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      )!,
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}changed_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      totalCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_cents'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      paidBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paid_by'],
+      )!,
+      payerShareBp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}payer_share_bp'],
+      )!,
+      isSettlement: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_settlement'],
+      )!,
+      categoryKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_key'],
+      ),
+      categoryName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name'],
+      )!,
+      categoryIcon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_icon'],
+      )!,
+      deletedVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deleted_version'],
+      ),
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      ),
+    );
+  }
+
+  @override
+  $SharedExpensesTable createAlias(String alias) {
+    return $SharedExpensesTable(attachedDatabase, alias);
+  }
+}
+
+class SharedExpense extends DataClass implements Insertable<SharedExpense> {
+  final String syncId;
+  final String changedAt;
+  final bool deleted;
+  final int id;
+  final String title;
+  final int totalCents;
+  final DateTime date;
+
+  /// The syncId of the [People] row of whoever paid.
+  final String paidBy;
+
+  /// The payer's own share: 0 to 10000 (= 100 %).
+  final int payerShareBp;
+  final bool isSettlement;
+
+  /// The category the payer chose ("Eating out"), shown next to the
+  /// expense on both phones so it is easy to recognise. Only a label: on
+  /// your phone your share is filed under your own category.
+  /// [categoryKey] is set for starter categories, so the name shows in
+  /// each phone's language; [categoryName] is the name as typed;
+  /// [categoryIcon] the icon name (lib/ui/category_icons.dart).
+  final String? categoryKey;
+  final String categoryName;
+  final String categoryIcon;
+
+  /// On a deleted row: the [changedAt] of the version that was deleted.
+  /// A delete only wins over the version its author saw: an edit the
+  /// deleter never saw brings the expense back (Roger: "keeping beats
+  /// deleting"). See applyPartnerChanges.
+  final String? deletedVersion;
+  final int? transactionId;
+  const SharedExpense({
+    required this.syncId,
+    required this.changedAt,
+    required this.deleted,
+    required this.id,
+    required this.title,
+    required this.totalCents,
+    required this.date,
+    required this.paidBy,
+    required this.payerShareBp,
+    required this.isSettlement,
+    this.categoryKey,
+    required this.categoryName,
+    required this.categoryIcon,
+    this.deletedVersion,
+    this.transactionId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sync_id'] = Variable<String>(syncId);
+    map['changed_at'] = Variable<String>(changedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['total_cents'] = Variable<int>(totalCents);
+    map['date'] = Variable<DateTime>(date);
+    map['paid_by'] = Variable<String>(paidBy);
+    map['payer_share_bp'] = Variable<int>(payerShareBp);
+    map['is_settlement'] = Variable<bool>(isSettlement);
+    if (!nullToAbsent || categoryKey != null) {
+      map['category_key'] = Variable<String>(categoryKey);
+    }
+    map['category_name'] = Variable<String>(categoryName);
+    map['category_icon'] = Variable<String>(categoryIcon);
+    if (!nullToAbsent || deletedVersion != null) {
+      map['deleted_version'] = Variable<String>(deletedVersion);
+    }
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<int>(transactionId);
+    }
+    return map;
+  }
+
+  SharedExpensesCompanion toCompanion(bool nullToAbsent) {
+    return SharedExpensesCompanion(
+      syncId: Value(syncId),
+      changedAt: Value(changedAt),
+      deleted: Value(deleted),
+      id: Value(id),
+      title: Value(title),
+      totalCents: Value(totalCents),
+      date: Value(date),
+      paidBy: Value(paidBy),
+      payerShareBp: Value(payerShareBp),
+      isSettlement: Value(isSettlement),
+      categoryKey: categoryKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryKey),
+      categoryName: Value(categoryName),
+      categoryIcon: Value(categoryIcon),
+      deletedVersion: deletedVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedVersion),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+    );
+  }
+
+  factory SharedExpense.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SharedExpense(
+      syncId: serializer.fromJson<String>(json['syncId']),
+      changedAt: serializer.fromJson<String>(json['changedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      totalCents: serializer.fromJson<int>(json['totalCents']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      paidBy: serializer.fromJson<String>(json['paidBy']),
+      payerShareBp: serializer.fromJson<int>(json['payerShareBp']),
+      isSettlement: serializer.fromJson<bool>(json['isSettlement']),
+      categoryKey: serializer.fromJson<String?>(json['categoryKey']),
+      categoryName: serializer.fromJson<String>(json['categoryName']),
+      categoryIcon: serializer.fromJson<String>(json['categoryIcon']),
+      deletedVersion: serializer.fromJson<String?>(json['deletedVersion']),
+      transactionId: serializer.fromJson<int?>(json['transactionId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'syncId': serializer.toJson<String>(syncId),
+      'changedAt': serializer.toJson<String>(changedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'totalCents': serializer.toJson<int>(totalCents),
+      'date': serializer.toJson<DateTime>(date),
+      'paidBy': serializer.toJson<String>(paidBy),
+      'payerShareBp': serializer.toJson<int>(payerShareBp),
+      'isSettlement': serializer.toJson<bool>(isSettlement),
+      'categoryKey': serializer.toJson<String?>(categoryKey),
+      'categoryName': serializer.toJson<String>(categoryName),
+      'categoryIcon': serializer.toJson<String>(categoryIcon),
+      'deletedVersion': serializer.toJson<String?>(deletedVersion),
+      'transactionId': serializer.toJson<int?>(transactionId),
+    };
+  }
+
+  SharedExpense copyWith({
+    String? syncId,
+    String? changedAt,
+    bool? deleted,
+    int? id,
+    String? title,
+    int? totalCents,
+    DateTime? date,
+    String? paidBy,
+    int? payerShareBp,
+    bool? isSettlement,
+    Value<String?> categoryKey = const Value.absent(),
+    String? categoryName,
+    String? categoryIcon,
+    Value<String?> deletedVersion = const Value.absent(),
+    Value<int?> transactionId = const Value.absent(),
+  }) => SharedExpense(
+    syncId: syncId ?? this.syncId,
+    changedAt: changedAt ?? this.changedAt,
+    deleted: deleted ?? this.deleted,
+    id: id ?? this.id,
+    title: title ?? this.title,
+    totalCents: totalCents ?? this.totalCents,
+    date: date ?? this.date,
+    paidBy: paidBy ?? this.paidBy,
+    payerShareBp: payerShareBp ?? this.payerShareBp,
+    isSettlement: isSettlement ?? this.isSettlement,
+    categoryKey: categoryKey.present ? categoryKey.value : this.categoryKey,
+    categoryName: categoryName ?? this.categoryName,
+    categoryIcon: categoryIcon ?? this.categoryIcon,
+    deletedVersion: deletedVersion.present
+        ? deletedVersion.value
+        : this.deletedVersion,
+    transactionId: transactionId.present
+        ? transactionId.value
+        : this.transactionId,
+  );
+  SharedExpense copyWithCompanion(SharedExpensesCompanion data) {
+    return SharedExpense(
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      totalCents: data.totalCents.present
+          ? data.totalCents.value
+          : this.totalCents,
+      date: data.date.present ? data.date.value : this.date,
+      paidBy: data.paidBy.present ? data.paidBy.value : this.paidBy,
+      payerShareBp: data.payerShareBp.present
+          ? data.payerShareBp.value
+          : this.payerShareBp,
+      isSettlement: data.isSettlement.present
+          ? data.isSettlement.value
+          : this.isSettlement,
+      categoryKey: data.categoryKey.present
+          ? data.categoryKey.value
+          : this.categoryKey,
+      categoryName: data.categoryName.present
+          ? data.categoryName.value
+          : this.categoryName,
+      categoryIcon: data.categoryIcon.present
+          ? data.categoryIcon.value
+          : this.categoryIcon,
+      deletedVersion: data.deletedVersion.present
+          ? data.deletedVersion.value
+          : this.deletedVersion,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SharedExpense(')
+          ..write('syncId: $syncId, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('totalCents: $totalCents, ')
+          ..write('date: $date, ')
+          ..write('paidBy: $paidBy, ')
+          ..write('payerShareBp: $payerShareBp, ')
+          ..write('isSettlement: $isSettlement, ')
+          ..write('categoryKey: $categoryKey, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('categoryIcon: $categoryIcon, ')
+          ..write('deletedVersion: $deletedVersion, ')
+          ..write('transactionId: $transactionId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    syncId,
+    changedAt,
+    deleted,
+    id,
+    title,
+    totalCents,
+    date,
+    paidBy,
+    payerShareBp,
+    isSettlement,
+    categoryKey,
+    categoryName,
+    categoryIcon,
+    deletedVersion,
+    transactionId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SharedExpense &&
+          other.syncId == this.syncId &&
+          other.changedAt == this.changedAt &&
+          other.deleted == this.deleted &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.totalCents == this.totalCents &&
+          other.date == this.date &&
+          other.paidBy == this.paidBy &&
+          other.payerShareBp == this.payerShareBp &&
+          other.isSettlement == this.isSettlement &&
+          other.categoryKey == this.categoryKey &&
+          other.categoryName == this.categoryName &&
+          other.categoryIcon == this.categoryIcon &&
+          other.deletedVersion == this.deletedVersion &&
+          other.transactionId == this.transactionId);
+}
+
+class SharedExpensesCompanion extends UpdateCompanion<SharedExpense> {
+  final Value<String> syncId;
+  final Value<String> changedAt;
+  final Value<bool> deleted;
+  final Value<int> id;
+  final Value<String> title;
+  final Value<int> totalCents;
+  final Value<DateTime> date;
+  final Value<String> paidBy;
+  final Value<int> payerShareBp;
+  final Value<bool> isSettlement;
+  final Value<String?> categoryKey;
+  final Value<String> categoryName;
+  final Value<String> categoryIcon;
+  final Value<String?> deletedVersion;
+  final Value<int?> transactionId;
+  const SharedExpensesCompanion({
+    this.syncId = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.totalCents = const Value.absent(),
+    this.date = const Value.absent(),
+    this.paidBy = const Value.absent(),
+    this.payerShareBp = const Value.absent(),
+    this.isSettlement = const Value.absent(),
+    this.categoryKey = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.categoryIcon = const Value.absent(),
+    this.deletedVersion = const Value.absent(),
+    this.transactionId = const Value.absent(),
+  });
+  SharedExpensesCompanion.insert({
+    this.syncId = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.id = const Value.absent(),
+    required String title,
+    required int totalCents,
+    required DateTime date,
+    required String paidBy,
+    required int payerShareBp,
+    this.isSettlement = const Value.absent(),
+    this.categoryKey = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.categoryIcon = const Value.absent(),
+    this.deletedVersion = const Value.absent(),
+    this.transactionId = const Value.absent(),
+  }) : title = Value(title),
+       totalCents = Value(totalCents),
+       date = Value(date),
+       paidBy = Value(paidBy),
+       payerShareBp = Value(payerShareBp);
+  static Insertable<SharedExpense> custom({
+    Expression<String>? syncId,
+    Expression<String>? changedAt,
+    Expression<bool>? deleted,
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<int>? totalCents,
+    Expression<DateTime>? date,
+    Expression<String>? paidBy,
+    Expression<int>? payerShareBp,
+    Expression<bool>? isSettlement,
+    Expression<String>? categoryKey,
+    Expression<String>? categoryName,
+    Expression<String>? categoryIcon,
+    Expression<String>? deletedVersion,
+    Expression<int>? transactionId,
+  }) {
+    return RawValuesInsertable({
+      if (syncId != null) 'sync_id': syncId,
+      if (changedAt != null) 'changed_at': changedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (totalCents != null) 'total_cents': totalCents,
+      if (date != null) 'date': date,
+      if (paidBy != null) 'paid_by': paidBy,
+      if (payerShareBp != null) 'payer_share_bp': payerShareBp,
+      if (isSettlement != null) 'is_settlement': isSettlement,
+      if (categoryKey != null) 'category_key': categoryKey,
+      if (categoryName != null) 'category_name': categoryName,
+      if (categoryIcon != null) 'category_icon': categoryIcon,
+      if (deletedVersion != null) 'deleted_version': deletedVersion,
+      if (transactionId != null) 'transaction_id': transactionId,
+    });
+  }
+
+  SharedExpensesCompanion copyWith({
+    Value<String>? syncId,
+    Value<String>? changedAt,
+    Value<bool>? deleted,
+    Value<int>? id,
+    Value<String>? title,
+    Value<int>? totalCents,
+    Value<DateTime>? date,
+    Value<String>? paidBy,
+    Value<int>? payerShareBp,
+    Value<bool>? isSettlement,
+    Value<String?>? categoryKey,
+    Value<String>? categoryName,
+    Value<String>? categoryIcon,
+    Value<String?>? deletedVersion,
+    Value<int?>? transactionId,
+  }) {
+    return SharedExpensesCompanion(
+      syncId: syncId ?? this.syncId,
+      changedAt: changedAt ?? this.changedAt,
+      deleted: deleted ?? this.deleted,
+      id: id ?? this.id,
+      title: title ?? this.title,
+      totalCents: totalCents ?? this.totalCents,
+      date: date ?? this.date,
+      paidBy: paidBy ?? this.paidBy,
+      payerShareBp: payerShareBp ?? this.payerShareBp,
+      isSettlement: isSettlement ?? this.isSettlement,
+      categoryKey: categoryKey ?? this.categoryKey,
+      categoryName: categoryName ?? this.categoryName,
+      categoryIcon: categoryIcon ?? this.categoryIcon,
+      deletedVersion: deletedVersion ?? this.deletedVersion,
+      transactionId: transactionId ?? this.transactionId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<String>(changedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (totalCents.present) {
+      map['total_cents'] = Variable<int>(totalCents.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (paidBy.present) {
+      map['paid_by'] = Variable<String>(paidBy.value);
+    }
+    if (payerShareBp.present) {
+      map['payer_share_bp'] = Variable<int>(payerShareBp.value);
+    }
+    if (isSettlement.present) {
+      map['is_settlement'] = Variable<bool>(isSettlement.value);
+    }
+    if (categoryKey.present) {
+      map['category_key'] = Variable<String>(categoryKey.value);
+    }
+    if (categoryName.present) {
+      map['category_name'] = Variable<String>(categoryName.value);
+    }
+    if (categoryIcon.present) {
+      map['category_icon'] = Variable<String>(categoryIcon.value);
+    }
+    if (deletedVersion.present) {
+      map['deleted_version'] = Variable<String>(deletedVersion.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SharedExpensesCompanion(')
+          ..write('syncId: $syncId, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('totalCents: $totalCents, ')
+          ..write('date: $date, ')
+          ..write('paidBy: $paidBy, ')
+          ..write('payerShareBp: $payerShareBp, ')
+          ..write('isSettlement: $isSettlement, ')
+          ..write('categoryKey: $categoryKey, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('categoryIcon: $categoryIcon, ')
+          ..write('deletedVersion: $deletedVersion, ')
+          ..write('transactionId: $transactionId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2769,6 +4066,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $BudgetsTable budgets = $BudgetsTable(this);
   late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
+  late final $PeopleTable people = $PeopleTable(this);
+  late final $SharedExpensesTable sharedExpenses = $SharedExpensesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2779,6 +4078,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactions,
     budgets,
     syncMeta,
+    people,
+    sharedExpenses,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2795,6 +4096,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('budgets', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('shared_expenses', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -4043,6 +5351,24 @@ final class $$TransactionsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$SharedExpensesTable, List<SharedExpense>>
+  _sharedExpensesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.sharedExpenses,
+    aliasName: 'transactions__id__shared_expenses__transaction_id',
+  );
+
+  $$SharedExpensesTableProcessedTableManager get sharedExpensesRefs {
+    final manager = $$SharedExpensesTableTableManager(
+      $_db,
+      $_db.sharedExpenses,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sharedExpensesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TransactionsTableFilterComposer
@@ -4144,6 +5470,31 @@ class $$TransactionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> sharedExpensesRefs(
+    Expression<bool> Function($$SharedExpensesTableFilterComposer f) f,
+  ) {
+    final $$SharedExpensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sharedExpenses,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SharedExpensesTableFilterComposer(
+            $db: $db,
+            $table: $db.sharedExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -4331,6 +5682,31 @@ class $$TransactionsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> sharedExpensesRefs<T extends Object>(
+    Expression<T> Function($$SharedExpensesTableAnnotationComposer a) f,
+  ) {
+    final $$SharedExpensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sharedExpenses,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SharedExpensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sharedExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -4346,7 +5722,11 @@ class $$TransactionsTableTableManager
           $$TransactionsTableUpdateCompanionBuilder,
           (Transaction, $$TransactionsTableReferences),
           Transaction,
-          PrefetchHooks Function({bool categoryId, bool recurringId})
+          PrefetchHooks Function({
+            bool categoryId,
+            bool recurringId,
+            bool sharedExpensesRefs,
+          })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
     : super(
@@ -4419,56 +5799,84 @@ class $$TransactionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({categoryId = false, recurringId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (categoryId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.categoryId,
-                        referencedTable: $$TransactionsTableReferences
-                            ._categoryIdTable(db),
-                        referencedColumn: $$TransactionsTableReferences
-                            ._categoryIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (recurringId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.recurringId,
-                        referencedTable: $$TransactionsTableReferences
-                            ._recurringIdTable(db),
-                        referencedColumn: $$TransactionsTableReferences
-                            ._recurringIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                categoryId = false,
+                recurringId = false,
+                sharedExpensesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (sharedExpensesRefs) db.sharedExpenses,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.categoryId,
+                            referencedTable: $$TransactionsTableReferences
+                                ._categoryIdTable(db),
+                            referencedColumn: $$TransactionsTableReferences
+                                ._categoryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (recurringId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.recurringId,
+                            referencedTable: $$TransactionsTableReferences
+                                ._recurringIdTable(db),
+                            referencedColumn: $$TransactionsTableReferences
+                                ._recurringIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (sharedExpensesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Transaction,
+                          $TransactionsTable,
+                          SharedExpense,
+                          $SharedExpensesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._sharedExpensesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).sharedExpensesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'transaction_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4485,7 +5893,11 @@ typedef $$TransactionsTableProcessedTableManager =
       $$TransactionsTableUpdateCompanionBuilder,
       (Transaction, $$TransactionsTableReferences),
       Transaction,
-      PrefetchHooks Function({bool categoryId, bool recurringId})
+      PrefetchHooks Function({
+        bool categoryId,
+        bool recurringId,
+        bool sharedExpensesRefs,
+      })
     >;
 typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
   Value<String> syncId,
@@ -4955,6 +6367,740 @@ typedef $$SyncMetaTableProcessedTableManager =
       SyncMetaEntry,
       PrefetchHooks Function()
     >;
+typedef $$PeopleTableCreateCompanionBuilder = PeopleCompanion Function({
+  Value<String> syncId,
+  Value<String> changedAt,
+  Value<bool> deleted,
+  Value<int> id,
+  required String name,
+  Value<bool> isMe,
+});
+typedef $$PeopleTableUpdateCompanionBuilder = PeopleCompanion Function({
+  Value<String> syncId,
+  Value<String> changedAt,
+  Value<bool> deleted,
+  Value<int> id,
+  Value<String> name,
+  Value<bool> isMe,
+});
+
+class $$PeopleTableFilterComposer
+    extends Composer<_$AppDatabase, $PeopleTable> {
+  $$PeopleTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isMe => $composableBuilder(
+    column: $table.isMe,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PeopleTableOrderingComposer
+    extends Composer<_$AppDatabase, $PeopleTable> {
+  $$PeopleTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isMe => $composableBuilder(
+    column: $table.isMe,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PeopleTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PeopleTable> {
+  $$PeopleTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<String> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get isMe =>
+      $composableBuilder(column: $table.isMe, builder: (column) => column);
+}
+
+class $$PeopleTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PeopleTable,
+          Person,
+          $$PeopleTableFilterComposer,
+          $$PeopleTableOrderingComposer,
+          $$PeopleTableAnnotationComposer,
+          $$PeopleTableCreateCompanionBuilder,
+          $$PeopleTableUpdateCompanionBuilder,
+          (Person, BaseReferences<_$AppDatabase, $PeopleTable, Person>),
+          Person,
+          PrefetchHooks Function()
+        > {
+  $$PeopleTableTableManager(_$AppDatabase db, $PeopleTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PeopleTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeopleTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeopleTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> syncId = const Value.absent(),
+                Value<String> changedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> isMe = const Value.absent(),
+              }) => PeopleCompanion(
+                syncId: syncId,
+                changedAt: changedAt,
+                deleted: deleted,
+                id: id,
+                name: name,
+                isMe: isMe,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> syncId = const Value.absent(),
+                Value<String> changedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<bool> isMe = const Value.absent(),
+              }) => PeopleCompanion.insert(
+                syncId: syncId,
+                changedAt: changedAt,
+                deleted: deleted,
+                id: id,
+                name: name,
+                isMe: isMe,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PeopleTable, Person>(table),
+                  BaseReferences<_$AppDatabase, $PeopleTable, Person>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PeopleTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PeopleTable,
+      Person,
+      $$PeopleTableFilterComposer,
+      $$PeopleTableOrderingComposer,
+      $$PeopleTableAnnotationComposer,
+      $$PeopleTableCreateCompanionBuilder,
+      $$PeopleTableUpdateCompanionBuilder,
+      (Person, BaseReferences<_$AppDatabase, $PeopleTable, Person>),
+      Person,
+      PrefetchHooks Function()
+    >;
+typedef $$SharedExpensesTableCreateCompanionBuilder =
+    SharedExpensesCompanion Function({
+      Value<String> syncId,
+      Value<String> changedAt,
+      Value<bool> deleted,
+      Value<int> id,
+      required String title,
+      required int totalCents,
+      required DateTime date,
+      required String paidBy,
+      required int payerShareBp,
+      Value<bool> isSettlement,
+      Value<String?> categoryKey,
+      Value<String> categoryName,
+      Value<String> categoryIcon,
+      Value<String?> deletedVersion,
+      Value<int?> transactionId,
+    });
+typedef $$SharedExpensesTableUpdateCompanionBuilder =
+    SharedExpensesCompanion Function({
+      Value<String> syncId,
+      Value<String> changedAt,
+      Value<bool> deleted,
+      Value<int> id,
+      Value<String> title,
+      Value<int> totalCents,
+      Value<DateTime> date,
+      Value<String> paidBy,
+      Value<int> payerShareBp,
+      Value<bool> isSettlement,
+      Value<String?> categoryKey,
+      Value<String> categoryName,
+      Value<String> categoryIcon,
+      Value<String?> deletedVersion,
+      Value<int?> transactionId,
+    });
+
+final class $$SharedExpensesTableReferences
+    extends BaseReferences<_$AppDatabase, $SharedExpensesTable, SharedExpense> {
+  $$SharedExpensesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) => db
+      .transactions
+      .createAlias('shared_expenses__transaction_id__transactions__id');
+
+  $$TransactionsTableProcessedTableManager? get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id');
+    if ($_column == null) return null;
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SharedExpensesTableFilterComposer
+    extends Composer<_$AppDatabase, $SharedExpensesTable> {
+  $$SharedExpensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalCents => $composableBuilder(
+    column: $table.totalCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paidBy => $composableBuilder(
+    column: $table.paidBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get payerShareBp => $composableBuilder(
+    column: $table.payerShareBp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSettlement => $composableBuilder(
+    column: $table.isSettlement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryKey => $composableBuilder(
+    column: $table.categoryKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryName => $composableBuilder(
+    column: $table.categoryName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryIcon => $composableBuilder(
+    column: $table.categoryIcon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deletedVersion => $composableBuilder(
+    column: $table.deletedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SharedExpensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SharedExpensesTable> {
+  $$SharedExpensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalCents => $composableBuilder(
+    column: $table.totalCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paidBy => $composableBuilder(
+    column: $table.paidBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get payerShareBp => $composableBuilder(
+    column: $table.payerShareBp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSettlement => $composableBuilder(
+    column: $table.isSettlement,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryKey => $composableBuilder(
+    column: $table.categoryKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryName => $composableBuilder(
+    column: $table.categoryName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryIcon => $composableBuilder(
+    column: $table.categoryIcon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deletedVersion => $composableBuilder(
+    column: $table.deletedVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SharedExpensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SharedExpensesTable> {
+  $$SharedExpensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<String> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get totalCents => $composableBuilder(
+    column: $table.totalCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get paidBy =>
+      $composableBuilder(column: $table.paidBy, builder: (column) => column);
+
+  GeneratedColumn<int> get payerShareBp => $composableBuilder(
+    column: $table.payerShareBp,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isSettlement => $composableBuilder(
+    column: $table.isSettlement,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryKey => $composableBuilder(
+    column: $table.categoryKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryName => $composableBuilder(
+    column: $table.categoryName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryIcon => $composableBuilder(
+    column: $table.categoryIcon,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deletedVersion => $composableBuilder(
+    column: $table.deletedVersion,
+    builder: (column) => column,
+  );
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SharedExpensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SharedExpensesTable,
+          SharedExpense,
+          $$SharedExpensesTableFilterComposer,
+          $$SharedExpensesTableOrderingComposer,
+          $$SharedExpensesTableAnnotationComposer,
+          $$SharedExpensesTableCreateCompanionBuilder,
+          $$SharedExpensesTableUpdateCompanionBuilder,
+          (SharedExpense, $$SharedExpensesTableReferences),
+          SharedExpense,
+          PrefetchHooks Function({bool transactionId})
+        > {
+  $$SharedExpensesTableTableManager(
+    _$AppDatabase db,
+    $SharedExpensesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SharedExpensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SharedExpensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SharedExpensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> syncId = const Value.absent(),
+                Value<String> changedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int> totalCents = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String> paidBy = const Value.absent(),
+                Value<int> payerShareBp = const Value.absent(),
+                Value<bool> isSettlement = const Value.absent(),
+                Value<String?> categoryKey = const Value.absent(),
+                Value<String> categoryName = const Value.absent(),
+                Value<String> categoryIcon = const Value.absent(),
+                Value<String?> deletedVersion = const Value.absent(),
+                Value<int?> transactionId = const Value.absent(),
+              }) => SharedExpensesCompanion(
+                syncId: syncId,
+                changedAt: changedAt,
+                deleted: deleted,
+                id: id,
+                title: title,
+                totalCents: totalCents,
+                date: date,
+                paidBy: paidBy,
+                payerShareBp: payerShareBp,
+                isSettlement: isSettlement,
+                categoryKey: categoryKey,
+                categoryName: categoryName,
+                categoryIcon: categoryIcon,
+                deletedVersion: deletedVersion,
+                transactionId: transactionId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> syncId = const Value.absent(),
+                Value<String> changedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                required String title,
+                required int totalCents,
+                required DateTime date,
+                required String paidBy,
+                required int payerShareBp,
+                Value<bool> isSettlement = const Value.absent(),
+                Value<String?> categoryKey = const Value.absent(),
+                Value<String> categoryName = const Value.absent(),
+                Value<String> categoryIcon = const Value.absent(),
+                Value<String?> deletedVersion = const Value.absent(),
+                Value<int?> transactionId = const Value.absent(),
+              }) => SharedExpensesCompanion.insert(
+                syncId: syncId,
+                changedAt: changedAt,
+                deleted: deleted,
+                id: id,
+                title: title,
+                totalCents: totalCents,
+                date: date,
+                paidBy: paidBy,
+                payerShareBp: payerShareBp,
+                isSettlement: isSettlement,
+                categoryKey: categoryKey,
+                categoryName: categoryName,
+                categoryIcon: categoryIcon,
+                deletedVersion: deletedVersion,
+                transactionId: transactionId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SharedExpensesTable, SharedExpense>(table),
+                  $$SharedExpensesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (transactionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.transactionId,
+                        referencedTable: $$SharedExpensesTableReferences
+                            ._transactionIdTable(db),
+                        referencedColumn: $$SharedExpensesTableReferences
+                            ._transactionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SharedExpensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SharedExpensesTable,
+      SharedExpense,
+      $$SharedExpensesTableFilterComposer,
+      $$SharedExpensesTableOrderingComposer,
+      $$SharedExpensesTableAnnotationComposer,
+      $$SharedExpensesTableCreateCompanionBuilder,
+      $$SharedExpensesTableUpdateCompanionBuilder,
+      (SharedExpense, $$SharedExpensesTableReferences),
+      SharedExpense,
+      PrefetchHooks Function({bool transactionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4969,4 +7115,8 @@ class $AppDatabaseManager {
       $$BudgetsTableTableManager(_db, _db.budgets);
   $$SyncMetaTableTableManager get syncMeta =>
       $$SyncMetaTableTableManager(_db, _db.syncMeta);
+  $$PeopleTableTableManager get people =>
+      $$PeopleTableTableManager(_db, _db.people);
+  $$SharedExpensesTableTableManager get sharedExpenses =>
+      $$SharedExpensesTableTableManager(_db, _db.sharedExpenses);
 }

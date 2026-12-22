@@ -14,7 +14,14 @@ import 'sync_clock.dart';
 
 /// Order matters: rows are applied parents first, so a link always points
 /// to a row that already exists.
-const syncTables = ['categories', 'recurringRules', 'transactions', 'budgets'];
+const syncTables = [
+  'categories',
+  'recurringRules',
+  'transactions',
+  'budgets',
+  'people',
+  'sharedExpenses',
+];
 
 /// What [SyncChanges.applyChanges] did.
 class ApplyResult {
@@ -87,8 +94,28 @@ extension SyncChanges on AppDatabase {
           ...b.toJson()..remove('categoryId'),
           'categorySyncId': catSync[b.categoryId],
         },
+      // Step 7: the people you share expenses with, and the shared
+      // expenses with the link to your share's entry as a syncId.
+      for (final p in await (select(
+        people,
+      )..where((p) => p.changedAt.isBiggerThanValue(since))).get())
+        {'table': 'people', ...strip(p.toJson())},
+      for (final e in await (select(
+        sharedExpenses,
+      )..where((e) => e.changedAt.isBiggerThanValue(since))).get())
+        {
+          'table': 'sharedExpenses',
+          ...strip(e.toJson())..remove('transactionId'),
+          'transactionSyncId': e.transactionId == null
+              ? null
+              : await _transactionSyncId(e.transactionId!),
+        },
     ];
   }
+
+  Future<String?> _transactionSyncId(int id) async => (await (select(
+    transactions,
+  )..where((t) => t.id.equals(id))).getSingleOrNull())?.syncId;
 
   // GOAL: merge another device's changes into this database.
   // HOW:  for each row, parents first: find the local row with the same
@@ -212,6 +239,56 @@ extension SyncChanges on AppDatabase {
           }
           final row = Budget.fromJson({...c, 'categoryId': categoryId});
           await into(budgets).insertOnConflictUpdate(row.toCompanion(false));
+          applied++;
+        }
+
+        for (final c in byTable['people']!) {
+          final local = await _bySyncId(people, c, (t) => t.syncId);
+          if (_keepLocal(local?.changedAt, c)) {
+            skipped++;
+            continue;
+          }
+          final row = Person.fromJson({...c, 'id': local?.id ?? 0});
+          await _write(
+            people,
+            local == null
+                ? row.toCompanion(false).copyWith(id: const Value.absent())
+                : row.toCompanion(false),
+            local == null,
+          );
+          applied++;
+        }
+
+        // Between your own devices the newest version wins, as for every
+        // other table; "keeping beats deleting" is only for your partner
+        // (shared_expenses.dart). The entry for your share arrived above
+        // with the transactions, so here only the link is restored.
+        for (final c in byTable['sharedExpenses']!) {
+          final local = await _bySyncId(sharedExpenses, c, (t) => t.syncId);
+          if (_keepLocal(local?.changedAt, c)) {
+            skipped++;
+            continue;
+          }
+          final tx = c['transactionSyncId'];
+          final row = SharedExpense.fromJson({
+            ...c,
+            'id': local?.id ?? 0,
+            'transactionId': tx == null
+                ? null
+                : await localId(
+                    transactions,
+                    tx,
+                    (Transaction t) => t.id,
+                    (t) => t.syncId,
+                  ),
+          });
+          await _write(
+            sharedExpenses,
+            local == null
+                ? row.toCompanion(false).copyWith(id: const Value.absent())
+                : row.toCompanion(false),
+            local == null,
+          );
           applied++;
         }
       });
