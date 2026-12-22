@@ -967,7 +967,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get noPartnerYet =>
-      'Vincula\'t amb la teva parella per compartir despeses. Només viatgen entre els vostres mòbils les despeses que compartiu; la resta continua sent privada.';
+      'Vincula\'t amb la persona amb qui comparteixes despeses: la teva parella, algú amb qui convius, un amic… Només viatgen entre els vostres mòbils les despeses que compartiu; la resta continua sent privada.';
 
   @override
   String get sharedCategoryLocked =>
@@ -981,20 +981,20 @@ class AppLocalizationsCa extends AppLocalizations {
   String get editShared => 'Editar despesa compartida';
 
   @override
-  String get pairPartner => 'Vincula amb la teva parella';
+  String get pairPartner => 'Vincula amb algú';
 
   @override
-  String get partnerYourName => 'El teu nom (el veurà la teva parella)';
+  String get partnerYourName => 'El teu nom (el veurà l\'altra persona)';
 
   @override
   String get partnerShowCode => 'Mostra el meu codi';
 
   @override
   String get partnerLetPhoto =>
-      'Deixa que la teva parella faci una foto d\'aquest codi amb l\'app.';
+      'Deixa que l\'altra persona faci una foto d\'aquest codi amb l\'app.';
 
   @override
-  String get partnerTakePhoto => 'Fotografia el codi de la teva parella';
+  String get partnerTakePhoto => 'Fotografia el seu codi';
 
   @override
   String partnerCompare(String name, String code) {
@@ -1011,10 +1011,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get partnerPhoneOnly =>
-      'La vinculació amb la teva parella es fa des del mòbil. Després el portàtil rep les despeses compartides en sincronitzar.';
+      'La vinculació per a despeses compartides es fa des del mòbil. Després el portàtil rep les despeses compartides en sincronitzar.';
 
   @override
-  String get partnerNoCode => 'No s\'ha trobat cap codi de parella a la foto';
+  String get partnerNoCode =>
+      'No s\'ha trobat cap codi de vinculació a la foto';
 
   @override
   String get partnerSelf => 'Aquest és el teu propi codi';
@@ -1036,7 +1037,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get updateUnreadable =>
-      'Aquest fitxer no és una actualització de la teva parella o està malmès';
+      'Aquest fitxer no és una actualització de la persona amb qui comparteixes, o està malmès';
 
   @override
   String get updateNewer =>

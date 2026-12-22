@@ -170,7 +170,7 @@ void main() {
     await settle(tester, 3);
     expect(
       find.text(
-        "This file isn't an update from your partner, or it is damaged",
+        "This file isn't an update from the person you share with, or it is damaged",
       ),
       findsOneWidget,
     );

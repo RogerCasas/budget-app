@@ -965,7 +965,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPartnerYet =>
-      'Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.';
+      'Pair with the person you share expenses with: a partner, a flatmate, a friend… Only the expenses you share travel between your phones; the rest stays private.';
 
   @override
   String get sharedCategoryLocked =>
@@ -979,20 +979,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editShared => 'Edit shared expense';
 
   @override
-  String get pairPartner => 'Pair with your partner';
+  String get pairPartner => 'Pair with someone';
 
   @override
-  String get partnerYourName => 'Your name (your partner will see it)';
+  String get partnerYourName => 'Your name (the other person will see it)';
 
   @override
   String get partnerShowCode => 'Show my code';
 
   @override
   String get partnerLetPhoto =>
-      'Let your partner take a photo of this code with the app.';
+      'Let the other person take a photo of this code with the app.';
 
   @override
-  String get partnerTakePhoto => 'Photograph your partner\'s code';
+  String get partnerTakePhoto => 'Photograph their code';
 
   @override
   String partnerCompare(String name, String code) {
@@ -1009,10 +1009,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerPhoneOnly =>
-      'Pairing with a partner works from the phone. Your laptop then gets the shared expenses through sync.';
+      'Pairing for shared expenses works from the phone. Your laptop then gets the shared expenses through sync.';
 
   @override
-  String get partnerNoCode => 'No partner code found in the photo';
+  String get partnerNoCode => 'No pairing code found in the photo';
 
   @override
   String get partnerSelf => 'That\'s your own code';
@@ -1034,7 +1034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateUnreadable =>
-      'This file isn\'t an update from your partner, or it is damaged';
+      'This file isn\'t an update from the person you share with, or it is damaged';
 
   @override
   String get updateNewer =>

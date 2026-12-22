@@ -969,7 +969,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noPartnerYet =>
-      'Vincúlate con tu pareja para compartir gastos. Solo viajan entre vuestros móviles los gastos que compartís; el resto sigue siendo privado.';
+      'Vincúlate con la persona con quien compartes gastos: tu pareja, alguien con quien vives, un amigo… Solo viajan entre vuestros móviles los gastos que compartís; el resto sigue siendo privado.';
 
   @override
   String get sharedCategoryLocked =>
@@ -983,20 +983,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editShared => 'Editar gasto compartido';
 
   @override
-  String get pairPartner => 'Vincular con tu pareja';
+  String get pairPartner => 'Vincular con alguien';
 
   @override
-  String get partnerYourName => 'Tu nombre (lo verá tu pareja)';
+  String get partnerYourName => 'Tu nombre (lo verá la otra persona)';
 
   @override
   String get partnerShowCode => 'Mostrar mi código';
 
   @override
   String get partnerLetPhoto =>
-      'Deja que tu pareja haga una foto de este código con la app.';
+      'Deja que la otra persona haga una foto de este código con la app.';
 
   @override
-  String get partnerTakePhoto => 'Fotografiar el código de tu pareja';
+  String get partnerTakePhoto => 'Fotografiar su código';
 
   @override
   String partnerCompare(String name, String code) {
@@ -1013,11 +1013,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get partnerPhoneOnly =>
-      'La vinculación con tu pareja se hace desde el móvil. Después tu portátil recibe los gastos compartidos al sincronizar.';
+      'La vinculación para gastos compartidos se hace desde el móvil. Después tu portátil recibe los gastos compartidos al sincronizar.';
 
   @override
   String get partnerNoCode =>
-      'No se ha encontrado ningún código de pareja en la foto';
+      'No se ha encontrado ningún código de vinculación en la foto';
 
   @override
   String get partnerSelf => 'Ese es tu propio código';
@@ -1039,7 +1039,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateUnreadable =>
-      'Este archivo no es una actualización de tu pareja o está dañado';
+      'Este archivo no es una actualización de la persona con quien compartes, o está dañado';
 
   @override
   String get updateNewer =>

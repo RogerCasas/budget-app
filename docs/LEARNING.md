@@ -2047,6 +2047,28 @@ database can wait forever for the screen's pending query, so writes to
 the screen's database run on the fake clock and the test moves the clock
 until they finish.
 
+## Tab names that fit in every language (0.8.0 feedback)
+
+With a fifth tab (Shared), "Presupuestos" / "Pressupostos" and
+"Movimientos" broke in two on a 360-point-wide phone. I had only looked
+at the English names, which are shorter. Lesson: Spanish and Catalan
+words are often 20-40 % longer than English, so every new piece of
+screen text needs a look in all three languages.
+
+**Fix:** tab names at 11 points instead of Material's 12, with no extra
+letter spacing; and the bottom bar ignores the phone's "larger text"
+setting (the rest of the app still follows it), because five names can't
+grow and still fit. Alternatives considered: shorter words ("Presup.",
+ugly and unclear), or showing only the selected tab's name (the selected
+"Presupuestos" still didn't fit).
+
+**A test that measures real text.** Widget tests normally draw every
+letter as a square box of the same width, so they can't tell whether a
+word fits. `test/tab_labels_test.dart` loads the real Roboto font from
+the Flutter SDK, draws the bar 360 points wide in each language and
+checks each name is on one line. It failed with the old size, so it
+would have caught this.
+
 ---
 
 ## Glossary

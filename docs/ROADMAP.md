@@ -51,6 +51,7 @@ Each step ends with something usable on the phone.
 | – | Share the app with friends and family as v1.0.0 (the repository itself became public on 22 Dec 2026, when the free Actions minutes ran out) | After the audit (A) and testing (T); planned around June 2027 |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After v1.0.0, once the app is in daily use |
 | Q | Pair by pointing the camera at the QR code (live detection) instead of taking a photo. Option found: Google's code scanner in Play services, which needs no camera permission. On hold: Roger prefers not to depend on Google Play services for now. Study the options properly first (Play services scanner, a camera permission only while pairing, the camera app opening a pairing link) | Future, to study |
+| S2 | Shared expenses with more than one person. Step 1: several one-to-one links (you + partner, you + a friend), each expense shared with one of them. Step 2: groups of three or more splitting one expense (a flat, a trip), with a group key and "who owes whom" simplified. See LEARNING, step 7 | After v1.0.0 |
 
 Out of scope: multiple currencies (EUR only), bank connections.
 

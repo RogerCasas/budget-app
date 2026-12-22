@@ -1707,7 +1707,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPartnerYet.
   ///
   /// In en, this message translates to:
-  /// **'Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.'**
+  /// **'Pair with the person you share expenses with: a partner, a flatmate, a friend… Only the expenses you share travel between your phones; the rest stays private.'**
   String get noPartnerYet;
 
   /// No description provided for @sharedCategoryLocked.
@@ -1731,13 +1731,13 @@ abstract class AppLocalizations {
   /// No description provided for @pairPartner.
   ///
   /// In en, this message translates to:
-  /// **'Pair with your partner'**
+  /// **'Pair with someone'**
   String get pairPartner;
 
   /// No description provided for @partnerYourName.
   ///
   /// In en, this message translates to:
-  /// **'Your name (your partner will see it)'**
+  /// **'Your name (the other person will see it)'**
   String get partnerYourName;
 
   /// No description provided for @partnerShowCode.
@@ -1749,13 +1749,13 @@ abstract class AppLocalizations {
   /// No description provided for @partnerLetPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Let your partner take a photo of this code with the app.'**
+  /// **'Let the other person take a photo of this code with the app.'**
   String get partnerLetPhoto;
 
   /// No description provided for @partnerTakePhoto.
   ///
   /// In en, this message translates to:
-  /// **'Photograph your partner\'s code'**
+  /// **'Photograph their code'**
   String get partnerTakePhoto;
 
   /// No description provided for @partnerCompare.
@@ -1779,13 +1779,13 @@ abstract class AppLocalizations {
   /// No description provided for @partnerPhoneOnly.
   ///
   /// In en, this message translates to:
-  /// **'Pairing with a partner works from the phone. Your laptop then gets the shared expenses through sync.'**
+  /// **'Pairing for shared expenses works from the phone. Your laptop then gets the shared expenses through sync.'**
   String get partnerPhoneOnly;
 
   /// No description provided for @partnerNoCode.
   ///
   /// In en, this message translates to:
-  /// **'No partner code found in the photo'**
+  /// **'No pairing code found in the photo'**
   String get partnerNoCode;
 
   /// No description provided for @partnerSelf.
@@ -1821,7 +1821,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'This file isn\'t an update from your partner, or it is damaged'**
+  /// **'This file isn\'t an update from the person you share with, or it is damaged'**
   String get updateUnreadable;
 
   /// No description provided for @updateNewer.

@@ -725,15 +725,15 @@
     }
   },
   "noSharedYet": "No shared expenses yet. Switch on \"Shared\" when you add an expense.",
-  "noPartnerYet": "Pair with your partner to share expenses. Only the expenses you share travel between your phones; the rest stays private.",
+  "noPartnerYet": "Pair with the person you share expenses with: a partner, a flatmate, a friend… Only the expenses you share travel between your phones; the rest stays private.",
   "sharedCategoryLocked": "Shared expenses use this category, so it stays on",
   "deleteSharedQuestion": "Delete this shared expense on both phones?",
   "editShared": "Edit shared expense",
-  "pairPartner": "Pair with your partner",
-  "partnerYourName": "Your name (your partner will see it)",
+  "pairPartner": "Pair with someone",
+  "partnerYourName": "Your name (the other person will see it)",
   "partnerShowCode": "Show my code",
-  "partnerLetPhoto": "Let your partner take a photo of this code with the app.",
-  "partnerTakePhoto": "Photograph your partner's code",
+  "partnerLetPhoto": "Let the other person take a photo of this code with the app.",
+  "partnerTakePhoto": "Photograph their code",
   "partnerCompare": "Check that {name}'s phone shows the same code: {code}",
   "@partnerCompare": {
     "placeholders": {
@@ -754,8 +754,8 @@
       }
     }
   },
-  "partnerPhoneOnly": "Pairing with a partner works from the phone. Your laptop then gets the shared expenses through sync.",
-  "partnerNoCode": "No partner code found in the photo",
+  "partnerPhoneOnly": "Pairing for shared expenses works from the phone. Your laptop then gets the shared expenses through sync.",
+  "partnerNoCode": "No pairing code found in the photo",
   "partnerSelf": "That's your own code",
   "partnerLinkElsewhere": "Sending and importing updates works on the phone that was paired.",
   "sendUpdate": "Send update",
@@ -768,7 +768,7 @@
       }
     }
   },
-  "updateUnreadable": "This file isn't an update from your partner, or it is damaged",
+  "updateUnreadable": "This file isn't an update from the person you share with, or it is damaged",
   "updateNewer": "This update comes from a newer version of the app. Update the app first.",
   "updateInvalid": "This update contains data that isn't valid; nothing was changed",
   "updateTooBig": "This file is too big to be an update",
