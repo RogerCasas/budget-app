@@ -46,7 +46,7 @@ Each step ends with something usable on the phone.
 | – | Themes: a Phone / Light / Dark switch in Settings and a few colour themes to pick from (today: the logo's green, following the device's dark mode) | After the app is in daily use |
 | E | Android emulator check in GitHub Actions: build the release APK, start an emulator, and run on-device tests (first: read a sample receipt with ML Kit). Catches release-only bugs (like F16) before a release, so no test releases are needed. Runs on PRs that touch Android or scanning code | In progress |
 | K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Done: flutter_file_dialog 3.3.7+ no longer applies the plugin; upgraded to 3.3.8 (no new permission) |
-| T | Learn and apply established testing practices before v1.0.0: fuzzing (random and malformed input for the parsers, backup import and sync messages), property-based tests, mutation testing (do the tests notice a planted bug?), coverage, golden (screenshot) tests, and on-device tests on more Android versions. With a learning write-up | When the app is ready for v1.0.0, alongside the audit (A) |
+| T | Learn and apply established testing and engineering practices before v1.0.0, each with a learning write-up: **mutation testing** (do the tests notice a planted bug?), **fuzzing** (random and malformed input for the receipt parser, backup import and sync messages), **performance engineering** (measure start-up, list scrolling, sync and big databases; profile, set budgets, catch regressions), and the techniques of "Software Engineering at Google", testing chapters 11 to 14 (test sizes and scope, unit-test best practices, test doubles, larger tests: performance/load, probers, A/B diff, exploratory testing, flaky tests), and **code review** (chapters 9 and 19: reviewing this project's PRs yourself, streamlined by a PR checklist, stricter lints and a coverage summary; AI review bots studied, not added). Plus property-based tests, coverage, golden (screenshot) tests, and on-device tests on more Android versions. See the notes below | When the app is ready for v1.0.0, alongside the audit (A) |
 | A | Full security and privacy audit at every level, before v1.0.0 (extends step 6e) | Before going public |
 | – | Make the repository public for friends and family, as v1.0.0 | After the audit (A) |
 | I | Investment tracking: record which assets you buy each month, fetch their prices, show the month's and overall gains or losses. Start with a feasibility study | After the repo is public and the app in daily use |
@@ -65,6 +65,43 @@ Out of scope: multiple currencies (EUR only), bank connections.
   percentage. "Income" means all income entries of that month together, not
   only the salary. The budget screen and the alerts compute the euro limit
   each month. Sync and backups must carry the new fields.
+
+## Notes on testing practices (T)
+
+Roger's goal is to learn these well, not only to tick them off, so each
+gets: the theory in simple words, why and when it is worth it, a real
+use on this app, and what it found. In "Software Engineering at Google"
+(Winters, Manshreck, Wright), testing is chapters 11 to 14. Code review
+is chapter 9 (the practice: why review, what to look for, small changes)
+and chapter 19 (Critique, the tool Google built for it). Suggested order:
+
+1. Coverage first (where tests are missing), then mutation testing
+   (are the existing tests strong enough?).
+2. Property-based tests and fuzzing for the parts that read untrusted
+   input: receipt text, backup files, sync messages.
+3. Performance engineering: measure before changing anything (start-up
+   time, scrolling a year of entries, a sync of thousands of rows),
+   then set limits that CI can check.
+4. Larger tests from the book: golden screenshots, more Android
+   versions on the emulator, exploratory testing sessions, flaky-test
+   handling.
+5. Code review (chapters 9 and 19): Roger reviews the PRs of this
+   project himself, with a short checklist (correctness, tests, security
+   rules, readability, docs), leaves comments on GitHub, and the fixes
+   answer them. Practice on real changes, then compare with the book.
+6. Streamline reviews, so the human part is only judgement (book
+   chapter 20, "Static Analysis", goes with 9 and 19):
+   - a PR template with a short checklist (tests, security rules, docs,
+     translations, schema steps);
+   - stricter lint rules, so more style and bug patterns are flagged by
+     the analyzer instead of a reviewer;
+   - a coverage summary on each PR (which new lines no test runs).
+   AI code review bots: learn how they work, what they catch and miss,
+   and what they cost, but don't add one to this project (Roger's
+   decision, December 2026).
+
+Roger also wants to study these topics on their own, outside this
+project, to grow as an engineer; that lives in his upskilling workspace.
 
 ## Notes on investment tracking (idea, to study first)
 
