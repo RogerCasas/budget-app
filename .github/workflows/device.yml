@@ -79,24 +79,36 @@ jobs:
       # list ("only understands SDK XML versions up to 3 ... version 4").
       # It then sometimes installs the emulator only partly, and the check
       # fails with "emulator: not found" or a missing
-      # "hardware-properties.ini" (twice in December 2026). So install the
-      # newer command-line tools first. sdkmanager can't replace itself
-      # while running, so it puts them in another folder; we move them to
-      # "latest", the folder the emulator action uses.
-      # Pinned to 19.0, not "latest": on 22 Dec 2026 "latest" became the new
-      # Android CLI, which no longer ships avdmanager, and the emulator
-      # action failed with "avdmanager: not found".
+      # "hardware-properties.ini" (several times in December 2026).
+      # The newest command-line tools ("latest", now the Android CLI) read
+      # the new list correctly, but no longer ship avdmanager, which the
+      # emulator action needs to create the virtual phone. So we install
+      # both: "latest" becomes the tools the action uses to install
+      # packages, and version 19.0 (the last with avdmanager) goes on the
+      # PATH after it, only for avdmanager. sdkmanager can't replace
+      # itself while running, so "latest" first lands in "latest-2".
       - name: Update Android command-line tools
         run: |
           T="$ANDROID_HOME/cmdline-tools"
-          yes | "$T/latest/bin/sdkmanager" --install "cmdline-tools;19.0" > /dev/null
-          NEW="$T/19.0"
-          if [ -d "$NEW" ]; then
+          # Google's download server sometimes fails one request ("Failed
+          # to download package!"): try each install up to three times.
+          install() {
+            for i in 1 2 3; do
+              yes | "$T/latest/bin/sdkmanager" --install "$1" > /dev/null && return 0
+              echo "Retrying $1 ($i)"; sleep 10
+            done
+            return 1
+          }
+          install "cmdline-tools;19.0"
+          install "cmdline-tools;latest"
+          NEW=$(ls -d "$T"/latest-* 2>/dev/null | sort | tail -1)
+          if [ -n "$NEW" ]; then
             sudo rm -rf "$T/latest"
             sudo mv "$NEW" "$T/latest"
           fi
+          test -x "$T/19.0/bin/avdmanager"
+          echo "$T/19.0/bin" >> "$GITHUB_PATH"
           "$T/latest/bin/sdkmanager" --version
-          test -x "$T/latest/bin/avdmanager"
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:

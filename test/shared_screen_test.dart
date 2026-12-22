@@ -14,6 +14,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers.dart';
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -58,9 +60,12 @@ void main() {
   ) async {
     final d = AppDatabase(NativeDatabase.memory());
     addTearDown(d.close);
-    await tester.pumpWidget(app(SharedScreen(db: d)));
+    await tester.pumpWidget(
+      app(SharedScreen(db: d, store: MemoryPartnerStore())),
+    );
     await settle(tester);
-    expect(find.textContaining('Pair with your partner'), findsOneWidget);
+    expect(find.textContaining('Only the expenses you share'), findsOneWidget);
+    expect(find.byKey(const Key('pairPartner')), findsOneWidget);
     await leave(tester);
   });
 
@@ -119,7 +124,9 @@ void main() {
         payerShareBp: 0,
       ),
     );
-    await tester.pumpWidget(app(SharedScreen(db: d)));
+    await tester.pumpWidget(
+      app(SharedScreen(db: d, store: MemoryPartnerStore())),
+    );
     await settle(tester);
     expect(find.text('Anna owes you ${formatCents(1800)}'), findsOneWidget);
     expect(find.text('Cinema'), findsOneWidget);

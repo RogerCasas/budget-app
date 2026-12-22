@@ -1,5 +1,5 @@
 // The Shared tab (step 7): expenses shared with your partner, who owes
-// whom, and "Settle up". Pairing and sending updates come in part 3.
+// whom, "Settle up", pairing, and sending / importing update files.
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,16 +8,152 @@ import '../data/database.dart';
 import '../data/shared_expenses.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/category_names.dart';
+import '../services/shared_files.dart';
+import '../sync/partner.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
+import 'partner_pair_screen.dart';
 import 'transaction_form.dart';
 
-class SharedScreen extends StatelessWidget {
-  const SharedScreen({super.key, required this.db, this.settings});
+class SharedScreen extends StatefulWidget {
+  const SharedScreen({
+    super.key,
+    required this.db,
+    this.settings,
+    this.store,
+    this.files,
+    this.readPartnerCode,
+  });
   final AppDatabase db;
 
   /// The settings button for the app bar (as on the other tabs).
   final Widget? settings;
+
+  /// Where the partner key lives; null means secure storage.
+  final PartnerStore? store;
+
+  /// Share sheet and file dialogs; tests pass a fake.
+  final SharedFiles? files;
+
+  /// Tests replace the camera with this (see PartnerPairScreen).
+  final Future<Object> Function()? readPartnerCode;
+
+  @override
+  State<SharedScreen> createState() => _SharedScreenState();
+}
+
+class _SharedScreenState extends State<SharedScreen> {
+  AppDatabase get db => widget.db;
+  late final PartnerStore _store = widget.store ?? PartnerStore();
+  late final SharedFiles _files = widget.files ?? SharedFiles();
+
+  /// This device's partner link: null on a device that wasn't paired
+  /// (your laptop sees the shared expenses through sync, but can't send).
+  PartnerLink? _link;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLink();
+  }
+
+  Future<void> _loadLink() async {
+    PartnerLink? link;
+    try {
+      link = await _store.read();
+    } on Exception {
+      // Secure storage unavailable: behave as "not paired on this device"
+      // (no send / import) rather than breaking the whole tab.
+      link = null;
+    }
+    if (mounted) setState(() => _link = link);
+  }
+
+  Future<void> _pair() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PartnerPairScreen(
+          db: db,
+          store: _store,
+          readPartnerCode: widget.readPartnerCode,
+        ),
+      ),
+    );
+    await _loadLink();
+  }
+
+  // GOAL: send your partner everything shared, as one encrypted file.
+  // HOW:  build the file (lib/sync/partner.dart), then the share sheet.
+  // RESULT: your partner gets a .bshare file in WhatsApp (or anywhere).
+  Future<void> _send() async {
+    final link = _link;
+    if (link == null) return;
+    final bytes = await buildUpdateFile(db, link);
+    final sent = await _files.send(bytes, SharedFiles.fileName(DateTime.now()));
+    if (sent && mounted && !_isPhone(context)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).updateSaved)),
+      );
+    }
+  }
+
+  bool _isPhone(BuildContext context) =>
+      Theme.of(context).platform == TargetPlatform.android ||
+      Theme.of(context).platform == TargetPlatform.iOS;
+
+  // GOAL: merge an update file from your partner.
+  // HOW:  pick the file, decrypt and check it, merge; say what happened
+  //       in plain words (never the raw error).
+  // RESULT: the list and the balance update by themselves.
+  Future<void> _import() async {
+    final link = _link;
+    if (link == null) return;
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    String text;
+    try {
+      final bytes = await _files.pick();
+      if (bytes == null) return;
+      final result = await importUpdateFile(db, link, bytes);
+      text = l.updateImported(result.applied);
+    } on UpdateFileError catch (e) {
+      text = switch (e.problem) {
+        UpdateProblem.unreadable => l.updateUnreadable,
+        UpdateProblem.newerVersion => l.updateNewer,
+        UpdateProblem.invalidContents => l.updateInvalid,
+        UpdateProblem.tooBig => l.updateTooBig,
+      };
+    }
+    // A new result replaces the last one instead of queueing behind it.
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _unpair(Person partner) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(l.unpairQuestion(partner.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('confirmUnpair'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.unpairPartner),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _store.clear();
+    await db.removePartner();
+    await _loadLink();
+  }
 
   // GOAL: record a payment that brings the balance back to zero.
   // HOW:  whoever owes pays the whole balance, stored as a payment "all
@@ -75,57 +211,120 @@ class SharedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.tabShared), actions: [?settings]),
-      body: StreamBuilder<List<Person>>(
-        stream: db.watchPeople(),
-        builder: (context, peopleSnap) {
-          final people = peopleSnap.data;
-          if (people == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final me = people.where((p) => p.isMe).firstOrNull;
-          final partner = people.where((p) => !p.isMe).firstOrNull;
-          if (me == null || partner == null) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(l.noPartnerYet, textAlign: TextAlign.center),
+    return StreamBuilder<List<Person>>(
+      stream: db.watchPeople(),
+      builder: (context, peopleSnap) {
+        final people = peopleSnap.data;
+        final me = people?.where((p) => p.isMe).firstOrNull;
+        final partner = people?.where((p) => !p.isMe).firstOrNull;
+        final paired = me != null && partner != null;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l.tabShared),
+            actions: [
+              if (paired && _link != null) ...[
+                IconButton(
+                  key: const Key('sendUpdate'),
+                  tooltip: l.sendUpdate,
+                  icon: const Icon(Icons.send_outlined),
+                  onPressed: _send,
+                ),
+                IconButton(
+                  key: const Key('importUpdate'),
+                  tooltip: l.importUpdate,
+                  icon: const Icon(Icons.file_download_outlined),
+                  onPressed: _import,
+                ),
+              ],
+              ?widget.settings,
+              if (paired)
+                PopupMenuButton<void>(
+                  key: const Key('sharedMenu'),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      key: const Key('unpair'),
+                      onTap: () => _unpair(partner),
+                      child: Text(l.unpairPartner),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          body: people == null
+              ? const Center(child: CircularProgressIndicator())
+              : !paired
+              ? _NoPartner(onPair: _pair)
+              : _body(context, me, partner),
+        );
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, Person me, Person partner) {
+    final l = AppLocalizations.of(context);
+    return StreamBuilder<List<SharedExpense>>(
+      stream: db.watchShared(),
+      builder: (context, snap) {
+        final list = snap.data ?? const <SharedExpense>[];
+        final balance = sharedBalanceCents(list, me.syncId);
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 88),
+          children: [
+            _BalanceCard(
+              balance: balance,
+              partner: partner,
+              onSettle: balance == 0
+                  ? null
+                  : () => _settleUp(context, balance, me, partner),
+            ),
+            if (_link == null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(l.partnerLinkElsewhere),
               ),
-            );
-          }
-          return StreamBuilder<List<SharedExpense>>(
-            stream: db.watchShared(),
-            builder: (context, snap) {
-              final list = snap.data ?? const <SharedExpense>[];
-              final balance = sharedBalanceCents(list, me.syncId);
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 88),
-                children: [
-                  _BalanceCard(
-                    balance: balance,
-                    partner: partner,
-                    onSettle: balance == 0
-                        ? null
-                        : () => _settleUp(context, balance, me, partner),
-                  ),
-                  if (list.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(l.noSharedYet, textAlign: TextAlign.center),
-                    ),
-                  for (final e in list)
-                    _SharedTile(
-                      expense: e,
-                      me: me,
-                      partner: partner,
-                      onTap: () => _open(context, e),
-                    ),
-                ],
-              );
-            },
-          );
-        },
+            if (list.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(l.noSharedYet, textAlign: TextAlign.center),
+              ),
+            for (final e in list)
+              _SharedTile(
+                expense: e,
+                me: me,
+                partner: partner,
+                onTap: () => _open(context, e),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Before pairing: what sharing is, and the button to pair.
+class _NoPartner extends StatelessWidget {
+  const _NoPartner({required this.onPair});
+  final VoidCallback onPair;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l.noPartnerYet, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              key: const Key('pairPartner'),
+              onPressed: onPair,
+              icon: const Icon(Icons.qr_code_2),
+              label: Text(l.pairPartner),
+            ),
+          ],
+        ),
       ),
     );
   }

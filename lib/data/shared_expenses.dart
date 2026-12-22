@@ -173,6 +173,15 @@ extension SharedExpensesData on AppDatabase {
     return (await partner())!;
   }
 
+  /// Forgets the partner (soft delete, so your other devices learn it).
+  /// The shared expenses stay as history.
+  Future<void> removePartner() async {
+    final current = await partner();
+    if (current == null) return;
+    await update(people)
+        .replace(current.copyWith(deleted: true, changedAt: await stamp()));
+  }
+
   /// Shared expenses, newest first.
   Stream<List<SharedExpense>> watchShared() =>
       (select(sharedExpenses)

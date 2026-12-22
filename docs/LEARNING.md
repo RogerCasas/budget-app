@@ -2001,6 +2001,52 @@ reading the database "for real" (`runAsync`) before it finishes waits
 forever, because the transaction holds the database. The fix is to let
 the fake clock run a few more rounds before reading.
 
+## Shared expenses, part 3: pairing and the update file (step 7)
+
+**Pairing without a network.** Each phone shows a QR code with a fresh
+public key and takes a photo of the other's (the same photo reading as
+laptop pairing: no camera permission). Then both show a 6-digit code made
+from both keys, and you compare them. If someone had swapped a QR code,
+the keys would differ and so would the codes.
+
+**How two phones agree on a secret without sending it (Diffie-Hellman).**
+Each phone has a private key (secret) and a public key (in the QR code).
+X25519 has a special property: *my private + your public* gives the same
+number as *your private + my public*. So both phones compute the same
+secret, and someone who saw both QR codes still can't, because they have
+neither private key. HKDF then turns that secret into an AES key with a
+label ("budget-shared-update-v1"), so the same secret can never be
+mixed up with a key for something else. Alternative considered: reuse the
+laptop sync's P-256 keys; rejected, because a partner and your own
+devices are different trust levels and should never share a key.
+
+**The update file.** JSON with who it is from and for, gzip-compressed,
+then AES-256-GCM: the encryption also adds a 16-byte tag, so any change
+to the file, or a file made with another key, is rejected before
+anything is read. The header ("BUDGETSH" and a version number) is
+authenticated too. It holds all shared expenses every time, not only
+the changes: simpler and safe (see SHARED_EXPENSES.md for why), at the
+cost of a slightly bigger file.
+
+**Sending through the share sheet.** `share_plus` opens Android's
+standard "Share with…" sheet, so you pick WhatsApp, Telegram or email.
+It lends the file through a private file provider, so no storage
+permission is needed. Alternative considered: save the file with the
+file dialog and attach it in WhatsApp by hand (no new dependency, but
+three extra steps every time). Importing uses the system file dialog,
+like backups.
+
+**Where the keys live.** In secure storage (Android Keystore), not in
+the database: the partner key is not synced to your laptop and not put
+in backups. Your laptop still shows the shared expenses (they sync),
+but only the paired phone can send and import updates.
+
+**Testing tip.** In a widget test the screen keeps using its database on
+the fake clock. A write started "for real" (`runAsync`) on that same
+database can wait forever for the screen's pending query, so writes to
+the screen's database run on the fake clock and the test moves the clock
+until they finish.
+
 ---
 
 ## Glossary
