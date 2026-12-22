@@ -636,8 +636,9 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get syncForgetBody =>
-      'Els dos dispositius deixaran de sincronitzar. Les dades que ja té cadascun s\'hi queden.';
+  String syncForgetBody(String name) {
+    return 'Els dos dispositius deixaran de sincronitzar. Les dades que ja té cadascun s\'hi queden.\n\n$name continuarà mostrant aquest dispositiu fins que també l\'oblidis allà.';
+  }
 
   @override
   String syncUnreachable(String name) {
@@ -845,4 +846,9 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get syncWaitingCode =>
       'A l\'ordinador, comprova que mostra aquest mateix codi i prem Vincula:';
+
+  @override
+  String syncForgotten(String name) {
+    return 'Has oblidat $name. Recorda oblidar també aquest dispositiu a $name.';
+  }
 }

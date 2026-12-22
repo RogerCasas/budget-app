@@ -415,7 +415,7 @@ class _SyncScreenState extends State<SyncScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l.syncForgetTitle(peer.name)),
-        content: Text(l.syncForgetBody),
+        content: Text(l.syncForgetBody(peer.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -431,6 +431,8 @@ class _SyncScreenState extends State<SyncScreen> {
     );
     if (!(ok ?? false)) return;
     await _setup.peers.forget(peer.deviceId);
+    // The other device keeps its own list: remind you to forget there too.
+    if (mounted) _say(l.syncForgotten(peer.name));
     final server = _server;
     if (server != null) {
       await server.stop();

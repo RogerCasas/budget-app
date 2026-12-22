@@ -1874,7 +1874,9 @@ this matters much less.
   start a connection, and the phone refuses the laptop until you pair
   again. Pairing again replaces the old entry (same device id), so
   there are no duplicates. If a phone is lost, forget it on the laptop
-  too, so its certificate is no longer accepted there.
+  too, so its certificate is no longer accepted there. The Forget
+  dialog and the message after it now say this, so nobody has to
+  remember it.
 
 ---
 

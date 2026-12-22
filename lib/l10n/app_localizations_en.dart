@@ -634,8 +634,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get syncForgetBody =>
-      'The two devices will stop syncing. The data already on each one stays there.';
+  String syncForgetBody(String name) {
+    return 'The two devices will stop syncing. The data already on each one stays there.\n\n$name will still list this device until you forget it there too.';
+  }
 
   @override
   String syncUnreachable(String name) {
@@ -843,4 +844,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncWaitingCode =>
       'On the computer, check that it shows this same code, then press Pair:';
+
+  @override
+  String syncForgotten(String name) {
+    return 'Forgot $name. Remember to forget this device on $name too.';
+  }
 }
