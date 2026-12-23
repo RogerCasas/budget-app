@@ -1,17 +1,21 @@
 package io.github.rogercasas.budget_app
 
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.Executors
 
 // FlutterFragmentActivity (instead of FlutterActivity) is required by the
 // local_auth plugin to show Android's fingerprint / PIN dialog.
@@ -26,6 +30,35 @@ class MainActivity : FlutterFragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE,
         )
+        closeOtherCards()
+    }
+
+    // GOAL: one Budget card in the recent-apps screen, also after updates.
+    // HOW:  Android stops Budget to update it but keeps its old card; the
+    //       installer's "Open" then starts a new one beside it (2 cards,
+    //       measured by scripts/device_selfcheck.sh). Launch settings can't
+    //       merge them while taskAffinity="" is kept (it stops other apps
+    //       from joining Budget's task: StrandHogg, and our minSdk 28
+    //       predates Android 11's own fix). So when Budget starts, it
+    //       removes its OTHER cards. appTasks lists only this app's own
+    //       tasks, so nothing of another app is touched.
+    // RESULT: the card you just opened is the only one.
+    private fun closeOtherCards() {
+        val am = getSystemService(ActivityManager::class.java) ?: return
+        for (task in am.appTasks) {
+            val id = try {
+                val info = task.taskInfo
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    info.taskId
+                } else {
+                    @Suppress("DEPRECATION")
+                    info.persistentId
+                }
+            } catch (e: IllegalArgumentException) {
+                continue // already gone
+            }
+            if (id != taskId) task.finishAndRemoveTask()
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -34,8 +67,9 @@ class MainActivity : FlutterFragmentActivity() {
         // docs/SECURITY.md). Dart downloads and checks the APK; this only
         // hands it to Android's installer, which asks you to confirm and
         // installs it only if it is signed with the same key as this app.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
+        installerChannel = channel
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canInstall" ->
                         result.success(packageManager.canRequestPackageInstalls())
@@ -49,18 +83,33 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(null)
                     }
                     "install" -> {
+                        // Copying 100+ MB into Android's installer takes a
+                        // few seconds: do it off the main thread, or the
+                        // whole screen freezes with no message (Roger's
+                        // first one-tap update, 23 Dec 2026). The answer
+                        // goes back on the main thread, as Flutter needs.
                         val path = call.argument<String>("path")
-                        try {
-                            install(path)
-                            result.success(null)
-                        } catch (e: Exception) {
-                            result.error("install", e.javaClass.simpleName, null)
+                        background.execute {
+                            val error = try {
+                                install(path)
+                                null
+                            } catch (e: Exception) {
+                                e.javaClass.simpleName
+                            }
+                            mainThread.post {
+                                if (error == null) result.success(null)
+                                else result.error("install", error, null)
+                            }
                         }
                     }
                     else -> result.notImplemented()
                 }
             }
     }
+
+    private var installerChannel: MethodChannel? = null
+    private val background = Executors.newSingleThreadExecutor()
+    private val mainThread = Handler(Looper.getMainLooper())
 
     // GOAL: give a downloaded APK to Android's installer.
     // HOW:  only a file inside this app's own cache is accepted; it is
@@ -99,5 +148,29 @@ class MainActivity : FlutterFragmentActivity() {
             )
             session.commit(pending.intentSender)
         }
+        watchProgress(installer, sessionId)
+    }
+
+    // GOAL: "Installing…" in Budget after you confirm Android's question.
+    // HOW:  watch this one install session; Android reports its progress
+    //       while it installs, and each step goes to Dart ('installing').
+    //       Registered after commit, so our own copying doesn't count.
+    //       Budget is stopped when the new version replaces it.
+    // RESULT: a moving bar instead of a silent screen (Roger, 23 Dec 2026).
+    private fun watchProgress(installer: PackageInstaller, sessionId: Int) {
+        val callback = object : PackageInstaller.SessionCallback() {
+            override fun onCreated(id: Int) {}
+            override fun onBadgingChanged(id: Int) {}
+            override fun onActiveChanged(id: Int, active: Boolean) {}
+            override fun onProgressChanged(id: Int, progress: Float) {
+                if (id == sessionId) {
+                    installerChannel?.invokeMethod("installing", progress.toDouble())
+                }
+            }
+            override fun onFinished(id: Int, success: Boolean) {
+                if (id == sessionId) installer.unregisterSessionCallback(this)
+            }
+        }
+        installer.registerSessionCallback(callback, mainThread)
     }
 }

@@ -569,37 +569,92 @@ Future<void> installUpdate(
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
   final progress = ValueNotifier<double>(0);
+  // What the dialog says: downloading (with a bar), then handing the file
+  // to Android (a few seconds, a spinning bar), then what happens next.
+  final handedOver = ValueNotifier<bool>(false);
+  // Android's own install progress after you tap its confirm button; null
+  // until then.
+  final installing = ValueNotifier<double?>(null);
+  final inst = installer ?? AppInstaller();
+  final sub = inst.installing.listen((v) => installing.value = v);
+  var open = true;
   unawaited(
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.updateDownloading),
-            const SizedBox(height: 16),
-            ValueListenableBuilder<double>(
-              valueListenable: progress,
-              builder: (_, v, _) => LinearProgressIndicator(value: v),
-            ),
-          ],
+      builder: (ctx) => ValueListenableBuilder<bool>(
+        valueListenable: handedOver,
+        builder: (ctx, done, _) => AlertDialog(
+          content: done
+              ? ValueListenableBuilder<double?>(
+                  valueListenable: installing,
+                  builder: (_, v, _) => v == null
+                      ? Text(
+                          l.updateConfirmOnAndroid,
+                          key: const Key('updateNext'),
+                        )
+                      : Column(
+                          key: const Key('updateInstalling'),
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.updateInstalling),
+                            const SizedBox(height: 16),
+                            LinearProgressIndicator(value: v > 0 ? v : null),
+                          ],
+                        ),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ValueListenableBuilder<double>(
+                      valueListenable: progress,
+                      builder: (_, v, _) => Text(
+                        v < 1 ? l.updateDownloading : l.updateHandingOver,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ValueListenableBuilder<double>(
+                      valueListenable: progress,
+                      // Unknown length while Android receives the file.
+                      builder: (_, v, _) =>
+                          LinearProgressIndicator(value: v < 1 ? v : null),
+                    ),
+                  ],
+                ),
+          actions: done
+              ? [
+                  FilledButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l.ok),
+                  ),
+                ]
+              : null,
         ),
       ),
-    ),
+    ).then((_) {
+      open = false;
+      sub.cancel();
+    }),
   );
   InstallOutcome? outcome;
   try {
-    outcome = await (installer ?? AppInstaller()).update(
-      apk,
-      progress: (v) => progress.value = v,
-    );
+    outcome = await inst.update(apk, progress: (v) => progress.value = v);
   } on InstallError {
     outcome = null;
   }
-  navigator.pop();
-  if (outcome == InstallOutcome.started) return;
+  // GOAL: never leave you guessing while Android takes over.
+  // HOW:  on success the dialog stays and says that Android will ask you
+  //       to confirm and that Budget closes during the update (Android
+  //       must stop an app to replace it). If you cancel Android's
+  //       question, OK closes the dialog.
+  // RESULT: a message on screen from the tap until Android's own screen.
+  if (outcome == InstallOutcome.started) {
+    handedOver.value = true;
+    return;
+  }
+  if (open) navigator.pop();
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
