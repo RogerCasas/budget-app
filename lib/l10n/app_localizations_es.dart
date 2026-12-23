@@ -1115,4 +1115,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get meetClose => 'Hecho';
+
+  @override
+  String get updateInstall => 'Actualizar';
+
+  @override
+  String get updateInstallBody =>
+      'La app descarga la nueva versión y la comprueba; después Android te pide que la instales. Tus datos se mantienen.';
+
+  @override
+  String get updateDownloading => 'Descargando y comprobando la actualización…';
+
+  @override
+  String get updateAllowInstall =>
+      'Primero permite que Budget instale actualizaciones: activa «Permitir de esta fuente» en la página que se acaba de abrir, vuelve y toca Actualizar otra vez.';
+
+  @override
+  String get updateInstallFailed =>
+      'No se ha podido descargar la actualización o no ha pasado la comprobación. Puedes descargarla en el navegador.';
 }

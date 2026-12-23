@@ -125,8 +125,10 @@ class _AppShellState extends State<AppShell> {
         content: Text(l.updateAvailable(update.version)),
         duration: const Duration(seconds: 10),
         action: SnackBarAction(
-          label: l.updateDownload,
-          onPressed: () => openReleasePage(update.pageUrl),
+          label: update.apk != null ? l.updateInstall : l.updateDownload,
+          onPressed: () => update.apk != null
+              ? installUpdate(context, update)
+              : openReleasePage(update.pageUrl),
         ),
       ),
     );

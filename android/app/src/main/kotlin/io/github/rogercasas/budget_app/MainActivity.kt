@@ -1,8 +1,17 @@
 package io.github.rogercasas.budget_app
 
+import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 // FlutterFragmentActivity (instead of FlutterActivity) is required by the
 // local_auth plugin to show Android's fingerprint / PIN dialog.
@@ -17,5 +26,78 @@ class MainActivity : FlutterFragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE,
         )
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // One-tap updates (lib/services/app_installer.dart, T16 in
+        // docs/SECURITY.md). Dart downloads and checks the APK; this only
+        // hands it to Android's installer, which asks you to confirm and
+        // installs it only if it is signed with the same key as this app.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canInstall" ->
+                        result.success(packageManager.canRequestPackageInstalls())
+                    "openInstallSettings" -> {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName"),
+                            ),
+                        )
+                        result.success(null)
+                    }
+                    "install" -> {
+                        val path = call.argument<String>("path")
+                        try {
+                            install(path)
+                            result.success(null)
+                        } catch (e: Exception) {
+                            result.error("install", e.javaClass.simpleName, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    // GOAL: give a downloaded APK to Android's installer.
+    // HOW:  only a file inside this app's own cache is accepted; it is
+    //       copied into a PackageInstaller session, and the session's
+    //       result goes to InstallReceiver, which shows Android's
+    //       confirmation screen.
+    // RESULT: "Do you want to update this app?" from Android itself.
+    private fun install(path: String?) {
+        val cache = cacheDir.canonicalFile
+        val file = File(path ?: throw IllegalArgumentException("no path")).canonicalFile
+        if (!file.path.startsWith(cache.path + File.separator) || !file.isFile) {
+            throw IllegalArgumentException("not in the app's cache")
+        }
+        val installer = packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(
+            PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+        )
+        params.setAppPackageName(packageName)
+        val sessionId = installer.createSession(params)
+        installer.openSession(sessionId).use { session ->
+            file.inputStream().use { input ->
+                session.openWrite("budget.apk", 0, file.length()).use { output ->
+                    input.copyTo(output)
+                    session.fsync(output)
+                }
+            }
+            // FLAG_MUTABLE: Android adds the result to this intent. The
+            // intent names our own receiver, so nothing else can get it.
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+            val pending = PendingIntent.getBroadcast(
+                this,
+                sessionId,
+                Intent(this, InstallReceiver::class.java),
+                flags,
+            )
+            session.commit(pending.intentSender)
+        }
     }
 }

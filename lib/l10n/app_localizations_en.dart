@@ -1108,4 +1108,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meetClose => 'Done';
+
+  @override
+  String get updateInstall => 'Update';
+
+  @override
+  String get updateInstallBody =>
+      'The app downloads the new version and checks it, then Android asks you to install it. Your data stays.';
+
+  @override
+  String get updateDownloading => 'Downloading and checking the update…';
+
+  @override
+  String get updateAllowInstall =>
+      'First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.';
+
+  @override
+  String get updateInstallFailed =>
+      'The update couldn\'t be downloaded or didn\'t pass the check. You can download it in the browser instead.';
 }

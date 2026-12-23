@@ -303,5 +303,10 @@
   "meetUnreachable": "No s'ha pogut connectar amb l'altre mòbil. Comprova que tots dos siguin a la mateixa wifi o punt d'accés i que el seu codi encara sigui a la pantalla.",
   "meetWrongPhone": "Aquest codi és d'un mòbil amb el qual no estàs vinculat.",
   "meetInterrupted": "La connexió s'ha tallat abans d'acabar l'intercanvi. Torna-ho a provar.",
-  "meetClose": "Fet"
+  "meetClose": "Fet",
+  "updateInstall": "Actualitza",
+  "updateInstallBody": "L'app baixa la versió nova i la comprova; després Android et demana que la instal·lis. Les teves dades es mantenen.",
+  "updateDownloading": "S'està baixant i comprovant l'actualització…",
+  "updateAllowInstall": "Primer permet que Budget instal·li actualitzacions: activa «Permet d'aquesta font» a la pàgina que s'acaba d'obrir, torna i toca Actualitza de nou.",
+  "updateInstallFailed": "No s'ha pogut baixar l'actualització o no ha passat la comprovació. Pots baixar-la al navegador."
 }

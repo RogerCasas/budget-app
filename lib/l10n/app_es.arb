@@ -303,5 +303,10 @@
   "meetUnreachable": "No se ha podido conectar con el otro móvil. Comprueba que los dos estén en la misma wifi o punto de acceso y que su código siga en pantalla.",
   "meetWrongPhone": "Ese código es de un móvil con el que no estás vinculado.",
   "meetInterrupted": "La conexión se ha cortado antes de terminar el intercambio. Vuelve a intentarlo.",
-  "meetClose": "Hecho"
+  "meetClose": "Hecho",
+  "updateInstall": "Actualizar",
+  "updateInstallBody": "La app descarga la nueva versión y la comprueba; después Android te pide que la instales. Tus datos se mantienen.",
+  "updateDownloading": "Descargando y comprobando la actualización…",
+  "updateAllowInstall": "Primero permite que Budget instale actualizaciones: activa «Permitir de esta fuente» en la página que se acaba de abrir, vuelve y toca Actualizar otra vez.",
+  "updateInstallFailed": "No se ha podido descargar la actualización o no ha pasado la comprobación. Puedes descargarla en el navegador."
 }

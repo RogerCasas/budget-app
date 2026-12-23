@@ -813,5 +813,10 @@
   "meetUnreachable": "Couldn't reach the other phone. Check that both are on the same Wi-Fi or hotspot and that its code is still on screen.",
   "meetWrongPhone": "That code is from a phone you aren't paired with.",
   "meetInterrupted": "The connection broke before the exchange finished. Try again.",
-  "meetClose": "Done"
+  "meetClose": "Done",
+  "updateInstall": "Update",
+  "updateInstallBody": "The app downloads the new version and checks it, then Android asks you to install it. Your data stays.",
+  "updateDownloading": "Downloading and checking the update…",
+  "updateAllowInstall": "First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.",
+  "updateInstallFailed": "The update couldn't be downloaded or didn't pass the check. You can download it in the browser instead."
 }

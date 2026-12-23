@@ -8,9 +8,12 @@
 // - Automatic checks are OFF unless you switch them on.
 // - The reply is untrusted: size-limited, type-checked, and the download
 //   link must point to this repository's releases on github.com.
-// - The app never downloads or installs anything itself: your browser
-//   downloads the file and Android's installer checks it is signed with
-//   the same key as the installed app.
+// - On Android the app can download the new APK itself and hand it to
+//   Android's installer (lib/services/app_installer.dart, threat T16):
+//   only from this repository's release downloads, checked against the
+//   size and SHA-256 that GitHub publishes for the file. Android still
+//   installs it only if it is signed with the same key as the installed
+//   app, and asks you first. Elsewhere, "Download" opens the browser.
 
 import 'dart:async';
 import 'dart:convert';
@@ -39,10 +42,31 @@ sealed class UpdateResult {
 }
 
 class UpdateAvailable extends UpdateResult {
-  const UpdateAvailable(this.version, this.pageUrl);
+  const UpdateAvailable(this.version, this.pageUrl, {this.apk});
   final String version;
   final Uri pageUrl;
+
+  /// The APK the app can download and install itself (Android only); null
+  /// when the reply doesn't describe one we trust, and then "Download"
+  /// opens [pageUrl] in the browser instead.
+  final ApkAsset? apk;
 }
+
+/// A release's APK: where it is, and what it must look like when it
+/// arrives.
+class ApkAsset {
+  const ApkAsset({required this.url, required this.sha256, required this.size});
+  final Uri url;
+
+  /// 64 lowercase hex characters, from GitHub's "digest" for the file.
+  final String sha256;
+
+  /// In bytes.
+  final int size;
+}
+
+/// APKs bigger than this are refused (ours is about 120 MB).
+const maxApkBytes = 300 * 1024 * 1024;
 
 class UpToDate extends UpdateResult {
   const UpToDate(this.version);
@@ -111,10 +135,8 @@ UpdateResult readRelease(
   final version = latest.join('.');
   final current = parseVersion(currentVersion);
   if (current == null || isNewer(latest, current)) {
-    return UpdateAvailable(
-      version,
-      (android ? _apkLink(json, version) : null) ?? page,
-    );
+    final link = android ? _apkLink(json, version) : null;
+    return UpdateAvailable(version, link?.$1 ?? page, apk: link?.$2);
   }
   return UpToDate(version);
 }
@@ -246,8 +268,10 @@ bool isReleasePage(Uri page) {
 
 /// The direct download link of the release's APK, if the reply has one
 /// that passes the same checks as the page link; null otherwise. Releases
-/// name it `budget-<version>.apk` (older ones: `budget.apk`).
-Uri? _apkLink(Map<String, dynamic> json, String version) {
+/// name it `budget-<version>.apk` (older ones: `budget.apk`). With it, the
+/// file's size and SHA-256 when GitHub gives them, so the app can download
+/// and check the file itself.
+(Uri, ApkAsset?)? _apkLink(Map<String, dynamic> json, String version) {
   final assets = json['assets'];
   if (assets is! List) return null;
   for (final a in assets) {
@@ -263,7 +287,19 @@ Uri? _apkLink(Map<String, dynamic> json, String version) {
         !link.path.endsWith('/$name')) {
       return null;
     }
-    return link;
+    final digest = a['digest'], size = a['size'];
+    final hex = digest is String && digest.startsWith('sha256:')
+        ? digest.substring(7)
+        : null;
+    final asset =
+        hex != null &&
+            RegExp(r'^[0-9a-f]{64}$').hasMatch(hex) &&
+            size is int &&
+            size > 0 &&
+            size <= maxApkBytes
+        ? ApkAsset(url: link, sha256: hex, size: size)
+        : null;
+    return (link, asset);
   }
   return null;
 }

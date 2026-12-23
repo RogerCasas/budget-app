@@ -1,10 +1,13 @@
 // Settings: app lock, and encrypted backup / restore.
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/backup_data.dart';
 import '../data/database.dart';
 import '../l10n/app_localizations.dart';
+import '../services/app_installer.dart';
 import '../services/appearance.dart';
 import '../services/language.dart';
 import '../services/backup_crypto.dart';
@@ -497,12 +500,16 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 }
 
 /// Shows what an update check found; offers the download if there is one.
-Future<void> showUpdateResult(BuildContext context, UpdateResult result) {
+Future<void> showUpdateResult(
+  BuildContext context,
+  UpdateResult result, {
+  AppInstaller? installer,
+}) {
   final l = AppLocalizations.of(context);
   final (String title, String? body) = switch (result) {
-    UpdateAvailable(:final version) => (
+    UpdateAvailable(:final version, :final apk) => (
       l.updateAvailable(version),
-      l.updateAvailableBody,
+      apk != null ? l.updateInstallBody : l.updateAvailableBody,
     ),
     UpToDate(:final version) => (l.upToDate(version), null),
     NoRelease() => (l.noRelease, null),
@@ -519,19 +526,97 @@ Future<void> showUpdateResult(BuildContext context, UpdateResult result) {
             onPressed: () => Navigator.pop(ctx),
             child: Text(l.cancel),
           ),
-          FilledButton(
-            key: const Key('downloadUpdate'),
-            onPressed: () {
-              Navigator.pop(ctx);
-              openReleasePage(result.pageUrl);
-            },
-            child: Text(l.updateDownload),
-          ),
+          if (result.apk != null)
+            FilledButton(
+              key: const Key('installUpdate'),
+              onPressed: () {
+                Navigator.pop(ctx);
+                installUpdate(context, result, installer: installer);
+              },
+              child: Text(l.updateInstall),
+            )
+          else
+            FilledButton(
+              key: const Key('downloadUpdate'),
+              onPressed: () {
+                Navigator.pop(ctx);
+                openReleasePage(result.pageUrl);
+              },
+              child: Text(l.updateDownload),
+            ),
         ] else
           FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
       ],
     ),
   );
+}
+
+// GOAL: one-tap update on Android (T16 in docs/SECURITY.md).
+// HOW:  a dialog with a progress bar while the APK downloads and is
+//       checked; then Android's own install screen takes over. If Budget
+//       may not install apps yet, Android's settings page opens and a
+//       note says what to switch on. Any failure offers the browser
+//       download instead.
+// RESULT: Android asks "Do you want to update this app?".
+Future<void> installUpdate(
+  BuildContext context,
+  UpdateAvailable update, {
+  AppInstaller? installer,
+}) async {
+  final apk = update.apk;
+  if (apk == null) return;
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+  final progress = ValueNotifier<double>(0);
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.updateDownloading),
+            const SizedBox(height: 16),
+            ValueListenableBuilder<double>(
+              valueListenable: progress,
+              builder: (_, v, _) => LinearProgressIndicator(value: v),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  InstallOutcome? outcome;
+  try {
+    outcome = await (installer ?? AppInstaller()).update(
+      apk,
+      progress: (v) => progress.value = v,
+    );
+  } on InstallError {
+    outcome = null;
+  }
+  navigator.pop();
+  if (outcome == InstallOutcome.started) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      outcome == InstallOutcome.needsPermission
+          ? SnackBar(
+              content: Text(l.updateAllowInstall),
+              duration: const Duration(seconds: 15),
+            )
+          : SnackBar(
+              content: Text(l.updateInstallFailed),
+              duration: const Duration(seconds: 10),
+              action: SnackBarAction(
+                label: l.updateDownload,
+                onPressed: () => openReleasePage(update.pageUrl),
+              ),
+            ),
+    );
 }
 
 /// The gear button that opens Settings, shown on every tab (feedback F14).

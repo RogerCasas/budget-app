@@ -21,6 +21,11 @@
             offline with the bundled models. CI checks both are gone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- One-tap updates (T16 in docs/SECURITY.md): lets the app hand a
+         downloaded, checked APK to Android's installer. Android still asks
+         you once to allow it ("Install unknown apps"), asks before every
+         install, and installs only files signed with this app's key. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:label="Budget"
         android:allowBackup="false"
@@ -50,6 +55,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Receives the installer's answer for one-tap updates. Not
+             exported: only our own PendingIntent reaches it. -->
+        <receiver
+            android:name=".InstallReceiver"
+            android:exported="false" />
         <!-- Removes datatransport's upload backend (CctBackendFactory). With
              no backend registered, ML Kit's statistics have nowhere to go
              and are dropped on the phone. -->
