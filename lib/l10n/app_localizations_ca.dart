@@ -51,6 +51,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'han pogut obrir les teves dades de manera segura.';
 
   @override
+  String get openKeyMissing =>
+      'Les teves dades continuen en aquest dispositiu, però no s\'ha pogut llegir la clau que les desbloqueja. No s\'ha canviat res. Reinicia el telèfon i torna a obrir l\'app. Si continua passant, reinstal·la l\'app i restaura la teva última còpia de seguretat.';
+
+  @override
   String addedRecurring(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

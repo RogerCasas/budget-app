@@ -37,6 +37,10 @@ class ApplyResult {
 
 /// A change list that breaks the rules (unknown table, link to a row that
 /// does not exist, wrong types...). Nothing is changed when it is thrown.
+/// How far ahead of our own clock a received stamp may be. Phones keep
+/// their time from the network, so a day covers any honest difference.
+const maxStampAhead = Duration(days: 1);
+
 class SyncDataError implements Exception {
   const SyncDataError(this.detail);
   final String detail;
@@ -45,6 +49,25 @@ class SyncDataError implements Exception {
 }
 
 extension SyncChanges on AppDatabase {
+  // GOAL: stop a device with a wrong date from winning every conflict.
+  // HOW:  "newest stamp wins", and our clock adopts the newest stamp it
+  //       sees. A stamp from 2099 would therefore beat every edit for
+  //       decades. Refuse the whole batch if any stamp is more than
+  //       [maxStampAhead] ahead of our own clock; stamps that are not
+  //       stamps at all are left to the per-row checks.
+  // RESULT: a badly set clock (or a buggy or hostile device) gets an error
+  //         instead of quietly taking over the data (audit finding L1).
+  void refuseFutureStamps(List<Map<String, dynamic>> changes) {
+    final limit = wallClock().add(maxStampAhead).millisecondsSinceEpoch;
+    for (final c in changes) {
+      final s = c['changedAt'];
+      final h = s is String ? Hlc.tryParse(s) : null;
+      if (h != null && h.millis > limit) {
+        throw const SyncDataError('stamp ahead');
+      }
+    }
+  }
+
   // GOAL: everything this device changed (or received) after [since].
   // HOW:  every row whose stamp is greater than [since], deleted rows
   //       included (the other device must learn about deletes), with
@@ -128,6 +151,7 @@ extension SyncChanges on AppDatabase {
   // RESULT: after both devices apply each other's changes, they hold the
   //         same data. Applying the same list twice changes nothing.
   Future<ApplyResult> applyChanges(List<Map<String, dynamic>> changes) async {
+    refuseFutureStamps(changes);
     var applied = 0, skipped = 0;
     final byTable = {for (final t in syncTables) t: <Map<String, dynamic>>[]};
     for (final c in changes) {

@@ -253,6 +253,25 @@ void main() {
         {...good, 'changedAt': 'tomorrow'},
       ]);
     });
+    test('a stamp more than a day ahead of our clock', () async {
+      final ahead = time.value.add(const Duration(days: 2));
+      await expectRejected([
+        {
+          ...good,
+          'changedAt': Hlc(ahead.millisecondsSinceEpoch, 0, 'bbbb').toString(),
+        },
+      ]);
+    });
+    test('a stamp a few hours ahead is still fine (clocks differ)', () async {
+      final ahead = time.value.add(const Duration(hours: 3));
+      final result = await laptop.applyChanges([
+        {
+          ...good,
+          'changedAt': Hlc(ahead.millisecondsSinceEpoch, 0, 'bbbb').toString(),
+        },
+      ]);
+      expect(result.applied, 1);
+    });
     test('unknown table', () async {
       await expectRejected([
         {...good, 'table': 'sqlite_master'},

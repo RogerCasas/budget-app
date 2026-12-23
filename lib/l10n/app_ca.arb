@@ -12,6 +12,7 @@
   "budgetUsedShort": "{category}: {percent} % del pressupost utilitzat",
   "noEntriesThisMonth": "Encara no hi ha moviments aquest mes.",
   "openError": "No s'han pogut obrir les teves dades de manera segura.",
+  "openKeyMissing": "Les teves dades continuen en aquest dispositiu, però no s'ha pogut llegir la clau que les desbloqueja. No s'ha canviat res. Reinicia el telèfon i torna a obrir l'app. Si continua passant, reinstal·la l'app i restaura la teva última còpia de seguretat.",
   "addedRecurring": "{count, plural, =1{S'ha afegit 1 moviment periòdic} other{S'han afegit {count} moviments periòdics}}",
   "tabEntries": "Moviments",
   "tabBudgets": "Pressupostos",

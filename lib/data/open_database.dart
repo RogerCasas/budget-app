@@ -24,11 +24,16 @@ const _fileName = 'budget.sqlite';
 /// Opens (or creates) the app database, encrypted with a key from secure
 /// storage.
 Future<AppDatabase> openAppDatabase() async {
-  final key = await _loadOrCreateKey(const FlutterSecureStorage());
-
   // App-private folder: other apps cannot read it (Android app sandbox).
   final dir = await getApplicationSupportDirectory();
   final file = File(p.join(dir.path, _fileName));
+
+  const storage = FlutterSecureStorage();
+  final key = await loadOrCreateKey(
+    read: () => storage.read(key: _keyName),
+    write: (k) => storage.write(key: _keyName, value: k),
+    databaseExists: await file.exists(),
+  );
 
   // GOAL: open the file on a background isolate with encryption switched on.
   // HOW:  `setup` runs on the raw connection before drift uses it. The first
@@ -64,11 +69,32 @@ void ensureEncryptionAvailable(Database rawDb) {
 }
 
 /// Reads the database key, or creates and stores a new one on first launch.
-Future<String> _loadOrCreateKey(FlutterSecureStorage storage) async {
-  final existing = await storage.read(key: _keyName);
+/// The database file exists but its key could not be read. Shown as its
+/// own message: the data is still there, untouched.
+class DatabaseKeyMissing implements Exception {
+  const DatabaseKeyMissing();
+  @override
+  String toString() => 'DatabaseKeyMissing';
+}
+
+// GOAL: get the database key, making one only for a brand-new install.
+// HOW:  read it from secure storage. If there is none, create and save a
+//       new one ONLY when no database file exists yet. If the file exists,
+//       the key must be somewhere (a Keystore hiccup, a failed read): stop
+//       with [DatabaseKeyMissing] instead of saving a new key over it.
+// RESULT: a failed read can never replace the only key that opens your
+//         data (audit finding M1). Restarting may fix the read; if not, a
+//         backup can be restored.
+Future<String> loadOrCreateKey({
+  required Future<String?> Function() read,
+  required Future<void> Function(String key) write,
+  required bool databaseExists,
+}) async {
+  final existing = await read();
   if (existing != null) return existing;
+  if (databaseExists) throw const DatabaseKeyMissing();
   final key = generateKeyHex();
-  await storage.write(key: _keyName, value: key);
+  await write(key);
   return key;
 }
 

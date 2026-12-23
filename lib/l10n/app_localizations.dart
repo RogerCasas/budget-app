@@ -169,6 +169,12 @@ abstract class AppLocalizations {
   /// **'Could not open your data safely.'**
   String get openError;
 
+  /// Shown at start-up when the database exists but its key could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this device, but the key that unlocks it could not be read. Nothing has been changed. Restart the phone and open the app again. If this keeps happening, reinstall the app and restore your latest backup.'**
+  String get openKeyMissing;
+
   /// No description provided for @addedRecurring.
   ///
   /// In en, this message translates to:

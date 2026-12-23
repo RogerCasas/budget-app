@@ -303,6 +303,39 @@ Future<Uint8List> buildUpdateFile(
   return Uint8List.fromList([...header, ...box.concatenation()]);
 }
 
+// GOAL: unzip a file without letting it grow without limit.
+// HOW:  feed the zipped bytes to a streaming decoder in 64 KiB slices and
+//       count what comes out; past [max] bytes, stop with an error. Doing
+//       the check after a full gzip.decode would be too late: 5 MiB of
+//       zipped zeros can unpack to gigabytes first.
+// RESULT: at most [max] bytes in memory, or a FormatException (audit
+//         finding L2).
+List<int> gunzipCapped(List<int> zipped, int max) {
+  final out = _CappedBytes(max);
+  final input = gzip.decoder.startChunkedConversion(out);
+  const slice = 64 * 1024;
+  for (var i = 0; i < zipped.length; i += slice) {
+    input.add(zipped.sublist(i, min(i + slice, zipped.length)));
+  }
+  input.close();
+  return out.bytes.takeBytes();
+}
+
+class _CappedBytes implements Sink<List<int>> {
+  _CappedBytes(this.max);
+  final int max;
+  final bytes = BytesBuilder(copy: false);
+
+  @override
+  void add(List<int> chunk) {
+    if (bytes.length + chunk.length > max) throw const FormatException();
+    bytes.add(chunk);
+  }
+
+  @override
+  void close() {}
+}
+
 // GOAL: merge an update file from your partner.
 // HOW:  check the header, decrypt (a wrong key or any change fails the
 //       GCM check), unzip with a size limit, check that it is from your
@@ -343,8 +376,7 @@ Future<ApplyResult> importUpdateFile(
 
   final Map<String, dynamic> data;
   try {
-    final unzipped = gzip.decode(body);
-    if (unzipped.length > 10 * maxUpdateBytes) throw const FormatException();
+    final unzipped = gunzipCapped(body, 10 * maxUpdateBytes);
     final decoded = jsonDecode(utf8.decode(unzipped));
     if (decoded is! Map<String, dynamic>) throw const FormatException();
     data = decoded;

@@ -107,14 +107,26 @@ class SyncServer {
 
   void stopPairing() => _pairing = null;
 
+  // GOAL: keep one noisy device on the network from blocking sync.
+  // HOW:  at most [maxConnections] conversations at once (sync needs one,
+  //       pairing one more); extra connections are closed at once. The
+  //       first message must arrive within [firstMessageTimeout].
+  // RESULT: someone opening many idle connections cannot fill the laptop
+  //         (audit finding L4). They could never read anything anyway.
+  static const maxConnections = 4;
+  static const firstMessageTimeout = Duration(seconds: 10);
+  int _open = 0;
+
   Future<void> _handle(SecureSocket socket) async {
-    if (!isHomeAddress(socket.remoteAddress, allowLoopback: allowLoopback)) {
+    if (!isHomeAddress(socket.remoteAddress, allowLoopback: allowLoopback) ||
+        _open >= maxConnections) {
       socket.destroy();
       return;
     }
+    _open++;
     final ch = FrameChannel(socket);
     try {
-      final first = await ch.receive();
+      final first = await ch.receive(timeout: firstMessageTimeout);
       final cert = socket.peerCertificate;
       if (cert != null) {
         // TLS already checked it is one of our trusted certificates; the
@@ -131,9 +143,12 @@ class SyncServer {
       }
     } on SyncProtocolError catch (e) {
       ch.send({'type': 'error', 'reason': e.reason});
-    } on SyncDataError catch (e) {
-      ch.send({'type': 'error', 'reason': 'bad data: ${e.detail}'});
+    } on SyncDataError {
+      // The detail stays here: the other side only learns "bad data"
+      // (audit finding L3: no internal error names over the network).
+      ch.send({'type': 'error', 'reason': 'bad data'});
     } finally {
+      _open--;
       await ch.close();
     }
   }

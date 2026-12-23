@@ -36,6 +36,28 @@ against it.
 | T15 | The direct exchange is abused | Someone on the same Wi-Fi or hotspot connects to the waiting phone, listens in, or shows a fake code | The waiting phone listens only while its "Exchange in person" screen is open, on a port the system picks at random, accepts only private addresses and one visitor at a time, and stops after the first exchange that succeeds. Both directions carry the same encrypted and authenticated update file as T14, so the connection needs no TLS of its own: a listener learns only sizes, and nobody without the partner key can make a file that is accepted. The visitor sends its file first; the waiting phone answers with its own only after that file decrypted and merged, so a stranger who connects gets nothing. A code from a phone you aren't paired with is refused before connecting. A recorded file replayed later changes nothing (T14) | Done (step 7, 0.9.0) |
 | T16 | One-tap updates are abused | A fake download, a swapped file, or a bug used to install some other app | Only when you tap Update. Downloads only from this repository's `/releases/download/` link on github.com, following at most 5 redirects by hand and only to `objects.githubusercontent.com` or `release-assets.githubusercontent.com`, HTTPS only, no ports or user names. The file must have exactly the size and SHA-256 that GitHub's reply gives for it, or it is deleted. It is written to the app's private cache, and the Android side accepts only a file inside that cache. The install session is created for our own package name (`setAppPackageName`), so Android refuses any other app; Android then checks our signature (T8) and shows its own confirmation. The file is deleted once Android has copied it. Remaining risk: code running inside the app through some other bug could ask Android to install something else; Android would still show its install screen. Covered by the audit (A) | Done (0.9.x) |
 
+## Audit A, first pass (December 2026)
+
+A review of the whole app on main after 0.9.0 (storage, network, updates,
+Android and desktop, input from outside, supply chain). No high-severity
+problem was found. Fixed:
+
+- **The database key can no longer be replaced.** A new key is made only
+  when there is no database file yet. If the file exists but its key can't
+  be read, the app stops with a clear message instead of saving a new key
+  over the old one, which would have made the data unreadable for good
+  (`database_key_test.dart`).
+- **Stamps from the future are refused.** A synced row or partner file
+  whose time stamp is more than a day ahead of this device's clock is
+  refused as a whole, so a phone with a wrong date can't win every conflict.
+- **Partner files unzip with a running limit** (50 MiB), instead of checking
+  the size only after unzipping everything.
+- **The sync server** closes connections beyond 4 at once, wants the first
+  message within 10 seconds, and no longer sends internal error details back.
+
+Still to do: keep the release signing secrets in a protected GitHub
+environment that only `main` can use.
+
 ## Decisions that kept the permission count low
 
 - **Budget alerts** are shown inside the app instead of as phone

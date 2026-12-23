@@ -103,13 +103,16 @@ class _BudgetAppState extends State<BudgetApp> {
         builder: (context, snap) {
           if (snap.hasError) {
             // Never fall back to an unencrypted database: show the problem.
+            // A missing key gets its own message: the data is still there.
+            final t = AppLocalizations.of(context);
             return Scaffold(
               body: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    '${AppLocalizations.of(context).openError}\n\n'
-                    '${snap.error}',
+                    snap.error is DatabaseKeyMissing
+                        ? t.openKeyMissing
+                        : '${t.openError}\n\n${snap.error}',
                   ),
                 ),
               ),

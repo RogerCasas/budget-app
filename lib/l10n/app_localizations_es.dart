@@ -50,6 +50,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openError => 'No se han podido abrir tus datos de forma segura.';
 
   @override
+  String get openKeyMissing =>
+      'Tus datos siguen en este dispositivo, pero no se ha podido leer la clave que los desbloquea. No se ha cambiado nada. Reinicia el teléfono y vuelve a abrir la app. Si sigue pasando, reinstala la app y restaura tu última copia de seguridad.';
+
+  @override
   String addedRecurring(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
