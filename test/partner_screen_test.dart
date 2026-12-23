@@ -96,6 +96,8 @@ void main() {
       find.textContaining('${code.substring(0, 3)} ${code.substring(3)}'),
       findsOneWidget,
     );
+    // His own code is still there for Anna to photograph.
+    expect(find.byKey(const Key('myPartnerQr')), findsOneWidget);
     await tester.tap(find.byKey(const Key('codesMatch')));
     await settle(tester, 5);
     expect(rogerStore.link!.partnerId, annaMe.syncId);

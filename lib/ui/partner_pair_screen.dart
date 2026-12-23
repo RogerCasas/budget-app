@@ -126,6 +126,26 @@ class _PartnerPairScreenState extends State<PartnerPairScreen> {
     navigator.pop();
   }
 
+  // GOAL: this phone's QR code, with a line saying what it is for.
+  // HOW:  black on white on purpose: cameras read it best.
+  // RESULT: shown before AND after you photograph your partner's code.
+  List<Widget> _myCode(AppLocalizations l) => [
+    Text(l.partnerLetPhoto),
+    const SizedBox(height: 16),
+    Center(
+      child: Container(
+        color: Colors.white,
+        padding: const EdgeInsets.all(12),
+        child: QrImageView(
+          key: const Key('myPartnerQr'),
+          data: _myInvite!,
+          size: 240,
+          backgroundColor: Colors.white,
+        ),
+      ),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -162,6 +182,13 @@ class _PartnerPairScreenState extends State<PartnerPairScreen> {
                 }),
                 child: Text(l.cancel),
               ),
+              // Your code stays on screen after you photographed theirs,
+              // so your partner can still photograph it: the order doesn't
+              // matter, and nobody has to start again.
+              if (_myInvite != null) ...[
+                const SizedBox(height: 24),
+                ..._myCode(l),
+              ],
             ] else ...[
               TextFormField(
                 key: const Key('myName'),
@@ -184,21 +211,7 @@ class _PartnerPairScreenState extends State<PartnerPairScreen> {
                   child: Text(l.partnerShowCode),
                 )
               else ...[
-                Text(l.partnerLetPhoto),
-                const SizedBox(height: 16),
-                Center(
-                  // Black on white on purpose: cameras read it best.
-                  child: Container(
-                    color: Colors.white,
-                    padding: const EdgeInsets.all(12),
-                    child: QrImageView(
-                      key: const Key('myPartnerQr'),
-                      data: _myInvite!,
-                      size: 240,
-                      backgroundColor: Colors.white,
-                    ),
-                  ),
-                ),
+                ..._myCode(l),
               ],
               const SizedBox(height: 24),
               FilledButton.tonalIcon(
