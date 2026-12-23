@@ -1059,6 +1059,57 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get meetTitle => 'Exchange in person';
+
+  @override
+  String get meetIntro =>
+      'When you\'re together, exchange updates directly, without files. Both phones need to be on the same Wi-Fi, or one phone\'s hotspot is on and the other is connected to it. One phone shows its code and the other photographs it.';
+
+  @override
+  String meetWaiting(String name) {
+    return 'Keep this screen open. On $name\'s phone: Shared › Exchange in person › Photograph their code.';
+  }
+
+  @override
+  String get meetNoNetwork =>
+      'This phone isn\'t on a Wi-Fi or hotspot. Connect both phones to the same Wi-Fi, or turn on this phone\'s hotspot and connect the other one to it.';
+
+  @override
+  String get meetNoCode => 'No exchange code found in the photo';
+
+  @override
+  String meetDone(String name) {
+    return 'Up to date with $name.';
+  }
+
+  @override
+  String meetReceived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes arrived.',
+      one: '1 change arrived.',
+      zero: 'Nothing new arrived.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meetUnreachable =>
+      'Couldn\'t reach the other phone. Check that both are on the same Wi-Fi or hotspot and that its code is still on screen.';
+
+  @override
+  String get meetWrongPhone =>
+      'That code is from a phone you aren\'t paired with.';
+
+  @override
+  String get meetInterrupted =>
+      'The connection broke before the exchange finished. Try again.';
+
+  @override
+  String get meetClose => 'Done';
+
+  @override
   String get updateInstall => 'Update';
 
   @override

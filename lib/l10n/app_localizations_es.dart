@@ -1065,6 +1065,58 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get meetTitle => 'Intercambiar en persona';
+
+  @override
+  String get meetIntro =>
+      'Cuando estéis juntos, intercambiad las actualizaciones directamente, sin archivos. Los dos móviles tienen que estar en la misma wifi, o uno con el punto de acceso activado y el otro conectado a él. Un móvil muestra su código y el otro lo fotografía.';
+
+  @override
+  String meetWaiting(String name) {
+    return 'Deja esta pantalla abierta. En el móvil de $name: Compartido › Intercambiar en persona › Fotografiar su código.';
+  }
+
+  @override
+  String get meetNoNetwork =>
+      'Este móvil no está en ninguna wifi ni punto de acceso. Conecta los dos móviles a la misma wifi, o activa el punto de acceso de este móvil y conecta el otro.';
+
+  @override
+  String get meetNoCode =>
+      'No se ha encontrado ningún código de intercambio en la foto';
+
+  @override
+  String meetDone(String name) {
+    return 'Al día con $name.';
+  }
+
+  @override
+  String meetReceived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Han llegado $count cambios.',
+      one: 'Ha llegado 1 cambio.',
+      zero: 'No ha llegado nada nuevo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meetUnreachable =>
+      'No se ha podido conectar con el otro móvil. Comprueba que los dos estén en la misma wifi o punto de acceso y que su código siga en pantalla.';
+
+  @override
+  String get meetWrongPhone =>
+      'Ese código es de un móvil con el que no estás vinculado.';
+
+  @override
+  String get meetInterrupted =>
+      'La conexión se ha cortado antes de terminar el intercambio. Vuelve a intentarlo.';
+
+  @override
+  String get meetClose => 'Hecho';
+
+  @override
   String get updateInstall => 'Actualizar';
 
   @override
