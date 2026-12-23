@@ -35,10 +35,11 @@ class BudgetsScreen extends StatelessWidget {
       body: StreamBuilder<List<BudgetStatus>>(
         stream: db.watchBudgetStatus(month),
         builder: (context, snap) {
-          final rows = snap.data;
-          if (rows == null) {
+          if (snap.data == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          // A to Z by the category name shown in the chosen language.
+          final rows = sortedByCategoryName(snap.data!, l, (r) => r.category);
           // A percentage budget in a month without income has a 0 limit:
           // leave it out of the total.
           final budgeted = rows

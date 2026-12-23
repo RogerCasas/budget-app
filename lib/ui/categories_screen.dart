@@ -55,7 +55,11 @@ class CategoriesScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (final c in cats.where((c) => c.kind == kind))
+                // A to Z by the name shown, not the stored English one.
+                for (final c in sortedByName(
+                  cats.where((c) => c.kind == kind),
+                  l,
+                ))
                   ListTile(
                     key: Key('editCategory_${c.syncId}'),
                     leading: Icon(

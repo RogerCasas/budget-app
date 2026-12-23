@@ -99,7 +99,11 @@ class CategoryPicker extends StatelessWidget {
     return StreamBuilder<List<Category>>(
       stream: db.watchCategories(kind),
       builder: (context, snap) {
-        final cats = snap.data ?? const <Category>[];
+        // A to Z by the name shown in the chosen language.
+        final cats = sortedByName(
+          snap.data ?? const <Category>[],
+          AppLocalizations.of(context),
+        );
         return Wrap(
           spacing: 8,
           runSpacing: 8,

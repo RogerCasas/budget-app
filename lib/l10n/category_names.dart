@@ -33,3 +33,41 @@ String categoryLabel(AppLocalizations l, String? key, String name) =>
       'otherIncome' => l.catOtherIncome,
       _ => name,
     };
+
+// GOAL: list categories A to Z by the name you see, in any language.
+// HOW:  the database sorts by the stored English name, so "Groceries"
+//       (Supermercat) came before "Leisure" (Lleure) even in Catalan. Here
+//       we sort by [displayName] instead, ignoring capitals and accents
+//       (so "Àpats" sits with the A's and "Educació" before "Esport"). Two
+//       names that only differ in accents keep a fixed order.
+// RESULT: a new list, alphabetical in the chosen language.
+List<Category> sortedByName(Iterable<Category> cats, AppLocalizations l) =>
+    sortedByCategoryName(cats, l, (c) => c);
+
+/// The same order for rows that each belong to a category (the budgets).
+List<T> sortedByCategoryName<T>(
+  Iterable<T> items,
+  AppLocalizations l,
+  Category Function(T) categoryOf,
+) {
+  final keyed = [for (final i in items) (i, categoryOf(i).displayName(l))];
+  keyed.sort((a, b) {
+    final byLetters = foldForSorting(a.$2).compareTo(foldForSorting(b.$2));
+    return byLetters != 0 ? byLetters : a.$2.compareTo(b.$2);
+  });
+  return [for (final k in keyed) k.$1];
+}
+
+const _plainLetters = {
+  'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', //
+  'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', //
+  'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', //
+  'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', //
+  'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', //
+  'ç': 'c', 'ñ': 'n', '·': '',
+};
+
+/// Lower case without accents (and without the Catalan "l·l" dot), used
+/// only to compare names.
+String foldForSorting(String s) =>
+    s.toLowerCase().split('').map((ch) => _plainLetters[ch] ?? ch).join();
