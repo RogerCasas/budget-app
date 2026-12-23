@@ -19,8 +19,11 @@ them, they could publish a fake update.
 
 ## Give the key to GitHub Actions
 
-In the repository: Settings > Secrets and variables > Actions > New
-repository secret. Add four secrets:
+In the repository: Settings > Environments > New environment, named
+`release`. Under "Deployment branches and tags" choose "Selected branches
+and tags" and add `main`. Then, in that environment, "Add environment
+secret" four times (not repository secrets: only release builds from
+`main` can use environment secrets):
 
 | Secret | Value |
 |---|---|

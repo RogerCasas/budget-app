@@ -77,6 +77,12 @@ jobs:
   android:
     needs: test
     runs-on: ubuntu-latest
+    # Release builds (they have a version name) run in the protected
+    # "release" environment, which holds the signing secrets and only
+    # `main` may use. Pull requests and manual test runs use no
+    # environment, so they never see the signing key and get a
+    # debug-signed APK (security audit, finding L5).
+    environment: ${{ inputs.version != '' && 'release' || '' }}
     # A step's `if` cannot see that step's own env, and secrets can't be
     # used in `if` at all, so whether the key exists is worked out here.
     env:
@@ -114,7 +120,7 @@ jobs:
       - name: Releases must be signed with the permanent key
         if: env.BUILD_NAME != '' && env.BUDGET_KEYSTORE_PATH == ''
         run: |
-          echo "::error::No release signing key in the repository secrets (docs/RELEASING.md). A release signed with a throwaway key could never be updated."
+          echo "::error::No release signing key in the 'release' environment's secrets (docs/RELEASING.md). A release signed with a throwaway key could never be updated."
           exit 1
 
       - name: Build release APK
