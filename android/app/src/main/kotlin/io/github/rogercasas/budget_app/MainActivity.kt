@@ -1,5 +1,6 @@
 package io.github.rogercasas.budget_app
 
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageInstaller
@@ -29,6 +30,35 @@ class MainActivity : FlutterFragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE,
         )
+        closeOtherCards()
+    }
+
+    // GOAL: one Budget card in the recent-apps screen, also after updates.
+    // HOW:  Android stops Budget to update it but keeps its old card; the
+    //       installer's "Open" then starts a new one beside it (2 cards,
+    //       measured by scripts/device_selfcheck.sh). Launch settings can't
+    //       merge them while taskAffinity="" is kept (it stops other apps
+    //       from joining Budget's task: StrandHogg, and our minSdk 28
+    //       predates Android 11's own fix). So when Budget starts, it
+    //       removes its OTHER cards. appTasks lists only this app's own
+    //       tasks, so nothing of another app is touched.
+    // RESULT: the card you just opened is the only one.
+    private fun closeOtherCards() {
+        val am = getSystemService(ActivityManager::class.java) ?: return
+        for (task in am.appTasks) {
+            val id = try {
+                val info = task.taskInfo
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    info.taskId
+                } else {
+                    @Suppress("DEPRECATION")
+                    info.persistentId
+                }
+            } catch (e: IllegalArgumentException) {
+                continue // already gone
+            }
+            if (id != taskId) task.finishAndRemoveTask()
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
