@@ -1950,6 +1950,18 @@ abstract class AppLocalizations {
   /// **'Downloading and checking the update…'**
   String get updateDownloading;
 
+  /// No description provided for @updateHandingOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Handing the update to Android…'**
+  String get updateHandingOver;
+
+  /// No description provided for @updateConfirmOnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will now ask you to confirm the update. Budget closes while it installs: open it again when Android says it\'s done. Your data stays.'**
+  String get updateConfirmOnAndroid;
+
   /// No description provided for @updateAllowInstall.
   ///
   /// In en, this message translates to:

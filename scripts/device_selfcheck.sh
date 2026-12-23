@@ -25,3 +25,32 @@ else
   adb logcat -d | tail -200
   exit 1
 fi
+
+# GOAL: after an update, Budget must have ONE card in the recent-apps
+#       screen (Roger, 23 Dec 2026: "I usually end up having two").
+# HOW:  open the app the way the launcher does, update it in place (as
+#       Android's installer does: the old process is stopped), open it the
+#       way the installer's "Open" button does, then from the launcher
+#       again, and count the tasks whose activity is ours.
+# RESULT: the number of Budget cards, printed for every step.
+cards() {
+  adb shell dumpsys activity recents | grep -c "realActivity=.*$APP/" || true
+}
+launcher() {
+  adb shell am start -W -a android.intent.action.MAIN \
+    -c android.intent.category.LAUNCHER -f 0x10200000 -n "$APP/.MainActivity" > /dev/null
+}
+installer_open() {
+  adb shell am start -W -a android.intent.action.MAIN \
+    -c android.intent.category.LAUNCHER -f 0x10000000 -n "$APP/.MainActivity" > /dev/null
+}
+adb shell input keyevent KEYCODE_HOME
+launcher; sleep 3; echo "Cards after opening from the launcher: $(cards)"
+adb install -r "$APK" > /dev/null; sleep 2
+echo "Cards after updating in place: $(cards)"
+installer_open; sleep 3; echo "Cards after the installer's Open: $(cards)"
+adb shell input keyevent KEYCODE_HOME
+launcher; sleep 3
+N=$(cards)
+echo "Cards after opening from the launcher again: $N"
+adb shell dumpsys activity recents | grep -E "Recent #|realActivity" | head -20

@@ -6,12 +6,15 @@ import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.Executors
 
 // FlutterFragmentActivity (instead of FlutterActivity) is required by the
 // local_auth plugin to show Android's fingerprint / PIN dialog.
@@ -49,18 +52,32 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(null)
                     }
                     "install" -> {
+                        // Copying 100+ MB into Android's installer takes a
+                        // few seconds: do it off the main thread, or the
+                        // whole screen freezes with no message (Roger's
+                        // first one-tap update, 23 Dec 2026). The answer
+                        // goes back on the main thread, as Flutter needs.
                         val path = call.argument<String>("path")
-                        try {
-                            install(path)
-                            result.success(null)
-                        } catch (e: Exception) {
-                            result.error("install", e.javaClass.simpleName, null)
+                        background.execute {
+                            val error = try {
+                                install(path)
+                                null
+                            } catch (e: Exception) {
+                                e.javaClass.simpleName
+                            }
+                            mainThread.post {
+                                if (error == null) result.success(null)
+                                else result.error("install", error, null)
+                            }
                         }
                     }
                     else -> result.notImplemented()
                 }
             }
     }
+
+    private val background = Executors.newSingleThreadExecutor()
+    private val mainThread = Handler(Looper.getMainLooper())
 
     // GOAL: give a downloaded APK to Android's installer.
     // HOW:  only a file inside this app's own cache is accepted; it is

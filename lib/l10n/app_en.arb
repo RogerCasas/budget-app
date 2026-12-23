@@ -821,6 +821,8 @@
   "updateInstall": "Update",
   "updateInstallBody": "The app downloads the new version and checks it, then Android asks you to install it. Your data stays.",
   "updateDownloading": "Downloading and checking the update…",
+  "updateHandingOver": "Handing the update to Android…",
+  "updateConfirmOnAndroid": "Android will now ask you to confirm the update. Budget closes while it installs: open it again when Android says it's done. Your data stays.",
   "updateAllowInstall": "First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.",
   "updateInstallFailed": "The update couldn't be downloaded or didn't pass the check. You can download it in the browser instead."
 }

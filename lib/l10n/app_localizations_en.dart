@@ -1124,6 +1124,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateDownloading => 'Downloading and checking the update…';
 
   @override
+  String get updateHandingOver => 'Handing the update to Android…';
+
+  @override
+  String get updateConfirmOnAndroid =>
+      'Android will now ask you to confirm the update. Budget closes while it installs: open it again when Android says it\'s done. Your data stays.';
+
+  @override
   String get updateAllowInstall =>
       'First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.';
 

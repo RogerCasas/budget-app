@@ -113,6 +113,8 @@ class AppInstaller {
     final file = File('${dir.path}/budget-update.apk');
     try {
       await download(apk, file, progress: progress);
+      // Checked: the dialog now says the file is going to Android.
+      progress?.call(1);
       try {
         await _platform.install(file.path);
       } on PlatformException {
