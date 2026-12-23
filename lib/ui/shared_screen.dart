@@ -12,6 +12,7 @@ import '../services/shared_files.dart';
 import '../sync/partner.dart';
 import '../util/money.dart';
 import 'category_icons.dart';
+import 'partner_meet_screen.dart';
 import 'partner_pair_screen.dart';
 import 'transaction_form.dart';
 
@@ -128,6 +129,21 @@ class _SharedScreenState extends State<SharedScreen> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  // GOAL: exchange updates directly when you are together (transport B).
+  // HOW:  a screen of its own, so the waiting phone stops listening the
+  //       moment you leave it.
+  // RESULT: both phones have the same shared expenses.
+  Future<void> _meet(Person partner) async {
+    final link = _link;
+    if (link == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            PartnerMeetScreen(db: db, link: link, partnerName: partner.name),
+      ),
+    );
   }
 
   Future<void> _unpair(Person partner) async {
@@ -277,6 +293,16 @@ class _SharedScreenState extends State<SharedScreen> {
                   ? null
                   : () => _settleUp(context, balance, me, partner),
             ),
+            if (_link != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: OutlinedButton.icon(
+                  key: const Key('meetPartner'),
+                  onPressed: () => _meet(partner),
+                  icon: const Icon(Icons.wifi_tethering),
+                  label: Text(l.meetTitle),
+                ),
+              ),
             if (_link == null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

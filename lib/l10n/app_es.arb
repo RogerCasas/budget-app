@@ -292,5 +292,16 @@
   "updateTooBig": "Este archivo es demasiado grande para ser una actualización",
   "updateSaved": "Actualización guardada",
   "unpairPartner": "Desvincular",
-  "unpairQuestion": "¿Desvincular de {name}? Los gastos compartidos se quedan como historial; podéis volver a vincularos."
+  "unpairQuestion": "¿Desvincular de {name}? Los gastos compartidos se quedan como historial; podéis volver a vincularos.",
+  "meetTitle": "Intercambiar en persona",
+  "meetIntro": "Cuando estéis juntos, intercambiad las actualizaciones directamente, sin archivos. Los dos móviles tienen que estar en la misma wifi, o uno con el punto de acceso activado y el otro conectado a él. Un móvil muestra su código y el otro lo fotografía.",
+  "meetWaiting": "Deja esta pantalla abierta. En el móvil de {name}: Compartido › Intercambiar en persona › Fotografiar su código.",
+  "meetNoNetwork": "Este móvil no está en ninguna wifi ni punto de acceso. Conecta los dos móviles a la misma wifi, o activa el punto de acceso de este móvil y conecta el otro.",
+  "meetNoCode": "No se ha encontrado ningún código de intercambio en la foto",
+  "meetDone": "Al día con {name}.",
+  "meetReceived": "{count, plural, =0{No ha llegado nada nuevo.} =1{Ha llegado 1 cambio.} other{Han llegado {count} cambios.}}",
+  "meetUnreachable": "No se ha podido conectar con el otro móvil. Comprueba que los dos estén en la misma wifi o punto de acceso y que su código siga en pantalla.",
+  "meetWrongPhone": "Ese código es de un móvil con el que no estás vinculado.",
+  "meetInterrupted": "La conexión se ha cortado antes de terminar el intercambio. Vuelve a intentarlo.",
+  "meetClose": "Hecho"
 }

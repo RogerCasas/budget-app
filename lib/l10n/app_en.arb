@@ -781,5 +781,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "meetTitle": "Exchange in person",
+  "meetIntro": "When you're together, exchange updates directly, without files. Both phones need to be on the same Wi-Fi, or one phone's hotspot is on and the other is connected to it. One phone shows its code and the other photographs it.",
+  "meetWaiting": "Keep this screen open. On {name}'s phone: Shared › Exchange in person › Photograph their code.",
+  "@meetWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetNoNetwork": "This phone isn't on a Wi-Fi or hotspot. Connect both phones to the same Wi-Fi, or turn on this phone's hotspot and connect the other one to it.",
+  "meetNoCode": "No exchange code found in the photo",
+  "meetDone": "Up to date with {name}.",
+  "@meetDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetReceived": "{count, plural, =0{Nothing new arrived.} =1{1 change arrived.} other{{count} changes arrived.}}",
+  "@meetReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meetUnreachable": "Couldn't reach the other phone. Check that both are on the same Wi-Fi or hotspot and that its code is still on screen.",
+  "meetWrongPhone": "That code is from a phone you aren't paired with.",
+  "meetInterrupted": "The connection broke before the exchange finished. Try again.",
+  "meetClose": "Done"
 }
