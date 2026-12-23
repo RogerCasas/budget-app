@@ -73,6 +73,9 @@ class FakePlatform implements InstallerPlatform {
     installedPath = path;
     installedBytes = await File(path).readAsBytes();
   }
+
+  @override
+  Stream<double> get installing => const Stream.empty();
 }
 
 void main() {

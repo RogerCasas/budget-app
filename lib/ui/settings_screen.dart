@@ -572,6 +572,11 @@ Future<void> installUpdate(
   // What the dialog says: downloading (with a bar), then handing the file
   // to Android (a few seconds, a spinning bar), then what happens next.
   final handedOver = ValueNotifier<bool>(false);
+  // Android's own install progress after you tap its confirm button; null
+  // until then.
+  final installing = ValueNotifier<double?>(null);
+  final inst = installer ?? AppInstaller();
+  final sub = inst.installing.listen((v) => installing.value = v);
   var open = true;
   unawaited(
     showDialog<void>(
@@ -581,7 +586,24 @@ Future<void> installUpdate(
         valueListenable: handedOver,
         builder: (ctx, done, _) => AlertDialog(
           content: done
-              ? Text(l.updateConfirmOnAndroid, key: const Key('updateNext'))
+              ? ValueListenableBuilder<double?>(
+                  valueListenable: installing,
+                  builder: (_, v, _) => v == null
+                      ? Text(
+                          l.updateConfirmOnAndroid,
+                          key: const Key('updateNext'),
+                        )
+                      : Column(
+                          key: const Key('updateInstalling'),
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.updateInstalling),
+                            const SizedBox(height: 16),
+                            LinearProgressIndicator(value: v > 0 ? v : null),
+                          ],
+                        ),
+                )
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -611,14 +633,14 @@ Future<void> installUpdate(
               : null,
         ),
       ),
-    ).then((_) => open = false),
+    ).then((_) {
+      open = false;
+      sub.cancel();
+    }),
   );
   InstallOutcome? outcome;
   try {
-    outcome = await (installer ?? AppInstaller()).update(
-      apk,
-      progress: (v) => progress.value = v,
-    );
+    outcome = await inst.update(apk, progress: (v) => progress.value = v);
   } on InstallError {
     outcome = null;
   }

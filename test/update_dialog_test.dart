@@ -15,6 +15,10 @@ import 'package:material_ui/material_ui.dart';
 class FakeInstaller extends AppInstaller {
   final step = StreamController<double>();
   final result = Completer<InstallOutcome>();
+  final android = StreamController<double>.broadcast();
+
+  @override
+  Stream<double> get installing => android.stream;
 
   @override
   Future<InstallOutcome> update(
@@ -77,6 +81,12 @@ void main() {
     await tester.pump();
     // The dialog stays and explains that Budget closes during the update.
     expect(find.byKey(const Key('updateNext')), findsOneWidget);
+
+    // After you confirm, Android reports its progress: "Installing…".
+    installer.android.add(0.4);
+    await tester.pump();
+    expect(find.byKey(const Key('updateInstalling')), findsOneWidget);
+    // If you cancelled Android's question instead, OK closes the dialog.
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('updateNext')), findsNothing);

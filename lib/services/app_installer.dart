@@ -66,6 +66,9 @@ abstract class InstallerPlatform {
   Future<bool> canInstall();
   Future<void> openInstallSettings();
   Future<void> install(String path);
+
+  /// Android's own install progress (0 to 1) after you confirm.
+  Stream<double> get installing;
 }
 
 class _ChannelPlatform implements InstallerPlatform {
@@ -79,6 +82,20 @@ class _ChannelPlatform implements InstallerPlatform {
   @override
   Future<void> install(String path) =>
       _channel.invokeMethod<void>('install', {'path': path});
+
+  // GOAL: show "Installing…" between your OK and Android closing Budget.
+  // HOW:  MainActivity watches the install session and calls
+  //       'installing' with the progress; one stream passes it on.
+  // RESULT: the update dialog can show a bar instead of a frozen screen.
+  static final StreamController<double> _installing =
+      StreamController<double>.broadcast(
+        onListen: () => _channel.setMethodCallHandler((call) async {
+          final v = call.arguments;
+          if (call.method == 'installing' && v is double) _installing.add(v);
+        }),
+      );
+  @override
+  Stream<double> get installing => _installing.stream;
 }
 
 class AppInstaller {
@@ -93,6 +110,9 @@ class AppInstaller {
   final OpenUrl _open;
   final InstallerPlatform _platform;
   final Future<Directory> Function() _cacheDir;
+
+  /// Android's install progress after you confirm (see [InstallerPlatform]).
+  Stream<double> get installing => _platform.installing;
 
   // GOAL: from "Update" to Android's install screen.
   // HOW:  1. without permission to install, open Android's page to allow

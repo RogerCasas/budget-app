@@ -1137,6 +1137,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Ara Android et demanarà que confirmis l\'actualització. Budget es tanca mentre s\'instal·la: torna-la a obrir quan Android digui que ha acabat. Les teves dades es mantenen.';
 
   @override
+  String get updateInstalling =>
+      'S\'està instal·lant l\'actualització… Budget es tanca sola quan Android la substitueix. Torna-la a obrir després.';
+
+  @override
   String get updateAllowInstall =>
       'Primer permet que Budget instal·li actualitzacions: activa «Permet d\'aquesta font» a la pàgina que s\'acaba d\'obrir, torna i toca Actualitza de nou.';
 

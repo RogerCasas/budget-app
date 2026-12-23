@@ -37,8 +37,9 @@ class MainActivity : FlutterFragmentActivity() {
         // docs/SECURITY.md). Dart downloads and checks the APK; this only
         // hands it to Android's installer, which asks you to confirm and
         // installs it only if it is signed with the same key as this app.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
+        installerChannel = channel
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canInstall" ->
                         result.success(packageManager.canRequestPackageInstalls())
@@ -76,6 +77,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    private var installerChannel: MethodChannel? = null
     private val background = Executors.newSingleThreadExecutor()
     private val mainThread = Handler(Looper.getMainLooper())
 
@@ -116,5 +118,29 @@ class MainActivity : FlutterFragmentActivity() {
             )
             session.commit(pending.intentSender)
         }
+        watchProgress(installer, sessionId)
+    }
+
+    // GOAL: "Installing…" in Budget after you confirm Android's question.
+    // HOW:  watch this one install session; Android reports its progress
+    //       while it installs, and each step goes to Dart ('installing').
+    //       Registered after commit, so our own copying doesn't count.
+    //       Budget is stopped when the new version replaces it.
+    // RESULT: a moving bar instead of a silent screen (Roger, 23 Dec 2026).
+    private fun watchProgress(installer: PackageInstaller, sessionId: Int) {
+        val callback = object : PackageInstaller.SessionCallback() {
+            override fun onCreated(id: Int) {}
+            override fun onBadgingChanged(id: Int) {}
+            override fun onActiveChanged(id: Int, active: Boolean) {}
+            override fun onProgressChanged(id: Int, progress: Float) {
+                if (id == sessionId) {
+                    installerChannel?.invokeMethod("installing", progress.toDouble())
+                }
+            }
+            override fun onFinished(id: Int, success: Boolean) {
+                if (id == sessionId) installer.unregisterSessionCallback(this)
+            }
+        }
+        installer.registerSessionCallback(callback, mainThread)
     }
 }

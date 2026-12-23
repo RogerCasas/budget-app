@@ -1138,6 +1138,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora Android te pedirá que confirmes la actualización. Budget se cierra mientras se instala: vuelve a abrirla cuando Android diga que ha terminado. Tus datos se mantienen.';
 
   @override
+  String get updateInstalling =>
+      'Instalando la actualización… Budget se cierra sola cuando Android la sustituye. Vuelve a abrirla después.';
+
+  @override
   String get updateAllowInstall =>
       'Primero permite que Budget instale actualizaciones: activa «Permitir de esta fuente» en la página que se acaba de abrir, vuelve y toca Actualizar otra vez.';
 
