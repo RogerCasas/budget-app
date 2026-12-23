@@ -1859,6 +1859,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unpair from {name}? The shared expenses stay as history; you can pair again later.'**
   String unpairQuestion(String name);
+
+  /// No description provided for @meetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange in person'**
+  String get meetTitle;
+
+  /// No description provided for @meetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'When you\'re together, exchange updates directly, without files. Both phones need to be on the same Wi-Fi, or one phone\'s hotspot is on and the other is connected to it. One phone shows its code and the other photographs it.'**
+  String get meetIntro;
+
+  /// No description provided for @meetWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this screen open. On {name}\'s phone: Shared › Exchange in person › Photograph their code.'**
+  String meetWaiting(String name);
+
+  /// No description provided for @meetNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone isn\'t on a Wi-Fi or hotspot. Connect both phones to the same Wi-Fi, or turn on this phone\'s hotspot and connect the other one to it.'**
+  String get meetNoNetwork;
+
+  /// No description provided for @meetNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No exchange code found in the photo'**
+  String get meetNoCode;
+
+  /// No description provided for @meetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date with {name}.'**
+  String meetDone(String name);
+
+  /// No description provided for @meetReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing new arrived.} =1{1 change arrived.} other{{count} changes arrived.}}'**
+  String meetReceived(int count);
+
+  /// No description provided for @meetUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the other phone. Check that both are on the same Wi-Fi or hotspot and that its code is still on screen.'**
+  String get meetUnreachable;
+
+  /// No description provided for @meetWrongPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is from a phone you aren\'t paired with.'**
+  String get meetWrongPhone;
+
+  /// No description provided for @meetInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke before the exchange finished. Try again.'**
+  String get meetInterrupted;
+
+  /// No description provided for @meetClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get meetClose;
 }
 
 class _AppLocalizationsDelegate

@@ -1061,4 +1061,55 @@ class AppLocalizationsCa extends AppLocalizations {
   String unpairQuestion(String name) {
     return 'Vols desvincular-te de $name? Les despeses compartides es queden com a historial; us podeu tornar a vincular.';
   }
+
+  @override
+  String get meetTitle => 'Intercanvia en persona';
+
+  @override
+  String get meetIntro =>
+      'Quan sigueu junts, intercanvieu les actualitzacions directament, sense fitxers. Els dos mòbils han d\'estar a la mateixa wifi, o un amb el punt d\'accés activat i l\'altre connectat a ell. Un mòbil mostra el seu codi i l\'altre el fotografia.';
+
+  @override
+  String meetWaiting(String name) {
+    return 'Deixa aquesta pantalla oberta. Al mòbil de $name: Compartit › Intercanvia en persona › Fotografia el seu codi.';
+  }
+
+  @override
+  String get meetNoNetwork =>
+      'Aquest mòbil no és a cap wifi ni punt d\'accés. Connecta els dos mòbils a la mateixa wifi, o activa el punt d\'accés d\'aquest mòbil i connecta-hi l\'altre.';
+
+  @override
+  String get meetNoCode => 'No s\'ha trobat cap codi d\'intercanvi a la foto';
+
+  @override
+  String meetDone(String name) {
+    return 'Al dia amb $name.';
+  }
+
+  @override
+  String meetReceived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Han arribat $count canvis.',
+      one: 'Ha arribat 1 canvi.',
+      zero: 'No ha arribat res de nou.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meetUnreachable =>
+      'No s\'ha pogut connectar amb l\'altre mòbil. Comprova que tots dos siguin a la mateixa wifi o punt d\'accés i que el seu codi encara sigui a la pantalla.';
+
+  @override
+  String get meetWrongPhone =>
+      'Aquest codi és d\'un mòbil amb el qual no estàs vinculat.';
+
+  @override
+  String get meetInterrupted =>
+      'La connexió s\'ha tallat abans d\'acabar l\'intercanvi. Torna-ho a provar.';
+
+  @override
+  String get meetClose => 'Fet';
 }

@@ -1,6 +1,6 @@
 # Shared expenses (step 7): design
 
-Status: **approved** (22 Dec 2026). Data, screens, pairing and transport A built; transport B next.
+Status: **built**. Data, screens, pairing and transport A in 0.8.0; transport B in 0.9.0.
 
 ## What it does
 
@@ -117,18 +117,29 @@ always computed from the list, never stored, so it can't drift.
 
 ## Transport B: direct when together (second)
 
-- When both phones are on the same network (home Wi-Fi or one phone's
-  **hotspot**), one phone shows a QR code with its local address and the
-  other connects. The connection uses mutual TLS and the partner key,
-  and exchanges exactly what a file would, but in both directions at
-  once.
-- The phone that shows the QR runs a small server only while that
-  screen is open. Same rules as today: private addresses only.
+- **Exchange in person** on the Shared tab. Both phones are on the same
+  network (any Wi-Fi, or one phone's **hotspot** with the other
+  connected to it). One phone shows a QR code with its private address,
+  a random port and its partner id; the other photographs it and
+  connects (`lib/sync/partner_meet.dart`).
+- Each phone sends the same encrypted update file as transport A, and
+  merges the other's: one exchange, both directions. The visitor sends
+  first; the waiting phone answers only after the visitor's file
+  decrypted and merged, so a stranger who connects gets nothing.
+- **No TLS of its own** (the first plan said mutual TLS). The files are
+  already encrypted and authenticated end to end with the partner key,
+  so TLS would add nothing but certificates the partner pairing never
+  exchanged. Threat T15 in SECURITY.md.
+- The waiting phone listens only while that screen is open, accepts
+  only private addresses and one visitor at a time, and stops after the
+  first exchange that succeeds.
+- Guest Wi-Fi networks often stop devices from seeing each other; the
+  hotspot always works.
 
 ## Security notes (for the audit, A)
 
 - **No new Android permission.** A needs a share sheet; B reuses
-  INTERNET and the private-address rule.
+  INTERNET and the private-address rule (T15).
 - **New dependency for A:** `share_plus` (Flutter Community, no
   permissions) to open the share sheet. To be checked against
   SECURITY.md's dependency rules; the fallback is saving the file with
