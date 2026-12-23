@@ -43,6 +43,7 @@ Each step ends with something usable on the phone.
 | L | Your logo as the app icon (Android, Windows, Linux) and the app's colours taken from its green | Done |
 | R | Releases: a Release workflow (APK, Windows, Linux, checksums) and updates on the phone with Obtainium | Done (v0.2.0 released) |
 | U | Search for updates in Settings (button and optional daily check); opens the release page, never installs by itself | Done |
+| U2 | One-tap updates on Android, like Grayjay: the app downloads the new APK, checks its size and SHA-256, and hands it to Android's installer (REQUEST_INSTALL_PACKAGES, T16). Desktop keeps the browser download | Done |
 | TH | Themes: Device / Light / Dark switch and six accent colours in Settings › Appearance (per device, not synced); income, expense and category colours adjusted for dark mode | Done |
 | E | Android emulator check in GitHub Actions: build the release APK, start an emulator, and run on-device tests (first: read a sample receipt with ML Kit). Catches release-only bugs (like F16) before a release, so no test releases are needed. Runs on PRs that touch Android or scanning code | In progress |
 | K | flutter_file_dialog (Android backup save/open) still applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse to build with it. Upgrade it if fixed, or move Android backups to file_selector (one dependency fewer), or write our own small bridge. Must be done before updating Flutter | Done: flutter_file_dialog 3.3.7+ no longer applies the plugin; upgraded to 3.3.8 (no new permission) |

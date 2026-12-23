@@ -292,5 +292,10 @@
   "updateTooBig": "Aquest fitxer és massa gran per ser una actualització",
   "updateSaved": "Actualització desada",
   "unpairPartner": "Desvincula",
-  "unpairQuestion": "Vols desvincular-te de {name}? Les despeses compartides es queden com a historial; us podeu tornar a vincular."
+  "unpairQuestion": "Vols desvincular-te de {name}? Les despeses compartides es queden com a historial; us podeu tornar a vincular.",
+  "updateInstall": "Actualitza",
+  "updateInstallBody": "L'app baixa la versió nova i la comprova; després Android et demana que la instal·lis. Les teves dades es mantenen.",
+  "updateDownloading": "S'està baixant i comprovant l'actualització…",
+  "updateAllowInstall": "Primer permet que Budget instal·li actualitzacions: activa «Permet d'aquesta font» a la pàgina que s'acaba d'obrir, torna i toca Actualitza de nou.",
+  "updateInstallFailed": "No s'ha pogut baixar l'actualització o no ha passat la comprovació. Pots baixar-la al navegador."
 }

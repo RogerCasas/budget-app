@@ -1061,4 +1061,23 @@ class AppLocalizationsCa extends AppLocalizations {
   String unpairQuestion(String name) {
     return 'Vols desvincular-te de $name? Les despeses compartides es queden com a historial; us podeu tornar a vincular.';
   }
+
+  @override
+  String get updateInstall => 'Actualitza';
+
+  @override
+  String get updateInstallBody =>
+      'L\'app baixa la versió nova i la comprova; després Android et demana que la instal·lis. Les teves dades es mantenen.';
+
+  @override
+  String get updateDownloading =>
+      'S\'està baixant i comprovant l\'actualització…';
+
+  @override
+  String get updateAllowInstall =>
+      'Primer permet que Budget instal·li actualitzacions: activa «Permet d\'aquesta font» a la pàgina que s\'acaba d\'obrir, torna i toca Actualitza de nou.';
+
+  @override
+  String get updateInstallFailed =>
+      'No s\'ha pogut baixar l\'actualització o no ha passat la comprovació. Pots baixar-la al navegador.';
 }

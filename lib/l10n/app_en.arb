@@ -781,5 +781,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updateInstall": "Update",
+  "updateInstallBody": "The app downloads the new version and checks it, then Android asks you to install it. Your data stays.",
+  "updateDownloading": "Downloading and checking the update…",
+  "updateAllowInstall": "First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.",
+  "updateInstallFailed": "The update couldn't be downloaded or didn't pass the check. You can download it in the browser instead."
 }

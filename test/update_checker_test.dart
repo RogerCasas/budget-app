@@ -40,6 +40,46 @@ void main() {
     expect(isNewer([0, 9, 0], [1, 0, 0]), isFalse);
   });
 
+  test(
+    'the APK comes with its size and SHA-256 only when GitHub gives them',
+    () {
+      const base = 'https://github.com/RogerCasas/budget-app/releases';
+      final url = '$base/download/v0.9.0/budget-0.9.0.apk';
+      final hash = 'ab' * 32;
+      ApkAsset? apk(Map<String, Object?> extra) => (readRelease(
+        jsonEncode({
+          'tag_name': 'v0.9.0',
+          'html_url': '$base/tag/v0.9.0',
+          'assets': [
+            {'name': 'budget-0.9.0.apk', 'browser_download_url': url, ...extra},
+          ],
+        }),
+        '0.8.1',
+        android: true,
+      ) as UpdateAvailable).apk;
+
+      final good = apk({'digest': 'sha256:$hash', 'size': 1000})!;
+      expect(good.url.toString(), url);
+      expect(good.sha256, hash);
+      expect(good.size, 1000);
+
+      // Missing or odd digest or size: no one-tap install, the browser
+      // download stays.
+      for (final extra in <Map<String, Object?>>[
+        {},
+        {'digest': 'sha256:$hash'},
+        {'digest': 'md5:abc', 'size': 1000},
+        {'digest': 'sha256:XYZ', 'size': 1000},
+        {'digest': 'sha256:${'AB' * 32}', 'size': 1000},
+        {'digest': 'sha256:$hash', 'size': 0},
+        {'digest': 'sha256:$hash', 'size': maxApkBytes + 1},
+        {'digest': 'sha256:$hash', 'size': '1000'},
+      ]) {
+        expect(apk(extra), isNull, reason: '$extra');
+      }
+    },
+  );
+
   test('on Android, Download points at the APK file itself', () {
     const base = 'https://github.com/RogerCasas/budget-app/releases';
     String reply(Object assets) => jsonEncode({

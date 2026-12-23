@@ -1859,6 +1859,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unpair from {name}? The shared expenses stay as history; you can pair again later.'**
   String unpairQuestion(String name);
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateInstall;
+
+  /// No description provided for @updateInstallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app downloads the new version and checks it, then Android asks you to install it. Your data stays.'**
+  String get updateInstallBody;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading and checking the update…'**
+  String get updateDownloading;
+
+  /// No description provided for @updateAllowInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.'**
+  String get updateAllowInstall;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update couldn\'t be downloaded or didn\'t pass the check. You can download it in the browser instead.'**
+  String get updateInstallFailed;
 }
 
 class _AppLocalizationsDelegate

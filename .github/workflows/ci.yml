@@ -143,13 +143,15 @@ jobs:
           #   (…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION);
           # - USE_BIOMETRIC (app lock; USE_FINGERPRINT is its old name that
           #   AndroidX may add for older Android versions);
-          # - INTERNET (sync over the home Wi-Fi, step 6d).
+          # - INTERNET (sync over the home Wi-Fi, step 6d);
+          # - REQUEST_INSTALL_PACKAGES (one-tap updates, T16).
           # Anything else (ACCESS_NETWORK_STATE, CAMERA, storage...) fails.
           if grep -E "uses-permission" perms.txt \
             | grep -v -e "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" \
                       -e "'android.permission.USE_BIOMETRIC'" \
                       -e "'android.permission.USE_FINGERPRINT'" \
-                      -e "'android.permission.INTERNET'"; then
+                      -e "'android.permission.INTERNET'" \
+                      -e "'android.permission.REQUEST_INSTALL_PACKAGES'"; then
             echo "::error::The APK requests a permission. Justify it in docs/SECURITY.md and update this check."
             exit 1
           fi
