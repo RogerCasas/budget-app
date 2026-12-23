@@ -54,3 +54,8 @@ launcher; sleep 3
 N=$(cards)
 echo "Cards after opening from the launcher again: $N"
 adb shell dumpsys activity recents | grep -E "Recent #|realActivity" | head -20
+if [ "$N" -gt 1 ]; then
+  echo "::error::Budget has $N cards in the recent-apps screen after an update (want 1)."
+  exit 1
+fi
+echo "One Budget card after an update."

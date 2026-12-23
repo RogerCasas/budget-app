@@ -33,10 +33,17 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- launchMode="singleTask": one Budget card in the recent-apps
+             screen. With the template's "singleTop", opening the app from
+             the installer's "Open" button after an update left a second
+             card next to the old one (measured on the emulator by
+             scripts/device_selfcheck.sh). taskAffinity="" stays: it keeps
+             other apps from joining Budget's task (StrandHogg; our
+             minSdk 28 predates Android 11's own fix). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
