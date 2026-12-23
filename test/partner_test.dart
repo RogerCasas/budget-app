@@ -1,6 +1,9 @@
 // Tests for partner pairing and the encrypted update file (step 7,
 // part 3), with two in-memory databases for the two phones.
 
+import 'dart:convert';
+import 'dart:io' show gzip;
+
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/data/shared_expenses.dart';
 import 'package:budget_app/sync/partner.dart';
@@ -140,6 +143,15 @@ void main() {
         importUpdateFile(anna, annaLink, file),
         throwsA(isA<UpdateFileError>()),
       );
+    });
+
+    test('unzipping stops at the limit (a zip bomb is refused)', () {
+      final small = gzip.encode(utf8.encode('{"a":1}'));
+      expect(utf8.decode(gunzipCapped(small, 1000)), '{"a":1}');
+      // 20 MiB of zeros zip to about 20 KiB.
+      final bomb = gzip.encode(Uint8List(20 * 1024 * 1024));
+      expect(bomb.length, lessThan(100 * 1024));
+      expect(() => gunzipCapped(bomb, 1024 * 1024), throwsFormatException);
     });
 
     test('not one of our files, or too big', () async {

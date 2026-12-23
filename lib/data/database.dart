@@ -546,6 +546,9 @@ class AppDatabase extends _$AppDatabase {
   /// Records a stamp received from another device (sync, restore).
   Future<void> observeStamp(String s) async => (await _getClock()).observe(s);
 
+  /// This device's wall clock (a fixed one in tests).
+  DateTime wallClock() => (_now ?? DateTime.now)();
+
   // ---------------------------------------------------------------------
   // Categories
   // ---------------------------------------------------------------------

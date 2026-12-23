@@ -195,6 +195,35 @@ void main() {
     await expectLater(client.sync(laptop), throwsA(anything));
   });
 
+  test('extra idle connections are closed, sync still works', () async {
+    await client.pairWithInvite(invite());
+    // Fill every slot with connections that never say anything.
+    final idle = [
+      for (var i = 0; i < SyncServer.maxConnections; i++)
+        await SecureSocket.connect(
+          '127.0.0.1',
+          server.port,
+          onBadCertificate: (_) => true,
+        ),
+    ];
+    // One more: the server closes it straight away.
+    final extra = await SecureSocket.connect(
+      '127.0.0.1',
+      server.port,
+      onBadCertificate: (_) => true,
+    );
+    await expectLater(extra.drain<void>(), completes);
+    for (final s in idle) {
+      s.destroy();
+    }
+    // Once they are gone, a real sync gets through.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await spend(phoneDb, 500);
+    final peer = (await phonePeers.load()).single;
+    final summary = await client.sync(peer);
+    expect(summary.sent, greaterThan(0));
+  });
+
   test('only home addresses are allowed', () async {
     final real = SyncClient(
       db: phoneDb,

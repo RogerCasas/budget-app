@@ -14,7 +14,7 @@
 import 'package:drift/drift.dart';
 
 import 'database.dart';
-import 'sync_changes.dart' show ApplyResult, SyncDataError;
+import 'sync_changes.dart' show ApplyResult, SyncChanges, SyncDataError;
 import 'sync_clock.dart';
 
 /// The largest shared expense accepted: 1,000,000 € (the same limit as a
@@ -376,6 +376,7 @@ extension SharedExpensesData on AppDatabase {
       throw const SyncDataError('no partner');
     }
     final allowedPayers = {meRow.syncId, partnerRow.syncId};
+    refuseFutureStamps(changes);
     for (final c in changes) {
       if (!partnerFields.containsAll(c.keys)) {
         throw const SyncDataError('unknown field');
