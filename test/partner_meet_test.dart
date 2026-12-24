@@ -68,9 +68,9 @@ void main() {
   });
 
   group('exchange', () {
-    late AppDatabase roger, sam;
-    late PartnerLink rogerLink, samLink;
-    late String rogerId, samId;
+    late AppDatabase personA, personC;
+    late PartnerLink personALink, personCLink;
+    late String personAId, personCId;
     MeetHost? host;
 
     Future<PartnerLink> link(
@@ -85,23 +85,23 @@ void main() {
     );
 
     setUp(() async {
-      roger = AppDatabase(NativeDatabase.memory());
-      sam = AppDatabase(NativeDatabase.memory());
-      rogerId = (await roger.ensureMe('Roger')).syncId;
-      samId = (await sam.ensureMe('Sam')).syncId;
-      await roger.setPartner(personId: samId, name: 'Sam');
-      await sam.setPartner(personId: rogerId, name: 'Roger');
+      personA = AppDatabase(NativeDatabase.memory());
+      personC = AppDatabase(NativeDatabase.memory());
+      personAId = (await personA.ensureMe('Person A')).syncId;
+      personCId = (await personC.ensureMe('Person C')).syncId;
+      await personA.setPartner(personId: personCId, name: 'Person C');
+      await personC.setPartner(personId: personAId, name: 'Person A');
       final r = await newPartnerKeyPair();
       final s = await newPartnerKeyPair();
-      rogerLink = await link(r, s.$2, samId);
-      samLink = await link(s, r.$2, rogerId);
+      personALink = await link(r, s.$2, personCId);
+      personCLink = await link(s, r.$2, personAId);
     });
 
     tearDown(() async {
       await host?.stop();
       host = null;
-      await roger.close();
-      await sam.close();
+      await personA.close();
+      await personC.close();
     });
 
     Future<MeetInvite> hostOn(AppDatabase db, PartnerLink l, String me) async {
@@ -110,48 +110,48 @@ void main() {
     }
 
     test('both phones end up with both expenses', () async {
-      await roger.addShared(
+      await personA.addShared(
         title: 'Dinner',
         totalCents: 6000,
         date: DateTime(2027, 1, 9),
-        paidBy: rogerId,
+        paidBy: personAId,
         payerShareBp: 5000,
       );
-      await sam.addShared(
+      await personC.addShared(
         title: 'Taxi',
         totalCents: 2000,
         date: DateTime(2027, 1, 10),
-        paidBy: samId,
+        paidBy: personCId,
         payerShareBp: 5000,
       );
 
-      final invite = await hostOn(sam, samLink, samId);
+      final invite = await hostOn(personC, personCLink, personCId);
       final received = await meetPartner(
-        db: roger,
-        link: rogerLink,
+        db: personA,
+        link: personALink,
         invite: invite,
         allowLoopback: true,
       );
-      expect(received, 1, reason: 'Roger got the taxi');
-      expect(await host!.done, 1, reason: 'Sam got the dinner');
+      expect(received, 1, reason: 'Person A got the taxi');
+      expect(await host!.done, 1, reason: 'Person C got the dinner');
 
-      for (final db in [roger, sam]) {
+      for (final db in [personA, personC]) {
         final titles = (await db.watchShared().first).map((e) => e.title);
         expect(titles, unorderedEquals(['Dinner', 'Taxi']));
       }
-      // The balances agree: Roger is owed 30 €, owes 10 €.
-      final rogerList = await roger.watchShared().first;
-      final samList = await sam.watchShared().first;
-      expect(sharedBalanceCents(rogerList, rogerId), 2000);
-      expect(sharedBalanceCents(samList, samId), -2000);
+      // The balances agree: Person A is owed 30 €, owes 10 €.
+      final personAList = await personA.watchShared().first;
+      final personCList = await personC.watchShared().first;
+      expect(sharedBalanceCents(personAList, personAId), 2000);
+      expect(sharedBalanceCents(personCList, personCId), -2000);
     });
 
     test('a code from another phone is refused before connecting', () async {
-      final invite = await hostOn(sam, samLink, 'someone-else');
+      final invite = await hostOn(personC, personCLink, 'someone-else');
       await expectLater(
         meetPartner(
-          db: roger,
-          link: rogerLink,
+          db: personA,
+          link: personALink,
           invite: invite,
           allowLoopback: true,
         ),
@@ -168,23 +168,23 @@ void main() {
     test(
       'a stranger with another key gets nothing and changes nothing',
       () async {
-        await sam.addShared(
+        await personC.addShared(
           title: 'Taxi',
           totalCents: 2000,
           date: DateTime(2027, 1, 10),
-          paidBy: samId,
+          paidBy: personCId,
           payerShareBp: 5000,
         );
-        final invite = await hostOn(sam, samLink, samId);
+        final invite = await hostOn(personC, personCLink, personCId);
 
-        // Same ids as Roger, but a key pair Sam never saw.
+        // Same ids as Person A, but a key pair Person C never saw.
         final stranger = AppDatabase(NativeDatabase.memory());
         addTearDown(stranger.close);
-        await stranger.ensureMe('Roger');
+        await stranger.ensureMe('Person A');
         final fake = await link(
           await newPartnerKeyPair(),
-          samLink.publicKey,
-          samId,
+          personCLink.publicKey,
+          personCId,
         );
         await expectLater(
           meetPartner(
@@ -203,11 +203,11 @@ void main() {
         );
         expect(await stranger.watchShared().first, isEmpty);
 
-        // Sam's phone is still waiting, and the real partner still works.
+        // Person C's phone is still waiting, and the real partner still works.
         expect(
           await meetPartner(
-            db: roger,
-            link: rogerLink,
+            db: personA,
+            link: personALink,
             invite: invite,
             allowLoopback: true,
           ),
@@ -217,7 +217,7 @@ void main() {
     );
 
     test('someone who only listens gets no file', () async {
-      final invite = await hostOn(sam, samLink, samId);
+      final invite = await hostOn(personC, personCLink, personCId);
       final socket = await Socket.connect('127.0.0.1', invite.port);
       final channel = FrameChannel(socket);
       // Says nothing, then sends junk instead of an update.
@@ -232,18 +232,18 @@ void main() {
     });
 
     test('the hosting phone stops listening after one exchange', () async {
-      final invite = await hostOn(sam, samLink, samId);
+      final invite = await hostOn(personC, personCLink, personCId);
       await meetPartner(
-        db: roger,
-        link: rogerLink,
+        db: personA,
+        link: personALink,
         invite: invite,
         allowLoopback: true,
       );
       await host!.done;
       await expectLater(
         meetPartner(
-          db: roger,
-          link: rogerLink,
+          db: personA,
+          link: personALink,
           invite: invite,
           allowLoopback: true,
         ),
@@ -258,9 +258,13 @@ void main() {
       await probe.close();
       await expectLater(
         meetPartner(
-          db: roger,
-          link: rogerLink,
-          invite: MeetInvite(address: '127.0.0.1', port: port, personId: samId),
+          db: personA,
+          link: personALink,
+          invite: MeetInvite(
+            address: '127.0.0.1',
+            port: port,
+            personId: personCId,
+          ),
           allowLoopback: true,
         ),
         throwsA(

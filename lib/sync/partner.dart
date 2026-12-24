@@ -37,7 +37,7 @@ class PartnerInvite {
 
   final String personId;
 
-  /// Shown on the other phone ("Anna"). Untrusted text: shortened and
+  /// Shown on the other phone ("Person B"). Untrusted text: shortened and
   /// only ever shown as text.
   final String name;
 

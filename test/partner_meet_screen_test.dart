@@ -30,14 +30,14 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final link = await tester.runAsync(() async {
-      await db.ensureMe('Roger');
-      await db.setPartner(personId: 'sam', name: 'Sam');
+      await db.ensureMe('Person A');
+      await db.setPartner(personId: 'personC', name: 'Person C');
       final (priv, pub) = await newPartnerKeyPair();
       final (_, other) = await newPartnerKeyPair();
       return PartnerLink(
         privateKey: priv,
         publicKey: pub,
-        partnerId: 'sam',
+        partnerId: 'personC',
         partnerKey: other,
       );
     });
@@ -56,7 +56,7 @@ void main() {
     home: PartnerMeetScreen(
       db: db,
       link: link,
-      partnerName: 'Sam',
+      partnerName: 'Person C',
       addresses: addresses,
       readMeetCode: read,
     ),
@@ -87,7 +87,7 @@ void main() {
     next = const MeetInvite(
       address: '192.168.43.1',
       port: 40000,
-      personId: 'not-sam',
+      personId: 'not-personC',
     );
     await tester.tap(find.byKey(const Key('meetPhotograph')));
     await settle(tester);

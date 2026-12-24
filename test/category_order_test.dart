@@ -1,5 +1,5 @@
 // Categories are listed A to Z by the name shown in the chosen language
-// (Roger, 23 Dec 2026), not by the English name stored in the database.
+// (the owner's feedback, 23 Dec 2026), not by the English name stored in the database.
 
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/l10n/app_localizations.dart';

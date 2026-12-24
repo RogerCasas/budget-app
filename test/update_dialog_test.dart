@@ -1,5 +1,5 @@
 // The one-tap update keeps a message on screen from the tap until
-// Android's own install screen (Roger's first try, 23 Dec 2026: the
+// Android's own install screen (the owner's first try, 23 Dec 2026: the
 // screen showed nothing while Android received the file).
 
 import 'dart:async';
