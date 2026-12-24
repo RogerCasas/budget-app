@@ -57,7 +57,40 @@ class MainActivity : FlutterFragmentActivity() {
             } catch (e: IllegalArgumentException) {
                 continue // already gone
             }
-            if (id != taskId) task.finishAndRemoveTask()
+            if (id != taskId) {
+                task.finishAndRemoveTask()
+            } else {
+                // Undo hideCardWhileInstalling if an update was cancelled
+                // or this task was reused: the open app keeps its card.
+                task.setExcludeFromRecents(false)
+            }
+        }
+    }
+
+    // GOAL: Budget really closes after an update, without a card left
+    //       behind in the recent-apps screen (Roger, 24 Dec 2026).
+    // HOW:  Android stops Budget to replace it and keeps the old card. As
+    //       soon as Android starts installing (you confirmed), this task
+    //       is marked "not in recents": it stays on screen with the
+    //       "Installing…" message, and once Android stops it, its card is
+    //       gone. If the install fails, or Budget starts again, the mark
+    //       is removed (closeOtherCards).
+    // RESULT: after the update, the home screen and no Budget card.
+    private fun hideCardWhileInstalling(hide: Boolean) {
+        val am = getSystemService(ActivityManager::class.java) ?: return
+        for (task in am.appTasks) {
+            try {
+                val info = task.taskInfo
+                val id = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    info.taskId
+                } else {
+                    @Suppress("DEPRECATION")
+                    info.persistentId
+                }
+                if (id == taskId) task.setExcludeFromRecents(hide)
+            } catch (e: IllegalArgumentException) {
+                // already gone
+            }
         }
     }
 
@@ -159,16 +192,26 @@ class MainActivity : FlutterFragmentActivity() {
     // RESULT: a moving bar instead of a silent screen (Roger, 23 Dec 2026).
     private fun watchProgress(installer: PackageInstaller, sessionId: Int) {
         val callback = object : PackageInstaller.SessionCallback() {
+            var hidden = false
             override fun onCreated(id: Int) {}
             override fun onBadgingChanged(id: Int) {}
             override fun onActiveChanged(id: Int, active: Boolean) {}
             override fun onProgressChanged(id: Int, progress: Float) {
                 if (id == sessionId) {
+                    if (!hidden) {
+                        hidden = true
+                        hideCardWhileInstalling(true)
+                    }
                     installerChannel?.invokeMethod("installing", progress.toDouble())
                 }
             }
             override fun onFinished(id: Int, success: Boolean) {
-                if (id == sessionId) installer.unregisterSessionCallback(this)
+                if (id != sessionId) return
+                installer.unregisterSessionCallback(this)
+                // Cancelled or failed: Budget keeps running, so its card
+                // comes back. On success Android is about to stop Budget,
+                // and the card must stay hidden.
+                if (!success && hidden) hideCardWhileInstalling(false)
             }
         }
         installer.registerSessionCallback(callback, mainThread)
