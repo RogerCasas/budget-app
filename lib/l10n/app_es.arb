@@ -310,7 +310,7 @@
   "updateDownloading": "Descargando y comprobando la actualización…",
   "updateHandingOver": "Entregando la actualización a Android…",
   "updateConfirmOnAndroid": "Ahora Android te pedirá que confirmes la actualización. Budget se cierra mientras se instala: vuelve a abrirla cuando Android diga que ha terminado. Tus datos se mantienen.",
-  "updateInstalling": "Instalando la actualización… Budget se cierra sola cuando Android la sustituye. Vuelve a abrirla después.",
+  "updateInstalling": "Instalando la actualización… Budget puede cerrarse o reiniciarse sola mientras Android la sustituye.",
   "updateAllowInstall": "Primero permite que Budget instale actualizaciones: activa «Permitir de esta fuente» en la página que se acaba de abrir, vuelve y toca Actualizar otra vez.",
   "updateInstallFailed": "No se ha podido descargar la actualización o no ha pasado la comprobación. Puedes descargarla en el navegador."
 }

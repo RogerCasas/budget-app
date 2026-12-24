@@ -1139,7 +1139,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateInstalling =>
-      'Instalando la actualización… Budget se cierra sola cuando Android la sustituye. Vuelve a abrirla después.';
+      'Instalando la actualización… Budget puede cerrarse o reiniciarse sola mientras Android la sustituye.';
 
   @override
   String get updateAllowInstall =>

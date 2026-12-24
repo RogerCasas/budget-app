@@ -1138,7 +1138,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get updateInstalling =>
-      'S\'està instal·lant l\'actualització… Budget es tanca sola quan Android la substitueix. Torna-la a obrir després.';
+      'S\'està instal·lant l\'actualització… Budget es pot tancar o reiniciar sola mentre Android la substitueix.';
 
   @override
   String get updateAllowInstall =>

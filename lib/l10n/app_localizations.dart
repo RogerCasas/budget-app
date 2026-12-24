@@ -1965,7 +1965,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateInstalling.
   ///
   /// In en, this message translates to:
-  /// **'Installing the update… Budget closes by itself when Android replaces it. Open it again afterwards.'**
+  /// **'Installing the update… Budget may close or restart by itself while Android replaces it.'**
   String get updateInstalling;
 
   /// No description provided for @updateAllowInstall.
