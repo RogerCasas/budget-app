@@ -4,6 +4,7 @@
 // This file is pure Dart (no Flutter, no ML Kit) so it can be tested with
 // plain strings. The user always checks the result before saving: OCR makes
 // mistakes, and receipts are all different, so these are suggestions only.
+import 'money.dart';
 
 /// One line of text found by OCR, with its position on the photo.
 class OcrLine {
@@ -97,10 +98,19 @@ final _notTheTotal = RegExp(
   caseSensitive: false,
 );
 
-/// All amounts in a row, in cents.
+/// All amounts in a row, in cents, up to [maxAmountCents].
+///
+/// Found by fuzzing (T3): a long run of digits ("99999999999999999999,00",
+/// a card or reference number) made int.parse throw and the scan fail, and
+/// shorter ones gave totals the entry form refuses anyway. Both are now
+/// skipped, as if they were not amounts.
 List<int> amountsIn(String row) => [
   for (final m in _amountRe.allMatches(row))
-    int.parse(m.group(1)!.replaceAll('.', '')) * 100 + int.parse(m.group(2)!),
+    if (int.tryParse(m.group(1)!.replaceAll('.', '')) case final euros?
+        when euros <= maxAmountCents ~/ 100)
+      if (euros * 100 + int.parse(m.group(2)!) case final cents
+          when cents <= maxAmountCents)
+        cents,
 ];
 
 // GOAL: find the amount actually paid.
