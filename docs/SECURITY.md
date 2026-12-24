@@ -138,6 +138,28 @@ environment that only `main` can use.
    instead, see `ensureEncryptionAvailable`).
 6. Data leaves the app only through an action you start (export, sync), and
    always encrypted.
+7. **When to review security again.** A change that touches any of these
+   gets a focused security review of that part before it merges, written
+   down in its pull request:
+   - a permission;
+   - the network: a new address the app contacts, a new way data leaves
+     the phone, or changes to sync, pairing or the in-person exchange;
+   - keys, encryption or storage: the database key, backups, partner keys,
+     or a new kind of stored data;
+   - input from outside: a new file format, QR code, import, or anything
+     else someone else produced;
+   - updates and releases: the update check, the installer, the release
+     workflow or its secrets;
+   - dependencies: a new library, a major version of a security-relevant
+     one (encryption, secure storage, SQLite, certificates), or a
+     Dependabot security alert;
+   - a new platform, or a big Android or Flutter upgrade (target SDK).
+
+   A **full audit** of the whole app (like audit A above): before v1.0.0,
+   before the app's users or data change in kind (more than two people
+   sharing, investments), and otherwise about once a year. Screens, texts,
+   colours, sorting and budget logic need no review while they use the
+   database the normal way.
 
 ## Reporting a problem
 
