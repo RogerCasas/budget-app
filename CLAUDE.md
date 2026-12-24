@@ -3,6 +3,8 @@
 - Personal project of the repo owner, separate from any other workspace.
 - Plan: docs/ROADMAP.md. Security rules: docs/SECURITY.md (read before
   adding a dependency, permission, or anything touching storage or network).
+  Its rule 7 lists the changes that need a focused security review in the
+  pull request.
 - The owner builds this to learn. The learning write-up (theory, every
   decision with its reasons and alternatives, walkthroughs) lives outside
   this repo, in the owner's private knowledge base. Don't add learning
