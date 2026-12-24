@@ -42,6 +42,40 @@ void main() {
       expect(second.compareTo(first), greaterThan(0));
     });
 
+    // Found by mutation testing (T2): no test read a counter with the hex
+    // letters b to e, so a broken pattern still passed.
+    test('every hex digit of the counter reads back', () {
+      final h = Hlc.tryParse(const Hlc(1000, 0xbcde, 'abcd').toString());
+      expect(h, isNotNull);
+      expect(h!.counter, 0xbcde);
+      expect(Hlc.tryParse('000000000001000-00G0-abcd'), isNull);
+    });
+
+    // Found by mutation testing (T2): the tie case of observe (same
+    // millisecond, higher counter) could be removed without a test failing.
+    test('a stamp from the same millisecond with a higher counter', () {
+      final clock = HlcClock('aaaa', now: FakeTime().call);
+      final mine = Hlc.tryParse(clock.stamp())!;
+      final theirs = Hlc(mine.millis, mine.counter + 5, 'bbbb').toString();
+      clock.observe(theirs);
+      expect(clock.stamp().compareTo(theirs), greaterThan(0));
+    });
+
+    // Found by mutation testing (T2): an older stamp must never pull the
+    // clock back, even when its counter is higher.
+    test('older stamps from the other device never move the clock back', () {
+      final clock = HlcClock('aaaa', now: FakeTime().call);
+      clock.stamp();
+      final mine = clock.stamp(); // same millisecond: counter 1
+      final h = Hlc.tryParse(mine)!;
+      clock.observe(Hlc(h.millis - 1000, 9, 'bbbb').toString());
+      clock.observe(Hlc(h.millis, 0, 'bbbb').toString());
+      expect(clock.stamp().compareTo(mine), greaterThan(0));
+      final next = Hlc.tryParse(clock.stamp())!;
+      expect(next.millis, h.millis);
+      expect(next.counter, h.counter + 2);
+    });
+
     test('after seeing a future stamp, ours come after it', () {
       final clock = HlcClock('aaaa', now: FakeTime().call);
       final future = const Hlc(99999999999999, 3, 'bbbb').toString();
@@ -190,6 +224,46 @@ void main() {
     expect(await entries(phone), hasLength(2));
     expect(await entries(laptop), hasLength(2));
   });
+
+  // Found by mutation testing (T2): three changes to the receiving code
+  // went unnoticed, because no test sent two new rules at once, edited a
+  // rule that the other device already had, or checked that a generated
+  // entry stays linked to its rule.
+  test(
+    'recurring rules: two at once, an edit, and the link of an entry',
+    () async {
+      Future<int> rule(int cents, String category) async => phone.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: cents,
+          kind: TxKind.expense,
+          categoryId: (await cat(phone, category)).id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2027, 1, 1),
+        ),
+      );
+      final rent = await rule(80000, 'Housing');
+      await rule(4000, 'Bills & utilities');
+      await phone.generateDueRecurring(DateTime(2027, 1, 2));
+      await sync();
+
+      var rules = await laptop.select(laptop.recurringRules).get();
+      expect(rules, hasLength(2));
+      final laptopRent = rules.firstWhere((r) => r.amountCents == 80000);
+      final rentEntry = (await entries(laptop))
+          .firstWhere((t) => t.amountCents == 80000);
+      expect(rentEntry.recurringId, laptopRent.id);
+
+      time.advance();
+      final phoneRent = await (phone.select(
+        phone.recurringRules,
+      )..where((r) => r.id.equals(rent))).getSingle();
+      await phone.updateRecurring(phoneRent.copyWith(amountCents: 85000));
+      await sync();
+      rules = await laptop.select(laptop.recurringRules).get();
+      expect(rules, hasLength(2));
+      expect(rules.map((r) => r.amountCents), containsAll([85000, 4000]));
+    },
+  );
 
   test('a new category and its entries arrive together', () async {
     final petsId = await phone

@@ -303,6 +303,30 @@ void main() {
           .firstWhere((s) => s.category.id == leisure.id);
       expect(s.limitCents, 20000);
     });
+
+    // Found by mutation testing (T2): replacing "add" by "set" in the
+    // recurring part went unnoticed, because no test had both kinds.
+    test('income already booked and income still to come add up', () async {
+      final incomeCats = await db.watchCategories(TxKind.income).first;
+      await db.addTransaction(
+        TransactionsCompanion.insert(
+          amountCents: 30000,
+          kind: TxKind.income,
+          categoryId: incomeCats[1].id,
+          date: DateTime(2026, 12, 3),
+        ),
+      );
+      await db.addRecurring(
+        RecurringRulesCompanion.insert(
+          amountCents: 200000,
+          kind: TxKind.income,
+          categoryId: incomeCats[0].id,
+          frequency: Frequency.monthly,
+          startDate: DateTime(2026, 12, 28),
+        ),
+      );
+      expect(await db.monthIncomeForBudgets(DateTime(2026, 12)), 230000);
+    });
   });
 
   group('recurring', () {

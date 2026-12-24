@@ -5,6 +5,7 @@
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/data/shared_expenses.dart';
 import 'package:budget_app/data/sync_changes.dart';
+import 'package:budget_app/data/sync_clock.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,6 +189,111 @@ void main() {
     expect((await liveEntries(personB)).single.amountCents, 2500);
   });
 
+  // GOAL: every branch of the merge rule, one case per line.
+  // HOW:  sharedKeepsLocal is a plain function: give it our row and their
+  //       version, check "keep ours?". Found by mutation testing (T2):
+  //       six changes to these comparisons went unnoticed.
+  // RESULT: a table that reads like the rule in shared_expenses.dart.
+  test('merge rule: which version of a shared expense stays', () async {
+    final id = await personA.addShared(
+      title: 'Lunch',
+      totalCents: 1000,
+      date: DateTime(2027, 1, 9),
+      paidBy: personAId,
+      payerShareBp: 5000,
+    );
+    final ours = await (personA.select(
+      personA.sharedExpenses,
+    )..where((e) => e.id.equals(id))).getSingle();
+    String later(String s, int ms) {
+      final h = Hlc.tryParse(s)!;
+      return Hlc(h.millis + ms, h.counter, h.deviceId).toString();
+    }
+
+    final older = later(ours.changedAt, -1000);
+    final newer = later(ours.changedAt, 1000);
+    Map<String, dynamic> theirs(
+      String stamp, {
+      bool deleted = false,
+      String? saw,
+    }) => {'changedAt': stamp, 'deleted': deleted, 'deletedVersion': ?saw};
+    final deletedOurs = ours.copyWith(
+      deleted: true,
+      deletedVersion: Value(ours.changedAt),
+    );
+
+    final cases = <(String, SharedExpense?, Map<String, dynamic>, bool)>[
+      ('nothing here: take theirs', null, theirs(newer), false),
+      ('same version: keep', ours, theirs(ours.changedAt), true),
+      ('both live, ours newer', ours, theirs(older), true),
+      ('both live, theirs newer', ours, theirs(newer), false),
+      (
+        'they deleted the version we have',
+        ours,
+        theirs(newer, deleted: true, saw: ours.changedAt),
+        false,
+      ),
+      (
+        'they deleted an older version: our edit stays',
+        ours,
+        theirs(newer, deleted: true, saw: older),
+        true,
+      ),
+      (
+        'they deleted without saying which version',
+        ours,
+        theirs(newer, deleted: true),
+        true,
+      ),
+      (
+        'we deleted, they edited after: it comes back',
+        deletedOurs,
+        theirs(newer),
+        false,
+      ),
+      (
+        'we deleted exactly the version they send',
+        deletedOurs.copyWith(changedAt: newer),
+        theirs(ours.changedAt),
+        true,
+      ),
+      (
+        'we deleted, theirs is older',
+        deletedOurs.copyWith(changedAt: newer),
+        theirs(older),
+        true,
+      ),
+    ];
+    for (final (why, local, incoming, keep) in cases) {
+      expect(sharedKeepsLocal(local, incoming), keep, reason: why);
+    }
+    expect(
+      () => sharedKeepsLocal(ours, theirs('yesterday')),
+      throwsA(isA<SyncDataError>()),
+    );
+  });
+
+  // Found by mutation testing (T2): renaming yourself, and pairing with a
+  // different partner, were never run by a test.
+  test('renaming yourself and changing partner', () async {
+    final before = await personA.me();
+    time.advance();
+    expect((await personA.ensureMe('Person A')).changedAt, before!.changedAt);
+    time.advance();
+    final renamed = await personA.ensureMe('Person A2');
+    expect(renamed.name, 'Person A2');
+    expect(renamed.syncId, before.syncId);
+    expect(renamed.changedAt.compareTo(before.changedAt), greaterThan(0));
+
+    final oldPartner = await personA.partner();
+    await personA.setPartner(personId: 'personC-id', name: 'Person C');
+    expect((await personA.partner())!.name, 'Person C');
+    final old = await (personA.select(
+      personA.people,
+    )..where((p) => p.syncId.equals(oldPartner!.syncId))).getSingle();
+    expect(old.deleted, isTrue, reason: 'a tombstone, so other devices learn');
+  });
+
   test('refuses rows that break the rules, and changes nothing', () async {
     final good = {
       'syncId': 'x1',
@@ -230,13 +336,25 @@ void main() {
       paidBy: personAId,
       payerShareBp: 5000,
     );
+    // Two in one sync: found by mutation testing (T2), one alone hid a
+    // mistake in how new rows get their local id.
+    await personA.addShared(
+      title: 'Cinema',
+      totalCents: 2000,
+      date: DateTime(2027, 1, 9),
+      paidBy: personBId,
+      payerShareBp: 5000,
+    );
     await laptop.applyChanges(await personA.changesSince(''));
 
     expect((await laptop.me())!.syncId, personAId);
     expect((await laptop.partner())!.syncId, personBId);
-    final row = (await shared(laptop)).single;
-    final entry = (await liveEntries(laptop)).single;
+    final rows = await shared(laptop);
+    expect(rows, hasLength(2));
+    final row = rows.firstWhere((r) => r.title == 'Dinner');
+    final entry = (await liveEntries(laptop))
+        .firstWhere((t) => t.amountCents == 3000 && t.id == row.transactionId);
     expect(row.transactionId, entry.id);
-    expect(sharedBalanceCents([row], personAId), 3000);
+    expect(sharedBalanceCents(rows, personAId), 3000 - 1000);
   });
 }

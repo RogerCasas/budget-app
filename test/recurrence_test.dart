@@ -39,6 +39,24 @@ void main() {
   });
 
   group('day rules (feedback: salary days)', () {
+    // Found by mutation testing (T2): "needs a weekday" could be true for
+    // only one rule without any test noticing.
+    test('exactly the "Nth weekday" rules ask for a weekday', () {
+      expect(
+        [
+          for (final r in DayRule.values)
+            if (r.needsWeekday) r,
+        ],
+        [
+          DayRule.firstWeekday,
+          DayRule.secondWeekday,
+          DayRule.thirdWeekday,
+          DayRule.fourthWeekday,
+          DayRule.lastWeekday,
+        ],
+      );
+    });
+
     DateTime rd(int y, int m, DayRule r, [int wd = DateTime.friday]) =>
         ruleDate(y, m, r, wd);
 
