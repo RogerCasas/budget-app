@@ -38,16 +38,16 @@ void main() {
   Future<T> db<T>(WidgetTester tester, Future<T> Function() f) async =>
       (await tester.runAsync(f)) as T;
 
-  /// A database already paired with "Anna"; returns (db, my id, her id).
+  /// A database already paired with "Person B"; returns (db, my id, her id).
   Future<(AppDatabase, String, String)> paired(WidgetTester tester) async {
     final d = AppDatabase(NativeDatabase.memory());
     addTearDown(d.close);
-    final me = await db(tester, () => d.ensureMe('Roger'));
-    final anna = await db(
+    final me = await db(tester, () => d.ensureMe('Person A'));
+    final personB = await db(
       tester,
-      () => d.setPartner(personId: 'anna-id', name: 'Anna'),
+      () => d.setPartner(personId: 'personB-id', name: 'Person B'),
     );
-    return (d, me.syncId, anna.syncId);
+    return (d, me.syncId, personB.syncId);
   }
 
   Future<void> leave(WidgetTester tester) async {
@@ -128,13 +128,13 @@ void main() {
       app(SharedScreen(db: d, store: MemoryPartnerStore())),
     );
     await settle(tester);
-    expect(find.text('Anna owes you ${formatCents(1800)}'), findsOneWidget);
+    expect(find.text('Person B owes you ${formatCents(1800)}'), findsOneWidget);
     expect(find.text('Cinema'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('settleUp')));
     await settle(tester);
     expect(
-      find.text('Record that Anna paid you ${formatCents(1800)}?'),
+      find.text('Record that Person B paid you ${formatCents(1800)}?'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('confirmSettle')));

@@ -49,21 +49,21 @@ void main() {
   testWidgets('pair in person, send an update and import the answer', (
     tester,
   ) async {
-    final roger = AppDatabase(NativeDatabase.memory());
-    final anna = AppDatabase(NativeDatabase.memory());
-    addTearDown(roger.close);
-    addTearDown(anna.close);
-    final rogerStore = MemoryPartnerStore();
-    final annaStore = MemoryPartnerStore();
+    final personA = AppDatabase(NativeDatabase.memory());
+    final personB = AppDatabase(NativeDatabase.memory());
+    addTearDown(personA.close);
+    addTearDown(personB.close);
+    final personAStore = MemoryPartnerStore();
+    final personBStore = MemoryPartnerStore();
     final files = FakeFiles();
 
-    // Anna's phone shows her code.
-    final annaMe = await real(tester, () => anna.ensureMe('Anna'));
-    final (_, annaPub) = await real(tester, annaStore.pendingKeyPair);
-    final annaInvite = PartnerInvite(
-      personId: annaMe.syncId,
-      name: 'Anna',
-      publicKey: annaPub,
+    // Person B's phone shows her code.
+    final personBMe = await real(tester, () => personB.ensureMe('Person B'));
+    final (_, personBPub) = await real(tester, personBStore.pendingKeyPair);
+    final personBInvite = PartnerInvite(
+      personId: personBMe.syncId,
+      name: 'Person B',
+      publicKey: personBPub,
     );
 
     await tester.pumpWidget(
@@ -72,61 +72,61 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: SharedScreen(
-          db: roger,
-          store: rogerStore,
+          db: personA,
+          store: personAStore,
           files: files,
-          readPartnerCode: () async => annaInvite,
+          readPartnerCode: () async => personBInvite,
         ),
       ),
     );
     await settle(tester);
 
-    // Roger pairs: name, his code, a photo of Anna's, compare the codes.
+    // Person A pairs: name, his code, a photo of Person B's, compare the codes.
     await tester.tap(find.byKey(const Key('pairPartner')));
     await settle(tester);
-    await tester.enterText(find.byKey(const Key('myName')), 'Roger');
+    await tester.enterText(find.byKey(const Key('myName')), 'Person A');
     await tester.tap(find.byKey(const Key('showMyCode')));
     await settle(tester);
     expect(find.byKey(const Key('myPartnerQr')), findsOneWidget);
     await tester.tap(find.byKey(const Key('photographPartner')));
     await settle(tester);
-    final (_, rogerPub) = await real(tester, rogerStore.pendingKeyPair);
-    final code = await real(tester, () => partnerCode(rogerPub, annaPub));
+    final (_, personAPub) = await real(tester, personAStore.pendingKeyPair);
+    final code = await real(tester, () => partnerCode(personAPub, personBPub));
     expect(
       find.textContaining('${code.substring(0, 3)} ${code.substring(3)}'),
       findsOneWidget,
     );
-    // His own code is still there for Anna to photograph.
+    // His own code is still there for Person B to photograph.
     expect(find.byKey(const Key('myPartnerQr')), findsOneWidget);
     await tester.tap(find.byKey(const Key('codesMatch')));
     await settle(tester, 5);
-    expect(rogerStore.link!.partnerId, annaMe.syncId);
-    expect(find.text('Paired with Anna'), findsOneWidget);
+    expect(personAStore.link!.partnerId, personBMe.syncId);
+    expect(find.text('Paired with Person B'), findsOneWidget);
 
-    // Anna finishes on her phone with Roger's code.
-    final rogerMe = await roger.me();
+    // Person B finishes on her phone with Person A's code.
+    final personAMe = await personA.me();
     await real(
       tester,
       () => completePartnerPairing(
-        db: anna,
-        store: annaStore,
+        db: personB,
+        store: personBStore,
         partner: PartnerInvite(
-          personId: rogerMe!.syncId,
-          name: 'Roger',
-          publicKey: rogerPub,
+          personId: personAMe!.syncId,
+          name: 'Person A',
+          publicKey: personAPub,
         ),
-        myName: 'Anna',
+        myName: 'Person B',
       ),
     );
 
-    // Roger adds a shared dinner and sends an update.
-    // Roger's database is in use by the screen on the test's fake clock,
+    // Person A adds a shared dinner and sends an update.
+    // Person A's database is in use by the screen on the test's fake clock,
     // so this write runs there too, and the clock is moved until it ends.
-    final adding = roger.addShared(
+    final adding = personA.addShared(
       title: 'Dinner',
       totalCents: 6000,
       date: DateTime(2027, 1, 9),
-      paidBy: rogerMe!.syncId,
+      paidBy: personAMe!.syncId,
       payerShareBp: 5000,
     );
     await settle(tester);
@@ -136,30 +136,30 @@ void main() {
     expect(files.sent, isNotNull);
     await real(
       tester,
-      () => importUpdateFile(anna, annaStore.link!, files.sent!),
+      () => importUpdateFile(personB, personBStore.link!, files.sent!),
     );
     expect(
       (await real(
         tester,
-        () => anna.select(anna.sharedExpenses).get(),
+        () => personB.select(personB.sharedExpenses).get(),
       )).single.title,
       'Dinner',
     );
 
-    // Anna adds a coffee and answers; Roger imports it.
+    // Person B adds a coffee and answers; Person A imports it.
     await real(
       tester,
-      () => anna.addShared(
+      () => personB.addShared(
         title: 'Coffee',
         totalCents: 400,
         date: DateTime(2027, 1, 10),
-        paidBy: annaMe.syncId,
+        paidBy: personBMe.syncId,
         payerShareBp: 5000,
       ),
     );
     files.toImport = await real(
       tester,
-      () => buildUpdateFile(anna, annaStore.link!),
+      () => buildUpdateFile(personB, personBStore.link!),
     );
     await tester.tap(find.byKey(const Key('importUpdate')));
     await settle(tester, 5);

@@ -168,7 +168,7 @@ class RecurringRules extends Table with SyncColumns {
 //       your partner's phone, so "who paid" can be stored as that id.
 //       [isMe] is true for you. Synced between your own devices only;
 //       your partner's app keeps its own two rows.
-// RESULT: "paid by Roger" means the same person on every device.
+// RESULT: "paid by Person A" means the same person on every device.
 @DataClassName('Person')
 class People extends Table with SyncColumns {
   IntColumn get id => integer().autoIncrement()();

@@ -19,12 +19,12 @@ void main() {
       final (_, pub) = await newPartnerKeyPair();
       final invite = PartnerInvite(
         personId: 'p1',
-        name: 'Anna',
+        name: 'Person B',
         publicKey: pub,
       );
       final back = PartnerInvite.tryParse(invite.encode())!;
       expect(back.personId, 'p1');
-      expect(back.name, 'Anna');
+      expect(back.name, 'Person B');
       expect(back.publicKey, pub);
 
       expect(PartnerInvite.tryParse('hello'), isNull);
@@ -55,70 +55,70 @@ void main() {
   });
 
   group('update file', () {
-    late AppDatabase roger, anna;
-    late PartnerLink rogerLink, annaLink;
-    late String rogerId;
+    late AppDatabase personA, personB;
+    late PartnerLink personALink, personBLink;
+    late String personAId;
 
     setUp(() async {
-      roger = AppDatabase(NativeDatabase.memory());
-      anna = AppDatabase(NativeDatabase.memory());
-      rogerId = (await roger.ensureMe('Roger')).syncId;
-      final annaId = (await anna.ensureMe('Anna')).syncId;
-      await roger.setPartner(personId: annaId, name: 'Anna');
-      await anna.setPartner(personId: rogerId, name: 'Roger');
+      personA = AppDatabase(NativeDatabase.memory());
+      personB = AppDatabase(NativeDatabase.memory());
+      personAId = (await personA.ensureMe('Person A')).syncId;
+      final personBId = (await personB.ensureMe('Person B')).syncId;
+      await personA.setPartner(personId: personBId, name: 'Person B');
+      await personB.setPartner(personId: personAId, name: 'Person A');
       final (rPriv, rPub) = await newPartnerKeyPair();
       final (aPriv, aPub) = await newPartnerKeyPair();
-      rogerLink = PartnerLink(
+      personALink = PartnerLink(
         privateKey: rPriv,
         publicKey: rPub,
-        partnerId: annaId,
+        partnerId: personBId,
         partnerKey: aPub,
       );
-      annaLink = PartnerLink(
+      personBLink = PartnerLink(
         privateKey: aPriv,
         publicKey: aPub,
-        partnerId: rogerId,
+        partnerId: personAId,
         partnerKey: rPub,
       );
-      await roger.addShared(
+      await personA.addShared(
         title: 'Dinner',
         totalCents: 6000,
         date: DateTime(2027, 1, 9),
-        paidBy: rogerId,
+        paidBy: personAId,
         payerShareBp: 5000,
       );
     });
 
     tearDown(() async {
-      await roger.close();
-      await anna.close();
+      await personA.close();
+      await personB.close();
     });
 
     test('both phones derive the same key', () async {
       expect(
-        await (await rogerLink.fileKey()).extractBytes(),
-        await (await annaLink.fileKey()).extractBytes(),
+        await (await personALink.fileKey()).extractBytes(),
+        await (await personBLink.fileKey()).extractBytes(),
       );
     });
 
     test('only the partner can read it, and it merges', () async {
-      final file = await buildUpdateFile(roger, rogerLink);
+      final file = await buildUpdateFile(personA, personALink);
       // The file must not contain the title in clear text.
       expect(String.fromCharCodes(file).contains('Dinner'), isFalse);
 
-      final result = await importUpdateFile(anna, annaLink, file);
+      final result = await importUpdateFile(personB, personBLink, file);
       expect(result.applied, 1);
-      final rows = await anna.select(anna.sharedExpenses).get();
+      final rows = await personB.select(personB.sharedExpenses).get();
       expect(rows.single.title, 'Dinner');
       // Importing the same file again changes nothing.
-      expect((await importUpdateFile(anna, annaLink, file)).applied, 0);
+      expect((await importUpdateFile(personB, personBLink, file)).applied, 0);
     });
 
     test('a changed byte is detected', () async {
-      final file = await buildUpdateFile(roger, rogerLink);
+      final file = await buildUpdateFile(personA, personALink);
       final tampered = Uint8List.fromList(file)..[file.length - 20] ^= 1;
       await expectLater(
-        importUpdateFile(anna, annaLink, tampered),
+        importUpdateFile(personB, personBLink, tampered),
         throwsA(
           isA<UpdateFileError>().having(
             (e) => e.problem,
@@ -127,7 +127,7 @@ void main() {
           ),
         ),
       );
-      expect(await anna.select(anna.sharedExpenses).get(), isEmpty);
+      expect(await personB.select(personB.sharedExpenses).get(), isEmpty);
     });
 
     test('a file made for someone else is unreadable', () async {
@@ -135,12 +135,12 @@ void main() {
       final stranger = PartnerLink(
         privateKey: priv,
         publicKey: pub,
-        partnerId: annaLink.partnerId,
-        partnerKey: annaLink.publicKey,
+        partnerId: personBLink.partnerId,
+        partnerKey: personBLink.publicKey,
       );
-      final file = await buildUpdateFile(roger, stranger);
+      final file = await buildUpdateFile(personA, stranger);
       await expectLater(
-        importUpdateFile(anna, annaLink, file),
+        importUpdateFile(personB, personBLink, file),
         throwsA(isA<UpdateFileError>()),
       );
     });
@@ -156,11 +156,11 @@ void main() {
 
     test('not one of our files, or too big', () async {
       await expectLater(
-        importUpdateFile(anna, annaLink, Uint8List.fromList([1, 2, 3])),
+        importUpdateFile(personB, personBLink, Uint8List.fromList([1, 2, 3])),
         throwsA(isA<UpdateFileError>()),
       );
       await expectLater(
-        importUpdateFile(anna, annaLink, Uint8List(maxUpdateBytes + 1)),
+        importUpdateFile(personB, personBLink, Uint8List(maxUpdateBytes + 1)),
         throwsA(
           isA<UpdateFileError>().having(
             (e) => e.problem,
@@ -171,10 +171,10 @@ void main() {
       );
     });
 
-    test("Anna's own file can't be imported back on her phone", () async {
-      final file = await buildUpdateFile(anna, annaLink);
+    test("Person B's own file can't be imported back on her phone", () async {
+      final file = await buildUpdateFile(personB, personBLink);
       await expectLater(
-        importUpdateFile(anna, annaLink, file),
+        importUpdateFile(personB, personBLink, file),
         throwsA(isA<UpdateFileError>()),
       );
     });
