@@ -823,7 +823,7 @@
   "updateDownloading": "Downloading and checking the update…",
   "updateHandingOver": "Handing the update to Android…",
   "updateConfirmOnAndroid": "Android will now ask you to confirm the update. Budget closes while it installs: open it again when Android says it's done. Your data stays.",
-  "updateInstalling": "Installing the update… Budget closes by itself when Android replaces it. Open it again afterwards.",
+  "updateInstalling": "Installing the update… Budget may close or restart by itself while Android replaces it.",
   "updateAllowInstall": "First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.",
   "updateInstallFailed": "The update couldn't be downloaded or didn't pass the check. You can download it in the browser instead."
 }

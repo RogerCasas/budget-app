@@ -600,7 +600,10 @@ Future<void> installUpdate(
                           children: [
                             Text(l.updateInstalling),
                             const SizedBox(height: 16),
-                            LinearProgressIndicator(value: v > 0 ? v : null),
+                            // A spinning circle, not a bar: Android reports
+                            // progress rarely, so a bar looked stuck
+                            // (Roger, 0.9.5).
+                            const Center(child: CircularProgressIndicator()),
                           ],
                         ),
                 )
