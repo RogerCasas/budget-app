@@ -1161,6 +1161,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get updateHide => 'Hide';
+
+  @override
+  String get updateCancelled =>
+      'Update cancelled. You can try again whenever you like.';
+
+  @override
+  String get updateBlocked =>
+      'Android didn\'t allow the update. A protection setting such as Samsung\'s Auto Blocker may be on: switch it off for a moment and tap Update again, or download it in the browser.';
+
+  @override
+  String get updateNoSpace =>
+      'Not enough free space on the phone for the update. Free some space and tap Update again.';
+
+  @override
+  String get updateFailedAndroid =>
+      'Android couldn\'t install the update. Tap Update again, or download it in the browser.';
+
+  @override
   String get openedFileNotPaired =>
       'This is an update file from a partner, but this phone isn\'t paired with anyone yet. Pair in the Shared tab first.';
 }

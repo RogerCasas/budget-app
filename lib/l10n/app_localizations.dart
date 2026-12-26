@@ -2004,6 +2004,36 @@ abstract class AppLocalizations {
   /// **'Open a file from {name}'**
   String importFile(String name);
 
+  /// No description provided for @updateHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get updateHide;
+
+  /// No description provided for @updateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Update cancelled. You can try again whenever you like.'**
+  String get updateCancelled;
+
+  /// No description provided for @updateBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t allow the update. A protection setting such as Samsung\'s Auto Blocker may be on: switch it off for a moment and tap Update again, or download it in the browser.'**
+  String get updateBlocked;
+
+  /// No description provided for @updateNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on the phone for the update. Free some space and tap Update again.'**
+  String get updateNoSpace;
+
+  /// No description provided for @updateFailedAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android couldn\'t install the update. Tap Update again, or download it in the browser.'**
+  String get updateFailedAndroid;
+
   /// No description provided for @openedFileNotPaired.
   ///
   /// In en, this message translates to:

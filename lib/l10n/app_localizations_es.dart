@@ -1168,6 +1168,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get updateHide => 'Ocultar';
+
+  @override
+  String get updateCancelled =>
+      'Actualización cancelada. Puedes volver a intentarlo cuando quieras.';
+
+  @override
+  String get updateBlocked =>
+      'Android no ha permitido la actualización. Puede que tengas activada una protección como el Bloqueador automático de Samsung: desactívala un momento y vuelve a tocar Actualizar, o descárgala en el navegador.';
+
+  @override
+  String get updateNoSpace =>
+      'No hay espacio libre suficiente en el móvil para la actualización. Libera espacio y vuelve a tocar Actualizar.';
+
+  @override
+  String get updateFailedAndroid =>
+      'Android no ha podido instalar la actualización. Vuelve a tocar Actualizar, o descárgala en el navegador.';
+
+  @override
   String get openedFileNotPaired =>
       'Es un archivo de actualización de una pareja, pero este móvil aún no está emparejado con nadie. Empareja primero en la pestaña Compartido.';
 }

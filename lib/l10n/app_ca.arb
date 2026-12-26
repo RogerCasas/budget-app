@@ -317,5 +317,10 @@
   "exchangeExplain": "Les despeses compartides es queden en aquest mòbil fins que les intercanviïs amb {name}. Si sou junts a la mateixa wifi, intercanvieu en persona; si no, envia un fitxer amb qualsevol app.",
   "sendAsFile": "Envia com a fitxer",
   "importFile": "Obre un fitxer de {name}",
+  "updateHide": "Amaga",
+  "updateCancelled": "Actualització cancel·lada. Pots tornar-ho a provar quan vulguis.",
+  "updateBlocked": "Android no ha permès l'actualització. Potser tens activada una protecció com el Bloquejador automàtic de Samsung: desactiva-la un moment i torna a tocar Actualitza, o baixa-la al navegador.",
+  "updateNoSpace": "No hi ha prou espai lliure al mòbil per a l'actualització. Allibera espai i torna a tocar Actualitza.",
+  "updateFailedAndroid": "Android no ha pogut instal·lar l'actualització. Torna a tocar Actualitza, o baixa-la al navegador.",
   "openedFileNotPaired": "És un fitxer d'actualització d'una parella, però aquest mòbil encara no està emparellat amb ningú. Emparella primer a la pestanya Compartit."
 }
