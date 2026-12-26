@@ -293,14 +293,45 @@ class _SharedScreenState extends State<SharedScreen> {
                   ? null
                   : () => _settleUp(context, balance, me, partner),
             ),
+            // GOAL: make clear how a shared expense reaches the partner
+            //       (Roger, 26 Dec 2026: he added one and found no way to
+            //       get it onto her phone).
+            // HOW:  one card that says it in a sentence, with the two ways
+            //       side by side: together on the same Wi-Fi, or a file
+            //       sent with any app; and the way to read her file.
+            // RESULT: nobody has to find the small icons in the bar.
             if (_link != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: OutlinedButton.icon(
-                  key: const Key('meetPartner'),
-                  onPressed: () => _meet(partner),
-                  icon: const Icon(Icons.wifi_tethering),
-                  label: Text(l.meetTitle),
+              Card(
+                key: const Key('exchangeCard'),
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.exchangeExplain(partner.name)),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        key: const Key('meetPartner'),
+                        onPressed: () => _meet(partner),
+                        icon: const Icon(Icons.wifi_tethering),
+                        label: Text(l.meetTitle),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        key: const Key('sendUpdateButton'),
+                        onPressed: _send,
+                        icon: const Icon(Icons.send_outlined),
+                        label: Text(l.sendAsFile),
+                      ),
+                      TextButton.icon(
+                        key: const Key('importUpdateButton'),
+                        onPressed: _import,
+                        icon: const Icon(Icons.file_download_outlined),
+                        label: Text(l.importFile(partner.name)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             if (_link == null)

@@ -131,7 +131,11 @@ void main() {
     );
     await settle(tester);
     await adding;
-    await tester.tap(find.byKey(const Key('sendUpdate')));
+    // The card in the tab says how to share, with buttons (feedback of
+    // 26 Dec 2026); the icons in the bar still work too.
+    expect(find.byKey(const Key('exchangeCard')), findsOneWidget);
+    expect(find.textContaining('stay on this phone until'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sendUpdateButton')));
     await settle(tester);
     expect(files.sent, isNotNull);
     await real(
@@ -161,7 +165,7 @@ void main() {
       tester,
       () => buildUpdateFile(personB, personBStore.link!),
     );
-    await tester.tap(find.byKey(const Key('importUpdate')));
+    await tester.tap(find.byKey(const Key('importUpdateButton')));
     await settle(tester, 5);
     expect(find.text('Update imported (1 changes)'), findsOneWidget);
     expect(find.text('Coffee'), findsOneWidget);

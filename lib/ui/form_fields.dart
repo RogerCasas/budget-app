@@ -100,10 +100,14 @@ class CategoryPicker extends StatelessWidget {
       stream: db.watchCategories(kind),
       builder: (context, snap) {
         // A to Z by the name shown in the chosen language.
-        final cats = sortedByName(
-          snap.data ?? const <Category>[],
-          AppLocalizations.of(context),
-        );
+        // "Shared" is where your part of your partner's expenses goes by
+        // itself. Picking it by hand doesn't share anything (that is the
+        // "Shared with …" switch), so it is only shown when already chosen
+        // (Roger, 26 Dec 2026: he picked it to share an expense).
+        final cats = sortedByName([
+          for (final c in snap.data ?? const <Category>[])
+            if (c.syncId != sharedCategorySyncId || c.id == selectedId) c,
+        ], AppLocalizations.of(context));
         return Wrap(
           spacing: 8,
           runSpacing: 8,

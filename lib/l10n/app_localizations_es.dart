@@ -1148,4 +1148,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get updateInstallFailed =>
       'No se ha podido descargar la actualización o no ha pasado la comprobación. Puedes descargarla en el navegador.';
+
+  @override
+  String sharedSavedHint(String name) {
+    return 'Guardado. $name lo verá cuando intercambiéis actualizaciones (pestaña Compartido).';
+  }
+
+  @override
+  String exchangeExplain(String name) {
+    return 'Los gastos compartidos se quedan en este móvil hasta que los intercambies con $name. Si estáis juntos en la misma wifi, intercambiad en persona; si no, envía un archivo con cualquier app.';
+  }
+
+  @override
+  String get sendAsFile => 'Enviar como archivo';
+
+  @override
+  String importFile(String name) {
+    return 'Abrir un archivo de $name';
+  }
 }
