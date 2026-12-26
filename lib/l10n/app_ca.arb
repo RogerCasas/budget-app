@@ -329,5 +329,7 @@
   "updateNotifConfirm": "Confirma l'actualització a la pantalla",
   "updateNotifInstalling": "Instal·lant… desapareixerà quan acabi",
   "updateNotifFailed": "Budget no s'ha actualitzat",
-  "updateNotifSeeWhy": "Obre Budget per veure per què."
+  "updateNotifSeeWhy": "Obre Budget per veure per què.",
+  "meetSearching": "Buscant el mòbil de {name}… Obre també «Intercanvia en persona» en aquell, a la mateixa wifi. Triga uns segons.",
+  "meetOrQr": "No us trobeu (una altra xarxa, un punt d'accés)? Feu servir un codi QR:"
 }

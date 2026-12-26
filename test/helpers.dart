@@ -79,7 +79,14 @@ class MemoryPartnerStore extends PartnerStore {
   Future<void> clear() async {
     link = null;
     pending = null;
+    address = null;
   }
+
+  String? address;
+  @override
+  Future<String?> lastAddress() async => address;
+  @override
+  Future<void> rememberAddress(String a) async => address = a;
 
   @override
   Future<(List<int>, List<int>)> pendingKeyPair() async =>

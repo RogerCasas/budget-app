@@ -184,6 +184,22 @@ class MainActivity : FlutterFragmentActivity() {
         installResult = { status ->
             mainThread.post { installerChannel?.invokeMethod("installResult", status) }
         }
+        // Finding the partner's phone on the Wi-Fi (LocalDiscovery.kt).
+        val nsdChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/nsd")
+        val finder = LocalDiscovery(this, nsdChannel)
+        discovery = finder
+        nsdChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "advertise" -> finder.advertise(
+                    call.argument<String>("name") ?: "",
+                    call.argument<Int>("port") ?: 0,
+                )
+                "discover" -> finder.discover(call.argument<String>("name") ?: "")
+                "stop" -> finder.stop()
+                else -> { result.notImplemented(); return@setMethodCallHandler }
+            }
+            result.success(null)
+        }
         channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "notify" -> {
@@ -248,9 +264,13 @@ class MainActivity : FlutterFragmentActivity() {
 
     private var installerChannel: MethodChannel? = null
 
+    private var discovery: LocalDiscovery? = null
+
     override fun onDestroy() {
-        // Don't keep a closed screen alive through the static callback.
+        // Don't keep a closed screen alive through the static callback,
+        // and stop announcing and searching on the Wi-Fi.
         installResult = null
+        discovery?.stop()
         super.onDestroy()
     }
 

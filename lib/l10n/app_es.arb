@@ -329,5 +329,7 @@
   "updateNotifConfirm": "Confirma la actualización en la pantalla",
   "updateNotifInstalling": "Instalando… desaparecerá al terminar",
   "updateNotifFailed": "Budget no se ha actualizado",
-  "updateNotifSeeWhy": "Abre Budget para ver por qué."
+  "updateNotifSeeWhy": "Abre Budget para ver por qué.",
+  "meetSearching": "Buscando el móvil de {name}… Abre también «Intercambiar en persona» en él, en la misma wifi. Tarda unos segundos.",
+  "meetOrQr": "¿No os encontráis (otra red, un punto de acceso)? Usad un código QR:"
 }

@@ -870,5 +870,14 @@
         "type": "String"
       }
     }
+  },
+  "meetSearching": "Looking for {name}'s phone… Open \"Exchange in person\" on it too, on the same Wi-Fi. This takes a few seconds.",
+  "meetOrQr": "Not finding each other (another network, a hotspot)? Use a QR code:",
+  "@meetSearching": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

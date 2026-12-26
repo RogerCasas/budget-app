@@ -1212,4 +1212,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateNotifSeeWhy => 'Abre Budget para ver por qué.';
+
+  @override
+  String meetSearching(String name) {
+    return 'Buscando el móvil de $name… Abre también «Intercambiar en persona» en él, en la misma wifi. Tarda unos segundos.';
+  }
+
+  @override
+  String get meetOrQr =>
+      '¿No os encontráis (otra red, un punto de acceso)? Usad un código QR:';
 }

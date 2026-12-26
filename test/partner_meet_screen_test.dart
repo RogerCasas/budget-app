@@ -59,6 +59,7 @@ void main() {
       partnerName: 'Person C',
       addresses: addresses,
       readMeetCode: read,
+      findAutomatically: false,
     ),
   );
 

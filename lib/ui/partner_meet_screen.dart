@@ -2,6 +2,9 @@
 // transport B). One phone shows a QR code and waits; the other
 // photographs it and connects. See lib/sync/partner_meet.dart.
 
+import 'dart:async';
+import 'dart:io' show SocketException;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -10,6 +13,7 @@ import '../data/shared_expenses.dart';
 import '../l10n/app_localizations.dart';
 import '../services/qr_reader.dart';
 import '../sync/partner.dart';
+import '../sync/partner_finder.dart';
 import '../sync/partner_meet.dart';
 import '../sync/sync_setup.dart' show homeAddresses;
 import 'form_fields.dart';
@@ -23,6 +27,9 @@ class PartnerMeetScreen extends StatefulWidget {
     this.addresses,
     this.readMeetCode,
     this.allowLoopback = false,
+    this.findAutomatically = true,
+    this.store,
+    this.discovery,
   });
 
   final AppDatabase db;
@@ -38,6 +45,16 @@ class PartnerMeetScreen extends StatefulWidget {
   /// Tests only: connect over this machine's own address.
   final bool allowLoopback;
 
+  /// Look for the partner by itself (remembered address, then the Wi-Fi)
+  /// as soon as the screen opens; tests of the QR steps switch it off.
+  final bool findAutomatically;
+
+  /// Where the partner's last address is kept; null means secure storage.
+  final PartnerStore? store;
+
+  /// The Wi-Fi's service discovery; null means Android's.
+  final LocalDiscovery? discovery;
+
   @override
   State<PartnerMeetScreen> createState() => _PartnerMeetScreenState();
 }
@@ -47,14 +64,74 @@ enum _Stage { choose, hosting, connecting, done }
 class _PartnerMeetScreenState extends State<PartnerMeetScreen> {
   _Stage _stage = _Stage.choose;
   MeetHost? _host;
+  PartnerFinder? _finder;
+  late final PartnerStore _store = widget.store ?? PartnerStore();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.findAutomatically) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _find());
+    }
+  }
+
+  // GOAL: no QR code when the phones have met before or share a Wi-Fi
+  //       (Roger, 26 Dec 2026).
+  // HOW:  start the finder at once (lib/sync/partner_finder.dart); the QR
+  //       buttons stay below as the fallback, and the QR code uses the
+  //       finder's own waiting port. Whichever way succeeds ends it.
+  // RESULT: open the screen on both phones and wait a few seconds.
+  Future<void> _find() async {
+    final finder = PartnerFinder(
+      db: widget.db,
+      link: widget.link,
+      store: _store,
+      discovery: widget.discovery,
+      allowLoopback: widget.allowLoopback,
+    );
+    _finder = finder;
+    try {
+      await finder.start();
+    } on SocketException {
+      return; // no network at all: the QR buttons say what to do
+    }
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    String text;
+    var ok = false;
+    try {
+      final received = await finder.result;
+      text = '${l.meetDone(widget.partnerName)} ${l.meetReceived(received)}';
+      ok = true;
+    } on MeetError catch (e) {
+      text = _problemText(l, e.problem);
+    }
+    if (!mounted) return;
+    setState(() {
+      _finder = null;
+      _stage = ok ? _Stage.done : _Stage.choose;
+      _message = text;
+    });
+  }
+
+  String _problemText(AppLocalizations l, MeetProblem p) => switch (p) {
+    MeetProblem.unreachable => l.meetUnreachable,
+    MeetProblem.wrongPartner => l.meetWrongPhone,
+    MeetProblem.unreadable => l.updateUnreadable,
+    MeetProblem.newerVersion => l.updateNewer,
+    MeetProblem.invalidContents => l.updateInvalid,
+    MeetProblem.interrupted => l.meetInterrupted,
+  };
   String? _qr;
   String? _address;
   String? _message;
 
   @override
   void dispose() {
-    // Leaving the screen closes the door: nobody can connect any more.
+    // Leaving the screen closes the door: nobody can connect any more,
+    // and the phone stops announcing itself on the Wi-Fi.
     _host?.stop();
+    _finder?.stop();
     super.dispose();
   }
 
@@ -72,11 +149,14 @@ class _PartnerMeetScreenState extends State<PartnerMeetScreen> {
       return;
     }
     final me = await widget.db.me();
-    final host = await MeetHost.start(
-      db: widget.db,
-      link: widget.link,
-      allowLoopback: widget.allowLoopback,
-    );
+    // The finder already waits on a port: show that one in the code.
+    final host =
+        _finder?.host ??
+        await MeetHost.start(
+          db: widget.db,
+          link: widget.link,
+          allowLoopback: widget.allowLoopback,
+        );
     if (!mounted || me == null) {
       await host.stop();
       return;
@@ -93,6 +173,8 @@ class _PartnerMeetScreenState extends State<PartnerMeetScreen> {
       ).encode();
     });
     final received = await host.done;
+    final address = host.partnerAddress;
+    if (address != null) await _store.rememberAddress(address);
     if (!mounted) return;
     setState(() {
       _stage = _Stage.done;
@@ -131,17 +213,12 @@ class _PartnerMeetScreenState extends State<PartnerMeetScreen> {
         invite: result,
         allowLoopback: widget.allowLoopback,
       );
+      await _store.rememberAddress(result.address);
+      unawaited(_finder?.stop());
       text = '${l.meetDone(widget.partnerName)} ${l.meetReceived(received)}';
       ok = true;
     } on MeetError catch (e) {
-      text = switch (e.problem) {
-        MeetProblem.unreachable => l.meetUnreachable,
-        MeetProblem.wrongPartner => l.meetWrongPhone,
-        MeetProblem.unreadable => l.updateUnreadable,
-        MeetProblem.newerVersion => l.updateNewer,
-        MeetProblem.invalidContents => l.updateInvalid,
-        MeetProblem.interrupted => l.meetInterrupted,
-      };
+      text = _problemText(l, e.problem);
     }
     if (!mounted) return;
     setState(() {
@@ -160,9 +237,22 @@ class _PartnerMeetScreenState extends State<PartnerMeetScreen> {
       body: ListView(
         padding: formPadding(context),
         children: [
+          if (_stage == _Stage.choose && _finder != null) ...[
+            Text(
+              l.meetSearching(widget.partnerName),
+              key: const Key('meetSearching'),
+            ),
+            const SizedBox(height: 16),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 32),
+            Text(l.meetOrQr),
+            const SizedBox(height: 16),
+          ],
           if (_stage == _Stage.choose) ...[
-            Text(l.meetIntro),
-            const SizedBox(height: 24),
+            if (_finder == null) ...[
+              Text(l.meetIntro),
+              const SizedBox(height: 24),
+            ],
             FilledButton.icon(
               key: const Key('meetShowCode'),
               onPressed: _showCode,

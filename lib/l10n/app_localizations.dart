@@ -2081,6 +2081,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Budget to see why.'**
   String get updateNotifSeeWhy;
+
+  /// No description provided for @meetSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for {name}\'s phone… Open \"Exchange in person\" on it too, on the same Wi-Fi. This takes a few seconds.'**
+  String meetSearching(String name);
+
+  /// No description provided for @meetOrQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finding each other (another network, a hotspot)? Use a QR code:'**
+  String get meetOrQr;
 }
 
 class _AppLocalizationsDelegate

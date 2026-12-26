@@ -1,6 +1,6 @@
 # Shared expenses (step 7): design
 
-Status: **built**. Data, screens, pairing and transport A in 0.8.0; transport B in 0.9.0.
+Status: **built**. Data, screens, pairing and transport A in 0.8.0; transport B in 0.9.0; transport B without a QR code in 0.9.6.
 
 ## What it does
 
@@ -133,6 +133,16 @@ always computed from the list, never stored, so it can't drift.
 - The waiting phone listens only while that screen is open, accepts
   only private addresses and one visitor at a time, and stops after the
   first exchange that succeeds.
+- **Without a QR code (0.9.6, `lib/sync/partner_finder.dart`).** Open
+  the screen on both phones. The phones find each other by themselves:
+  one waits on a fixed port (47823) and announces itself on the Wi-Fi
+  (mDNS, Android's `NsdManager`) under a name made from the pairing key;
+  the other looks for that name and also tries the partner's address
+  from the last exchange. Which phone waits is decided by comparing the
+  two public keys, so both agree without talking. The QR code stays as
+  the fallback (hotspot, another network, a router that blocks mDNS).
+  Pairing says *who* the other phone is; this, like the QR code, only
+  says *where* it is now.
 - Guest Wi-Fi networks often stop devices from seeing each other; the
   hotspot always works.
 
