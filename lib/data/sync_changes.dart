@@ -177,8 +177,23 @@ extension SyncChanges on AppDatabase {
           return idOf(row);
         }
 
-        Future<int> categoryIdOf(Object? s) =>
-            localId(categories, s, (Category c) => c.id, (t) => t.syncId);
+        // Measured in T4: a first sync of 22,000 entries looked up the same
+        // dozen categories 22,000 times. Remember each answer instead. The
+        // cache only lives during this transaction, after categories were
+        // written, so it can't go stale.
+        final categoryIds = <String, int>{};
+        Future<int> categoryIdOf(Object? s) async {
+          final known = s is String ? categoryIds[s] : null;
+          if (known != null) return known;
+          final id = await localId(
+            categories,
+            s,
+            (Category c) => c.id,
+            (t) => t.syncId,
+          );
+          categoryIds[s! as String] = id;
+          return id;
+        }
 
         for (final c in byTable['categories']!) {
           final local = await _bySyncId(categories, c, (t) => t.syncId);
