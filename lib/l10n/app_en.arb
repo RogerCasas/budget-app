@@ -825,5 +825,30 @@
   "updateConfirmOnAndroid": "Android will now ask you to confirm the update. Budget closes while it installs: open it again when Android says it's done. Your data stays.",
   "updateInstalling": "Installing the update… Budget may close or restart by itself while Android replaces it.",
   "updateAllowInstall": "First allow Budget to install updates: switch on \"Allow from this source\" on the page that just opened, come back, and tap Update again.",
-  "updateInstallFailed": "The update couldn't be downloaded or didn't pass the check. You can download it in the browser instead."
+  "updateInstallFailed": "The update couldn't be downloaded or didn't pass the check. You can download it in the browser instead.",
+  "sharedSavedHint": "Saved. {name} sees it after you exchange updates (Shared tab).",
+  "@sharedSavedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeExplain": "Shared expenses stay on this phone until you exchange them with {name}. Together on the same Wi-Fi, exchange in person; otherwise send a file with any app.",
+  "@exchangeExplain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAsFile": "Send as a file",
+  "importFile": "Open a file from {name}",
+  "@importFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

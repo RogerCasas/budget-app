@@ -2,6 +2,8 @@
 // "Shared with …" switch in the entry form, the Shared tab with its
 // balance and "Settle up", and the locked "Shared" category.
 
+import 'dart:async';
+
 import 'package:budget_app/data/database.dart';
 import 'package:budget_app/data/shared_expenses.dart';
 import 'package:budget_app/l10n/app_localizations.dart';
@@ -73,10 +75,26 @@ void main() {
     tester,
   ) async {
     final (d, me, _) = await paired(tester);
-    await tester.pumpWidget(app(TransactionForm(db: d)));
+    // The form opens over a screen, as in the app, so the message shown
+    // after saving has somewhere to appear.
+    await tester.pumpWidget(app(const Scaffold()));
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(builder: (_) => TransactionForm(db: d)),
+          ),
+    );
     await settle(tester);
 
     await tester.enterText(find.byType(TextFormField).first, '60');
+    // Feedback of 26 Dec 2026: the "Shared" category isn't offered (the
+    // switch shares), and the switch comes before the categories.
+    expect(find.widgetWithText(ChoiceChip, 'Shared'), findsNothing);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('sharedSwitch'))).dy,
+      lessThan(tester.getTopLeft(find.text('Eating out')).dy),
+    );
     await tester.tap(find.text('Eating out'));
     await settle(tester);
     await tester.scrollUntilVisible(
@@ -99,6 +117,11 @@ void main() {
       await settle(tester);
     }
 
+    // After saving: where the expense goes next.
+    expect(
+      find.textContaining('Person B sees it after you exchange'),
+      findsOneWidget,
+    );
     final rows = await db(tester, () => d.select(d.sharedExpenses).get());
     expect(rows.single.totalCents, 6000);
     expect(rows.single.payerShareBp, 5000);

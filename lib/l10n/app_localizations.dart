@@ -1979,6 +1979,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update couldn\'t be downloaded or didn\'t pass the check. You can download it in the browser instead.'**
   String get updateInstallFailed;
+
+  /// No description provided for @sharedSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. {name} sees it after you exchange updates (Shared tab).'**
+  String sharedSavedHint(String name);
+
+  /// No description provided for @exchangeExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared expenses stay on this phone until you exchange them with {name}. Together on the same Wi-Fi, exchange in person; otherwise send a file with any app.'**
+  String exchangeExplain(String name);
+
+  /// No description provided for @sendAsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as a file'**
+  String get sendAsFile;
+
+  /// No description provided for @importFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a file from {name}'**
+  String importFile(String name);
 }
 
 class _AppLocalizationsDelegate

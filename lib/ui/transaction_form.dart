@@ -253,7 +253,15 @@ class _TransactionFormState extends State<TransactionForm> {
       );
     }
     if (category != null) await _budgetAlert(category.id, _date);
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    // A new shared expense stays on this phone until the two of you
+    // exchange updates: say so, and where.
+    if (se == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.sharedSavedHint(_partner!.name))),
+      );
+    }
+    Navigator.of(context).pop();
   }
 
   // GOAL: warn right after saving if this category is near or over budget.
@@ -491,6 +499,9 @@ class _TransactionFormState extends State<TransactionForm> {
             if (!_shared) const SizedBox(height: 16),
             AmountField(controller: _amount, autofocus: !_isEdit),
             const SizedBox(height: 16),
+            // The "Shared with …" switch comes before the category, so it
+            // is seen before choosing one.
+            ..._sharedPart(l),
             if (!_isSettlement) ...[
               Text(l.category, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
@@ -502,7 +513,6 @@ class _TransactionFormState extends State<TransactionForm> {
               ),
               const SizedBox(height: 16),
             ],
-            ..._sharedPart(l),
             const SizedBox(height: 16),
             DateField(
               key: const Key('dateField'),

@@ -1147,4 +1147,22 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get updateInstallFailed =>
       'No s\'ha pogut baixar l\'actualització o no ha passat la comprovació. Pots baixar-la al navegador.';
+
+  @override
+  String sharedSavedHint(String name) {
+    return 'Desat. $name ho veurà quan intercanvieu actualitzacions (pestanya Compartit).';
+  }
+
+  @override
+  String exchangeExplain(String name) {
+    return 'Les despeses compartides es queden en aquest mòbil fins que les intercanviïs amb $name. Si sou junts a la mateixa wifi, intercanvieu en persona; si no, envia un fitxer amb qualsevol app.';
+  }
+
+  @override
+  String get sendAsFile => 'Envia com a fitxer';
+
+  @override
+  String importFile(String name) {
+    return 'Obre un fitxer de $name';
+  }
 }
