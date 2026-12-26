@@ -321,5 +321,12 @@
   "updateCancelled": "Actualización cancelada. Puedes volver a intentarlo cuando quieras.",
   "updateBlocked": "Android no ha permitido la actualización. Puede que tengas activada una protección como el Bloqueador automático de Samsung: desactívala un momento y vuelve a tocar Actualizar, o descárgala en el navegador.",
   "updateNoSpace": "No hay espacio libre suficiente en el móvil para la actualización. Libera espacio y vuelve a tocar Actualizar.",
-  "updateFailedAndroid": "Android no ha podido instalar la actualización. Vuelve a tocar Actualizar, o descárgala en el navegador."
+  "updateFailedAndroid": "Android no ha podido instalar la actualización. Vuelve a tocar Actualizar, o descárgala en el navegador.",
+  "updateNotifChannel": "Actualizaciones de la app",
+  "updateNotifTitle": "Actualizando Budget a la {version}",
+  "updateNotifDownloading": "Descargando…",
+  "updateNotifConfirm": "Confirma la actualización en la pantalla",
+  "updateNotifInstalling": "Instalando… desaparecerá al terminar",
+  "updateNotifFailed": "Budget no se ha actualizado",
+  "updateNotifSeeWhy": "Abre Budget para ver por qué."
 }

@@ -1184,4 +1184,27 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get updateFailedAndroid =>
       'Android no ha pogut instal·lar l\'actualització. Torna a tocar Actualitza, o baixa-la al navegador.';
+
+  @override
+  String get updateNotifChannel => 'Actualitzacions de l\'app';
+
+  @override
+  String updateNotifTitle(String version) {
+    return 'Actualitzant Budget a la $version';
+  }
+
+  @override
+  String get updateNotifDownloading => 'Baixant…';
+
+  @override
+  String get updateNotifConfirm => 'Confirma l\'actualització a la pantalla';
+
+  @override
+  String get updateNotifInstalling => 'Instal·lant… desapareixerà quan acabi';
+
+  @override
+  String get updateNotifFailed => 'Budget no s\'ha actualitzat';
+
+  @override
+  String get updateNotifSeeWhy => 'Obre Budget per veure per què.';
 }

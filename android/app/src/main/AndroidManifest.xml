@@ -26,6 +26,11 @@
          you once to allow it ("Install unknown apps"), asks before every
          install, and installs only files signed with this app's key. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Update progress in the phone's notifications (Roger, 26 Dec 2026).
+         Asked for only when you tap Update; if you say no, the update
+         still works and only the notification is missing. The
+         notification holds no money data. See docs/SECURITY.md. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Budget"
         android:allowBackup="false"
@@ -60,6 +65,16 @@
         <receiver
             android:name=".InstallReceiver"
             android:exported="false" />
+        <!-- Removes the update notification once the new version is in
+             place (UpdateNotification.kt). Not exported: only Android
+             sends MY_PACKAGE_REPLACED, and only to this app. -->
+        <receiver
+            android:name=".UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <!-- Removes datatransport's upload backend (CctBackendFactory). With
              no backend registered, ML Kit's statistics have nowhere to go
              and are dropped on the phone. -->

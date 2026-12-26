@@ -78,6 +78,12 @@ class FakePlatform implements InstallerPlatform {
 
   @override
   Stream<double> get installing => const Stream.empty();
+  @override
+  Future<void> askNotifications() async {}
+  @override
+  Future<void> notify(UpdateNote note) async {}
+  @override
+  Future<void> cancelNotification() async {}
 }
 
 void main() {

@@ -855,5 +855,19 @@
   "updateCancelled": "Update cancelled. You can try again whenever you like.",
   "updateBlocked": "Android didn't allow the update. A protection setting such as Samsung's Auto Blocker may be on: switch it off for a moment and tap Update again, or download it in the browser.",
   "updateNoSpace": "Not enough free space on the phone for the update. Free some space and tap Update again.",
-  "updateFailedAndroid": "Android couldn't install the update. Tap Update again, or download it in the browser."
+  "updateFailedAndroid": "Android couldn't install the update. Tap Update again, or download it in the browser.",
+  "updateNotifChannel": "App updates",
+  "updateNotifTitle": "Updating Budget to {version}",
+  "@updateNotifTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotifDownloading": "Downloading…",
+  "updateNotifConfirm": "Confirm the update on screen",
+  "updateNotifInstalling": "Installing… this goes away when it's done",
+  "updateNotifFailed": "Budget wasn't updated",
+  "updateNotifSeeWhy": "Open Budget to see why."
 }

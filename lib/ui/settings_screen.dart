@@ -584,8 +584,54 @@ Future<void> installUpdate(
   // failed); null while waiting.
   final result = ValueNotifier<InstallResult?>(null);
   final inst = installer ?? AppInstaller();
-  final sub = inst.installing.listen((v) => installing.value = v);
-  final resultSub = inst.results.listen((r) => result.value = r);
+  // GOAL: follow the update in the phone's notifications too (Roger, 26
+  //       Dec 2026, like Grayjay), so you can leave Budget meanwhile.
+  // HOW:  ask for the permission now, the moment it's needed (Android 13+
+  //       only, not awaited: the update goes on either way). Then mirror
+  //       each step of the dialog into one quiet notification. Download
+  //       steps are sent at most every 300 ms (Android drops faster ones).
+  //       On success Android stops Budget and the new version removes the
+  //       notification, so its going away means "done".
+  // RESULT: a moving notification from Update until the new version.
+  unawaited(inst.askNotifications());
+  void note({String? text, double? progress, bool error = false}) => unawaited(
+    inst.notify(
+      UpdateNote(
+        channel: l.updateNotifChannel,
+        title: error ? l.updateNotifFailed : l.updateNotifTitle(update.version),
+        text: text,
+        progress: progress,
+        error: error,
+      ),
+    ),
+  );
+  var lastNote = DateTime.fromMillisecondsSinceEpoch(0);
+  void onDownload(double v) {
+    progress.value = v;
+    final now = DateTime.now();
+    if (v < 1 && now.difference(lastNote).inMilliseconds < 300) return;
+    lastNote = now;
+    note(
+      text: v < 1 ? l.updateNotifDownloading : l.updateNotifConfirm,
+      progress: v < 1 ? v : -1,
+    );
+  }
+
+  final sub = inst.installing.listen((v) {
+    if (installing.value == null) {
+      note(text: l.updateNotifInstalling, progress: -1);
+    }
+    installing.value = v;
+  });
+  final resultSub = inst.results.listen((r) {
+    result.value = r;
+    if (r == InstallResult.cancelled) {
+      unawaited(inst.cancelNotification()); // you did it, nothing to say
+    } else {
+      note(text: l.updateNotifSeeWhy, error: true);
+    }
+  });
+  note(text: l.updateNotifDownloading, progress: 0);
   var open = true;
   unawaited(
     showDialog<void>(
@@ -611,7 +657,7 @@ Future<void> installUpdate(
   );
   InstallOutcome? outcome;
   try {
-    outcome = await inst.update(apk, progress: (v) => progress.value = v);
+    outcome = await inst.update(apk, progress: onDownload);
   } on InstallError {
     outcome = null;
   }
@@ -623,8 +669,12 @@ Future<void> installUpdate(
   // RESULT: a message on screen from the tap until Android's own screen.
   if (outcome == InstallOutcome.started) {
     handedOver.value = true;
+    note(text: l.updateNotifConfirm, progress: -1);
     return;
   }
+  // Not started (no permission yet, or download failed): the snackbar
+  // says why, so no notification stays behind.
+  unawaited(inst.cancelNotification());
   if (open) navigator.pop();
   messenger
     ..hideCurrentSnackBar()

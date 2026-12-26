@@ -17,7 +17,13 @@ class InstallReceiver : BroadcastReceiver() {
             // failed: tell the open app, so its dialog can say so instead
             // of waiting forever (Roger, 26 Dec 2026). On success Android
             // has already stopped Budget, so nobody is listening.
-            MainActivity.installResult?.invoke(status)
+            val app = MainActivity.installResult
+            if (app != null) {
+                app.invoke(status) // the app updates the notification
+            } else if (status != PackageInstaller.STATUS_SUCCESS) {
+                // Budget's screen is gone: don't leave "Installing…".
+                UpdateNotification.cancel(context)
+            }
             return
         }
         // Android's own "Do you want to update this app?" screen.
