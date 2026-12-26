@@ -15,8 +15,8 @@
 // - The phone that connects proves it is the partner first: the hosting
 //   phone answers with its own file only after the visitor's file has
 //   decrypted and merged. A stranger who connects gets nothing.
-// - The hosting phone listens only while its screen is open, on a port
-//   the system picks at random, only to private addresses, one exchange
+// - The hosting phone listens only while its screen is open, on a fixed
+//   port (a random one if that is taken), only to private addresses, one exchange
 //   at a time, and stops after the first one that succeeds.
 // - What arrives is checked as strictly as an imported file
 //   (applyPartnerChanges), and messages are size-limited (frames.dart).
@@ -142,8 +142,11 @@ class MeetHost {
   final _done = Completer<int>();
   bool _busy = false;
 
-  /// The port the system picked.
+  /// The port it listens on (the fixed one, or one the system picked).
   int get port => _server.port;
+
+  /// The partner's address, once an exchange succeeded (to remember it).
+  String? partnerAddress;
 
   /// Completes with the number of changes received, after the first
   /// exchange that succeeds. Failed attempts don't complete it: the
@@ -159,11 +162,19 @@ class MeetHost {
     required AppDatabase db,
     required PartnerLink link,
     bool allowLoopback = false,
+    int port = 0,
   }) async {
-    final server = await ServerSocket.bind(
-      allowLoopback ? InternetAddress.loopbackIPv4 : InternetAddress.anyIPv4,
-      0,
-    );
+    final address = allowLoopback
+        ? InternetAddress.loopbackIPv4
+        : InternetAddress.anyIPv4;
+    ServerSocket server;
+    try {
+      server = await ServerSocket.bind(address, port);
+    } on SocketException {
+      // The fixed port is taken by another app: any free one will do,
+      // the partner then finds it on the Wi-Fi or in the QR code.
+      server = await ServerSocket.bind(address, 0);
+    }
     return MeetHost._(server, db, link, allowLoopback);
   }
 
@@ -192,6 +203,7 @@ class MeetHost {
         'file': base64.encode(await buildUpdateFile(_db, _link)),
       });
       await channel.expect('done');
+      partnerAddress = socket.remoteAddress.address;
       if (!_done.isCompleted) _done.complete(result.applied);
       await stop();
     } on UpdateFileError catch (e) {
@@ -218,6 +230,7 @@ Future<int> meetPartner({
   required PartnerLink link,
   required MeetInvite invite,
   bool allowLoopback = false,
+  Duration connectTimeout = meetConnectTimeout,
 }) async {
   if (invite.personId != link.partnerId) {
     throw const MeetError(MeetProblem.wrongPartner);
@@ -232,7 +245,7 @@ Future<int> meetPartner({
     socket = await Socket.connect(
       address,
       invite.port,
-      timeout: meetConnectTimeout,
+      timeout: connectTimeout,
     );
   } on SocketException {
     throw const MeetError(MeetProblem.unreachable);

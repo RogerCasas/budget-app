@@ -1184,4 +1184,13 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get updateFailedAndroid =>
       'Android no ha pogut instal·lar l\'actualització. Torna a tocar Actualitza, o baixa-la al navegador.';
+
+  @override
+  String meetSearching(String name) {
+    return 'Buscant el mòbil de $name… Obre també «Intercanvia en persona» en aquell, a la mateixa wifi. Triga uns segons.';
+  }
+
+  @override
+  String get meetOrQr =>
+      'No us trobeu (una altra xarxa, un punt d\'accés)? Feu servir un codi QR:';
 }

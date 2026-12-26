@@ -190,6 +190,7 @@ class PartnerStore {
 
   static const _linkKey = 'partner_link_v1';
   static const _pendingKey = 'partner_pending_v1';
+  static const _addressKey = 'partner_address_v1';
 
   Future<PartnerLink?> read() async {
     final raw = await _storage.read(key: _linkKey);
@@ -207,7 +208,15 @@ class PartnerStore {
   Future<void> clear() async {
     await _storage.delete(key: _linkKey);
     await _storage.delete(key: _pendingKey);
+    await _storage.delete(key: _addressKey);
   }
+
+  /// Where the partner's phone was at the last exchange in person (a home
+  /// network address such as 192.168.1.23), to try first next time.
+  Future<String?> lastAddress() => _storage.read(key: _addressKey);
+
+  Future<void> rememberAddress(String address) =>
+      _storage.write(key: _addressKey, value: address);
 
   // GOAL: the same QR code while pairing, even if the screen is left.
   // HOW:  the key pair waiting for the partner's photo is kept until

@@ -1178,4 +1178,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateFailedAndroid =>
       'Android couldn\'t install the update. Tap Update again, or download it in the browser.';
+
+  @override
+  String meetSearching(String name) {
+    return 'Looking for $name\'s phone… Open \"Exchange in person\" on it too, on the same Wi-Fi. This takes a few seconds.';
+  }
+
+  @override
+  String get meetOrQr =>
+      'Not finding each other (another network, a hotspot)? Use a QR code:';
 }

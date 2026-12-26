@@ -855,5 +855,14 @@
   "updateCancelled": "Update cancelled. You can try again whenever you like.",
   "updateBlocked": "Android didn't allow the update. A protection setting such as Samsung's Auto Blocker may be on: switch it off for a moment and tap Update again, or download it in the browser.",
   "updateNoSpace": "Not enough free space on the phone for the update. Free some space and tap Update again.",
-  "updateFailedAndroid": "Android couldn't install the update. Tap Update again, or download it in the browser."
+  "updateFailedAndroid": "Android couldn't install the update. Tap Update again, or download it in the browser.",
+  "meetSearching": "Looking for {name}'s phone… Open \"Exchange in person\" on it too, on the same Wi-Fi. This takes a few seconds.",
+  "meetOrQr": "Not finding each other (another network, a hotspot)? Use a QR code:",
+  "@meetSearching": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
