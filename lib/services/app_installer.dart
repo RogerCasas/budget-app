@@ -73,6 +73,36 @@ abstract class InstallerPlatform {
   /// The installer's final answer when Budget is still running to hear
   /// it: cancelled, blocked or failed (see [InstallResult]).
   Stream<InstallResult> get results;
+
+  /// Asks for the notification permission (Android 13+) if missing;
+  /// doesn't wait for the answer.
+  Future<void> askNotifications();
+
+  /// Shows or updates the update notification (UpdateNotification.kt).
+  Future<void> notify(UpdateNote note);
+
+  /// Removes the update notification.
+  Future<void> cancelNotification();
+}
+
+/// What the update notification shows; texts come translated from Dart.
+class UpdateNote {
+  const UpdateNote({
+    required this.channel,
+    required this.title,
+    this.text,
+    this.progress,
+    this.error = false,
+  });
+
+  /// The notification category's name in Android's settings.
+  final String channel;
+  final String title;
+  final String? text;
+
+  /// 0 to 1 for a bar, below 0 for a moving bar, null for a final message.
+  final double? progress;
+  final bool error;
 }
 
 /// Why Android didn't install an update (PackageInstaller.STATUS_*).
@@ -130,6 +160,20 @@ class _ChannelPlatform implements InstallerPlatform {
   Stream<double> get installing => _installing.stream;
   @override
   Stream<InstallResult> get results => _results.stream;
+  @override
+  Future<void> askNotifications() =>
+      _channel.invokeMethod<void>('askNotifications');
+  @override
+  Future<void> notify(UpdateNote n) => _channel.invokeMethod<void>('notify', {
+    'channel': n.channel,
+    'title': n.title,
+    'text': n.text,
+    'progress': n.progress,
+    'error': n.error,
+  });
+  @override
+  Future<void> cancelNotification() =>
+      _channel.invokeMethod<void>('cancelNotification');
 }
 
 class AppInstaller {
@@ -150,6 +194,23 @@ class AppInstaller {
 
   /// Android's final answer if the update didn't happen.
   Stream<InstallResult> get results => _platform.results;
+
+  /// The phone notification that follows the update (see
+  /// [InstallerPlatform.notify]). Never fails the update: a missing
+  /// notification is not worth an error.
+  Future<void> askNotifications() => _quiet(_platform.askNotifications);
+  Future<void> notify(UpdateNote note) => _quiet(() => _platform.notify(note));
+  Future<void> cancelNotification() => _quiet(_platform.cancelNotification);
+
+  static Future<void> _quiet(Future<void> Function() f) async {
+    try {
+      await f();
+    } on PlatformException {
+      // ignore: the dialog in the app still says everything
+    } on MissingPluginException {
+      // ignore: not Android
+    }
+  }
 
   // GOAL: from "Update" to Android's install screen.
   // HOW:  1. without permission to install, open Android's page to allow

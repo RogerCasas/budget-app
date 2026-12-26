@@ -1182,4 +1182,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get openedFileNotPaired =>
       'This is an update file from a partner, but this phone isn\'t paired with anyone yet. Pair in the Shared tab first.';
+
+  @override
+  String get updateNotifChannel => 'App updates';
+
+  @override
+  String updateNotifTitle(String version) {
+    return 'Updating Budget to $version';
+  }
+
+  @override
+  String get updateNotifDownloading => 'Downloading…';
+
+  @override
+  String get updateNotifConfirm => 'Confirm the update on screen';
+
+  @override
+  String get updateNotifInstalling =>
+      'Installing… this goes away when it\'s done';
+
+  @override
+  String get updateNotifFailed => 'Budget wasn\'t updated';
+
+  @override
+  String get updateNotifSeeWhy => 'Open Budget to see why.';
 }
