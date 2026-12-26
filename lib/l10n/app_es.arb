@@ -322,6 +322,7 @@
   "updateBlocked": "Android no ha permitido la actualización. Puede que tengas activada una protección como el Bloqueador automático de Samsung: desactívala un momento y vuelve a tocar Actualizar, o descárgala en el navegador.",
   "updateNoSpace": "No hay espacio libre suficiente en el móvil para la actualización. Libera espacio y vuelve a tocar Actualizar.",
   "updateFailedAndroid": "Android no ha podido instalar la actualización. Vuelve a tocar Actualizar, o descárgala en el navegador.",
+  "openedFileNotPaired": "Es un archivo de actualización de una pareja, pero este móvil aún no está emparejado con nadie. Empareja primero en la pestaña Compartido.",
   "updateNotifChannel": "Actualizaciones de la app",
   "updateNotifTitle": "Actualizando Budget a la {version}",
   "updateNotifDownloading": "Descargando…",

@@ -1180,6 +1180,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Android couldn\'t install the update. Tap Update again, or download it in the browser.';
 
   @override
+  String get openedFileNotPaired =>
+      'This is an update file from a partner, but this phone isn\'t paired with anyone yet. Pair in the Shared tab first.';
+
+  @override
   String get updateNotifChannel => 'App updates';
 
   @override

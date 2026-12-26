@@ -1186,6 +1186,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Android no ha pogut instal·lar l\'actualització. Torna a tocar Actualitza, o baixa-la al navegador.';
 
   @override
+  String get openedFileNotPaired =>
+      'És un fitxer d\'actualització d\'una parella, però aquest mòbil encara no està emparellat amb ningú. Emparella primer a la pestanya Compartit.';
+
+  @override
   String get updateNotifChannel => 'Actualitzacions de l\'app';
 
   @override

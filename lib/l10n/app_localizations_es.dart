@@ -1187,6 +1187,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Android no ha podido instalar la actualización. Vuelve a tocar Actualizar, o descárgala en el navegador.';
 
   @override
+  String get openedFileNotPaired =>
+      'Es un archivo de actualización de una pareja, pero este móvil aún no está emparejado con nadie. Empareja primero en la pestaña Compartido.';
+
+  @override
   String get updateNotifChannel => 'Actualizaciones de la app';
 
   @override

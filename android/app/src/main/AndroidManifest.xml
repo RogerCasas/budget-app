@@ -60,6 +60,32 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Opens your partner's update file (.bshare) tapped in WhatsApp,
+             Telegram, mail or Files ("Open with Budget"), or shared to
+             Budget. No window: it hands the file to the running Budget
+             (OpenFileActivity.kt). Messaging apps send .bshare as a
+             generic file type. Only content:// is accepted (no file paths,
+             no web links). The file is read with a size limit and imported
+             only if it decrypts with the pairing key; anything else is
+             refused. See docs/SECURITY.md, T17. -->
+        <activity
+            android:name=".OpenFileActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/octet-stream"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
+        </activity>
         <!-- Receives the installer's answer for one-tap updates. Not
              exported: only our own PendingIntent reaches it. -->
         <receiver
