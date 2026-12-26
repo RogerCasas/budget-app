@@ -1166,4 +1166,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String importFile(String name) {
     return 'Abrir un archivo de $name';
   }
+
+  @override
+  String get updateHide => 'Ocultar';
+
+  @override
+  String get updateCancelled =>
+      'Actualización cancelada. Puedes volver a intentarlo cuando quieras.';
+
+  @override
+  String get updateBlocked =>
+      'Android no ha permitido la actualización. Puede que tengas activada una protección como el Bloqueador automático de Samsung: desactívala un momento y vuelve a tocar Actualizar, o descárgala en el navegador.';
+
+  @override
+  String get updateNoSpace =>
+      'No hay espacio libre suficiente en el móvil para la actualización. Libera espacio y vuelve a tocar Actualizar.';
+
+  @override
+  String get updateFailedAndroid =>
+      'Android no ha podido instalar la actualización. Vuelve a tocar Actualizar, o descárgala en el navegador.';
 }

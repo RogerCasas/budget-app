@@ -69,6 +69,33 @@ abstract class InstallerPlatform {
 
   /// Android's own install progress (0 to 1) after you confirm.
   Stream<double> get installing;
+
+  /// The installer's final answer when Budget is still running to hear
+  /// it: cancelled, blocked or failed (see [InstallResult]).
+  Stream<InstallResult> get results;
+}
+
+/// Why Android didn't install an update (PackageInstaller.STATUS_*).
+enum InstallResult {
+  /// You pressed Cancel on Android's question.
+  cancelled,
+
+  /// Android or a protection setting refused it (STATUS_FAILURE_BLOCKED),
+  /// for example Samsung's Auto Blocker.
+  blocked,
+
+  /// Not enough free space (STATUS_FAILURE_STORAGE).
+  storage,
+
+  /// Any other failure (damaged file, conflict, timeout…).
+  failed;
+
+  static InstallResult fromStatus(int status) => switch (status) {
+    3 => cancelled, // STATUS_FAILURE_ABORTED
+    2 => blocked, // STATUS_FAILURE_BLOCKED
+    6 => storage, // STATUS_FAILURE_STORAGE
+    _ => failed,
+  };
 }
 
 class _ChannelPlatform implements InstallerPlatform {
@@ -88,14 +115,21 @@ class _ChannelPlatform implements InstallerPlatform {
   //       'installing' with the progress; one stream passes it on.
   // RESULT: the update dialog can show a bar instead of a frozen screen.
   static final StreamController<double> _installing =
-      StreamController<double>.broadcast(
-        onListen: () => _channel.setMethodCallHandler((call) async {
-          final v = call.arguments;
-          if (call.method == 'installing' && v is double) _installing.add(v);
-        }),
-      );
+      StreamController<double>.broadcast(onListen: _listen);
+  static final StreamController<InstallResult> _results =
+      StreamController<InstallResult>.broadcast(onListen: _listen);
+  static void _listen() => _channel.setMethodCallHandler((call) async {
+    final v = call.arguments;
+    if (call.method == 'installing' && v is double) _installing.add(v);
+    // 0 is success, which Budget never hears (Android has stopped it).
+    if (call.method == 'installResult' && v is int && v != 0) {
+      _results.add(InstallResult.fromStatus(v));
+    }
+  });
   @override
   Stream<double> get installing => _installing.stream;
+  @override
+  Stream<InstallResult> get results => _results.stream;
 }
 
 class AppInstaller {
@@ -113,6 +147,9 @@ class AppInstaller {
 
   /// Android's install progress after you confirm (see [InstallerPlatform]).
   Stream<double> get installing => _platform.installing;
+
+  /// Android's final answer if the update didn't happen.
+  Stream<InstallResult> get results => _platform.results;
 
   // GOAL: from "Update" to Android's install screen.
   // HOW:  1. without permission to install, open Android's page to allow

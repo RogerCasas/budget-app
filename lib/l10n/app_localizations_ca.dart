@@ -1165,4 +1165,23 @@ class AppLocalizationsCa extends AppLocalizations {
   String importFile(String name) {
     return 'Obre un fitxer de $name';
   }
+
+  @override
+  String get updateHide => 'Amaga';
+
+  @override
+  String get updateCancelled =>
+      'Actualització cancel·lada. Pots tornar-ho a provar quan vulguis.';
+
+  @override
+  String get updateBlocked =>
+      'Android no ha permès l\'actualització. Potser tens activada una protecció com el Bloquejador automàtic de Samsung: desactiva-la un moment i torna a tocar Actualitza, o baixa-la al navegador.';
+
+  @override
+  String get updateNoSpace =>
+      'No hi ha prou espai lliure al mòbil per a l\'actualització. Allibera espai i torna a tocar Actualitza.';
+
+  @override
+  String get updateFailedAndroid =>
+      'Android no ha pogut instal·lar l\'actualització. Torna a tocar Actualitza, o baixa-la al navegador.';
 }

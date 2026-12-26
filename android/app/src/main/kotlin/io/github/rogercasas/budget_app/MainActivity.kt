@@ -102,6 +102,11 @@ class MainActivity : FlutterFragmentActivity() {
         // installs it only if it is signed with the same key as this app.
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
         installerChannel = channel
+        // Only the number: the system's message text may name other apps
+        // or paths, and the app shows its own translated text anyway.
+        installResult = { status ->
+            mainThread.post { installerChannel?.invokeMethod("installResult", status) }
+        }
         channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canInstall" ->
@@ -141,6 +146,19 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private var installerChannel: MethodChannel? = null
+
+    override fun onDestroy() {
+        // Don't keep a closed screen alive through the static callback.
+        installResult = null
+        super.onDestroy()
+    }
+
+    companion object {
+        /// Set while the app runs; InstallReceiver calls it with the
+        /// installer's final status (PackageInstaller.STATUS_*).
+        @JvmStatic
+        var installResult: ((Int) -> Unit)? = null
+    }
     private val background = Executors.newSingleThreadExecutor()
     private val mainThread = Handler(Looper.getMainLooper())
 
