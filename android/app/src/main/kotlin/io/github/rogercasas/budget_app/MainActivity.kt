@@ -31,7 +31,67 @@ class MainActivity : FlutterFragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
         )
         closeOtherCards()
+        receiveFile(intent)
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receiveFile(intent)
+    }
+
+    // GOAL: open a partner's update file tapped in WhatsApp (Roger, 26 Dec
+    //       2026) without saving it and picking it in Import.
+    // HOW:  for "Open with" (VIEW) or "Share to" (SEND) with a content://
+    //       address, read at most maxIncomingBytes on a background thread
+    //       (a bigger file is dropped, never read whole), keep the bytes
+    //       until Dart asks for them ("take"), and tell Dart one arrived.
+    //       Dart checks and imports it exactly like a picked file.
+    // RESULT: tap the file, Budget opens and says what it imported.
+    private fun receiveFile(intent: Intent?) {
+        val uri: Uri = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM)
+                }
+            else -> null
+        } ?: return
+        if (uri.scheme != "content") return
+        // Handled once: a screen rotation or restart must not import again.
+        setIntent(Intent(Intent.ACTION_MAIN))
+        background.execute {
+            val bytes = try {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > maxIncomingBytes) return@use null
+                        out.write(buf, 0, n)
+                    }
+                    out.toByteArray()
+                }
+            } catch (e: Exception) {
+                null // unreadable or permission revoked: nothing to import
+            }
+            mainThread.post {
+                pendingFile = bytes ?: ByteArray(0) // empty = "couldn't read"
+                incomingChannel?.invokeMethod("arrived", null)
+            }
+        }
+    }
+
+    private var pendingFile: ByteArray? = null
+
+    /// Same limit as an update file in Dart (maxUpdateBytes, 5 MiB).
+    private val maxIncomingBytes = 5 * 1024 * 1024
+    private var incomingChannel: MethodChannel? = null
 
     // GOAL: one Budget card in the recent-apps screen, also after updates.
     // HOW:  Android stops Budget to update it but keeps its old card; the
@@ -102,6 +162,19 @@ class MainActivity : FlutterFragmentActivity() {
         // installs it only if it is signed with the same key as this app.
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "budget/installer")
         installerChannel = channel
+        incomingChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "budget/incoming",
+        ).also {
+            it.setMethodCallHandler { call, result ->
+                if (call.method == "take") {
+                    result.success(pendingFile)
+                    pendingFile = null
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
         channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canInstall" ->

@@ -1159,4 +1159,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String importFile(String name) {
     return 'Open a file from $name';
   }
+
+  @override
+  String get openedFileNotPaired =>
+      'This is an update file from a partner, but this phone isn\'t paired with anyone yet. Pair in the Shared tab first.';
 }

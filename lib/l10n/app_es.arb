@@ -316,5 +316,6 @@
   "sharedSavedHint": "Guardado. {name} lo verá cuando intercambiéis actualizaciones (pestaña Compartido).",
   "exchangeExplain": "Los gastos compartidos se quedan en este móvil hasta que los intercambies con {name}. Si estáis juntos en la misma wifi, intercambiad en persona; si no, envía un archivo con cualquier app.",
   "sendAsFile": "Enviar como archivo",
-  "importFile": "Abrir un archivo de {name}"
+  "importFile": "Abrir un archivo de {name}",
+  "openedFileNotPaired": "Es un archivo de actualización de una pareja, pero este móvil aún no está emparejado con nadie. Empareja primero en la pestaña Compartido."
 }

@@ -316,5 +316,6 @@
   "sharedSavedHint": "Desat. {name} ho veurà quan intercanvieu actualitzacions (pestanya Compartit).",
   "exchangeExplain": "Les despeses compartides es queden en aquest mòbil fins que les intercanviïs amb {name}. Si sou junts a la mateixa wifi, intercanvieu en persona; si no, envia un fitxer amb qualsevol app.",
   "sendAsFile": "Envia com a fitxer",
-  "importFile": "Obre un fitxer de {name}"
+  "importFile": "Obre un fitxer de {name}",
+  "openedFileNotPaired": "És un fitxer d'actualització d'una parella, però aquest mòbil encara no està emparellat amb ningú. Emparella primer a la pestanya Compartit."
 }

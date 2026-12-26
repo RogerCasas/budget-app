@@ -2003,6 +2003,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a file from {name}'**
   String importFile(String name);
+
+  /// No description provided for @openedFileNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an update file from a partner, but this phone isn\'t paired with anyone yet. Pair in the Shared tab first.'**
+  String get openedFileNotPaired;
 }
 
 class _AppLocalizationsDelegate

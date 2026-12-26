@@ -118,12 +118,7 @@ class _SharedScreenState extends State<SharedScreen> {
       final result = await importUpdateFile(db, link, bytes);
       text = l.updateImported(result.applied);
     } on UpdateFileError catch (e) {
-      text = switch (e.problem) {
-        UpdateProblem.unreadable => l.updateUnreadable,
-        UpdateProblem.newerVersion => l.updateNewer,
-        UpdateProblem.invalidContents => l.updateInvalid,
-        UpdateProblem.tooBig => l.updateTooBig,
-      };
+      text = updateProblemText(l, e.problem);
     }
     // A new result replaces the last one instead of queueing behind it.
     messenger
@@ -484,3 +479,11 @@ class _SharedTile extends StatelessWidget {
     );
   }
 }
+
+/// What to say when an update file is refused (never the raw error).
+String updateProblemText(AppLocalizations l, UpdateProblem p) => switch (p) {
+  UpdateProblem.unreadable => l.updateUnreadable,
+  UpdateProblem.newerVersion => l.updateNewer,
+  UpdateProblem.invalidContents => l.updateInvalid,
+  UpdateProblem.tooBig => l.updateTooBig,
+};

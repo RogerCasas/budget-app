@@ -1165,4 +1165,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String importFile(String name) {
     return 'Obre un fitxer de $name';
   }
+
+  @override
+  String get openedFileNotPaired =>
+      'És un fitxer d\'actualització d\'una parella, però aquest mòbil encara no està emparellat amb ningú. Emparella primer a la pestanya Compartit.';
 }
