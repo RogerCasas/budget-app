@@ -60,6 +60,8 @@ class _Headers implements HttpHeaders {
 }
 
 class FakePlatform implements InstallerPlatform {
+  @override
+  Stream<InstallResult> get results => const Stream.empty();
   bool allowed = true;
   bool settingsOpened = false;
   String? installedPath;

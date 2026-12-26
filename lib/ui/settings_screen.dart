@@ -271,7 +271,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         absorbing: _busy,
         child: ListView(
           children: [
-            if (_busy) const LinearProgressIndicator(),
+            // Always 4 pixels high, so starting a check doesn't push the
+            // whole list down and back up (Roger, 26 Dec 2026).
+            SizedBox(
+              height: 4,
+              child: _busy ? const LinearProgressIndicator() : null,
+            ),
             _Header(l.language),
             // GOAL: change language instantly.
             // HOW:  the LanguageController notifies the app, which rebuilds
@@ -575,70 +580,33 @@ Future<void> installUpdate(
   // Android's own install progress after you tap its confirm button; null
   // until then.
   final installing = ValueNotifier<double?>(null);
+  // Android's answer when the update didn't happen (cancelled, blocked,
+  // failed); null while waiting.
+  final result = ValueNotifier<InstallResult?>(null);
   final inst = installer ?? AppInstaller();
   final sub = inst.installing.listen((v) => installing.value = v);
+  final resultSub = inst.results.listen((r) => result.value = r);
   var open = true;
   unawaited(
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => ValueListenableBuilder<bool>(
-        valueListenable: handedOver,
-        builder: (ctx, done, _) => AlertDialog(
-          content: done
-              ? ValueListenableBuilder<double?>(
-                  valueListenable: installing,
-                  builder: (_, v, _) => v == null
-                      ? Text(
-                          l.updateConfirmOnAndroid,
-                          key: const Key('updateNext'),
-                        )
-                      : Column(
-                          key: const Key('updateInstalling'),
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l.updateInstalling),
-                            const SizedBox(height: 16),
-                            // A spinning circle, not a bar: Android reports
-                            // progress rarely, so a bar looked stuck
-                            // (Roger, 0.9.5).
-                            const Center(child: CircularProgressIndicator()),
-                          ],
-                        ),
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ValueListenableBuilder<double>(
-                      valueListenable: progress,
-                      builder: (_, v, _) => Text(
-                        v < 1 ? l.updateDownloading : l.updateHandingOver,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ValueListenableBuilder<double>(
-                      valueListenable: progress,
-                      // Unknown length while Android receives the file.
-                      builder: (_, v, _) =>
-                          LinearProgressIndicator(value: v < 1 ? v : null),
-                    ),
-                  ],
-                ),
-          actions: done
-              ? [
-                  FilledButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(l.ok),
-                  ),
-                ]
-              : null,
-        ),
+      builder: (ctx) => ListenableBuilder(
+        listenable: Listenable.merge([handedOver, result]),
+        builder: (ctx, _) => result.value != null
+            ? _updateResultDialog(ctx, l, result.value!, update)
+            : _updateProgressDialog(
+                ctx,
+                l,
+                handedOver.value,
+                progress,
+                installing,
+              ),
       ),
     ).then((_) {
       open = false;
       sub.cancel();
+      resultSub.cancel();
     }),
   );
   InstallOutcome? outcome;
@@ -676,6 +644,96 @@ Future<void> installUpdate(
             ),
     );
 }
+
+// GOAL: the update dialog while things are going well.
+// HOW:  downloading (bar) → handing over (spinning bar) → "confirm on
+//       Android" → "Installing…" (spinning circle). It stays open until
+//       Android stops Budget or answers; "Close" only hides it.
+// RESULT: no "OK" to press and then wonder (Roger, 26 Dec 2026).
+Widget _updateProgressDialog(
+  BuildContext ctx,
+  AppLocalizations l,
+  bool handedOver,
+  ValueNotifier<double> progress,
+  ValueNotifier<double?> installing,
+) => AlertDialog(
+  content: handedOver
+      ? ValueListenableBuilder<double?>(
+          valueListenable: installing,
+          builder: (_, v, _) => v == null
+              ? Text(l.updateConfirmOnAndroid, key: const Key('updateNext'))
+              : Column(
+                  key: const Key('updateInstalling'),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.updateInstalling),
+                    const SizedBox(height: 16),
+                    // A spinning circle, not a bar: Android reports
+                    // progress rarely, so a bar looked stuck (Roger, 0.9.5).
+                    const Center(child: CircularProgressIndicator()),
+                  ],
+                ),
+        )
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ValueListenableBuilder<double>(
+              valueListenable: progress,
+              builder: (_, v, _) =>
+                  Text(v < 1 ? l.updateDownloading : l.updateHandingOver),
+            ),
+            const SizedBox(height: 16),
+            ValueListenableBuilder<double>(
+              valueListenable: progress,
+              // Unknown length while Android receives the file.
+              builder: (_, v, _) =>
+                  LinearProgressIndicator(value: v < 1 ? v : null),
+            ),
+          ],
+        ),
+  actions: handedOver
+      ? [
+          TextButton(
+            key: const Key('updateHide'),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.updateHide),
+          ),
+        ]
+      : null,
+);
+
+// GOAL: say plainly why the update didn't happen, and what to do.
+// HOW:  Android's final status (cancelled, blocked, no space, other)
+//       picks the text; blocked and failed offer the browser download.
+// RESULT: a failed update is never silent (Roger, 26 Dec 2026: Auto
+//         Blocker stopped it and nothing was shown).
+Widget _updateResultDialog(
+  BuildContext ctx,
+  AppLocalizations l,
+  InstallResult r,
+  UpdateAvailable update,
+) => AlertDialog(
+  key: Key('updateResult_${r.name}'),
+  icon: Icon(
+    r == InstallResult.cancelled ? Icons.info_outline : Icons.error_outline,
+  ),
+  content: Text(switch (r) {
+    InstallResult.cancelled => l.updateCancelled,
+    InstallResult.blocked => l.updateBlocked,
+    InstallResult.storage => l.updateNoSpace,
+    InstallResult.failed => l.updateFailedAndroid,
+  }),
+  actions: [
+    if (r == InstallResult.blocked || r == InstallResult.failed)
+      TextButton(
+        onPressed: () => openReleasePage(update.pageUrl),
+        child: Text(l.updateDownload),
+      ),
+    FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
+  ],
+);
 
 /// The gear button that opens Settings, shown on every tab (feedback F14).
 class SettingsButton extends StatelessWidget {

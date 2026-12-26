@@ -16,9 +16,13 @@ class FakeInstaller extends AppInstaller {
   final step = StreamController<double>();
   final result = Completer<InstallOutcome>();
   final android = StreamController<double>.broadcast();
+  final answer = StreamController<InstallResult>.broadcast();
 
   @override
   Stream<double> get installing => android.stream;
+
+  @override
+  Stream<InstallResult> get results => answer.stream;
 
   @override
   Future<InstallOutcome> update(
@@ -86,11 +90,38 @@ void main() {
     installer.android.add(0.4);
     await tester.pump();
     expect(find.byKey(const Key('updateInstalling')), findsOneWidget);
-    // If you cancelled Android's question instead, OK closes the dialog.
-    await tester.tap(find.text('OK'));
+    // No OK to press: only "Hide", which closes the dialog.
+    expect(find.text('OK'), findsNothing);
+    await tester.tap(find.byKey(const Key('updateHide')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('updateNext')), findsNothing);
   });
+
+  // Roger, 26 Dec 2026: Auto Blocker stopped the update and the app said
+  // nothing. Android's answer now replaces the dialog's text.
+  for (final (r, text, download) in [
+    (InstallResult.blocked, 'Auto Blocker', true),
+    (InstallResult.cancelled, 'Update cancelled', false),
+    (InstallResult.storage, 'Not enough free space', false),
+    (InstallResult.failed, "couldn't install", true),
+  ]) {
+    testWidgets('Android answers "${r.name}": the dialog says so', (
+      tester,
+    ) async {
+      final installer = await open(tester);
+      installer.result.complete(InstallOutcome.started);
+      await tester.pump();
+      await tester.pump();
+      installer.answer.add(r);
+      await tester.pump();
+      expect(find.byKey(Key('updateResult_${r.name}')), findsOneWidget);
+      expect(find.textContaining(text), findsOneWidget);
+      expect(find.text('Download'), download ? findsOneWidget : findsNothing);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('updateResult_${r.name}')), findsNothing);
+    });
+  }
 
   testWidgets('a failed download closes the dialog and offers the browser', (
     tester,

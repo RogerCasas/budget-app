@@ -850,5 +850,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updateHide": "Hide",
+  "updateCancelled": "Update cancelled. You can try again whenever you like.",
+  "updateBlocked": "Android didn't allow the update. A protection setting such as Samsung's Auto Blocker may be on: switch it off for a moment and tap Update again, or download it in the browser.",
+  "updateNoSpace": "Not enough free space on the phone for the update. Free some space and tap Update again.",
+  "updateFailedAndroid": "Android couldn't install the update. Tap Update again, or download it in the browser."
 }

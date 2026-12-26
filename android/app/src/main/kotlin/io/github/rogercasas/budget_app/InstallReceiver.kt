@@ -12,7 +12,14 @@ import android.os.Build
 class InstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
-        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) return
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            // Cancelled, blocked (for example by Samsung's Auto Blocker) or
+            // failed: tell the open app, so its dialog can say so instead
+            // of waiting forever (Roger, 26 Dec 2026). On success Android
+            // has already stopped Budget, so nobody is listening.
+            MainActivity.installResult?.invoke(status)
+            return
+        }
         // Android's own "Do you want to update this app?" screen.
         val confirm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
