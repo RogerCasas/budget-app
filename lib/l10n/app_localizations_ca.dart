@@ -1186,6 +1186,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Android no ha pogut instal·lar l\'actualització. Torna a tocar Actualitza, o baixa-la al navegador.';
 
   @override
+  String get openedFileNotPaired =>
+      'És un fitxer d\'actualització d\'una parella, però aquest mòbil encara no està emparellat amb ningú. Emparella primer a la pestanya Compartit.';
+
+  @override
   String meetSearching(String name) {
     return 'Buscant el mòbil de $name… Obre també «Intercanvia en persona» en aquell, a la mateixa wifi. Triga uns segons.';
   }
