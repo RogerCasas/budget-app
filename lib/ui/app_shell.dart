@@ -19,6 +19,8 @@ import '../sync/auto_sync.dart';
 import 'recurring_screen.dart';
 import 'settings_screen.dart';
 import 'shared_screen.dart';
+import '../services/incoming_files.dart';
+import '../sync/partner.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -29,6 +31,8 @@ class AppShell extends StatefulWidget {
     this.clock = DateTime.now,
     this.updates,
     this.autoSync,
+    this.incoming,
+    this.partners,
   });
   final AppDatabase db;
   final LockController lock;
@@ -42,6 +46,12 @@ class AppShell extends StatefulWidget {
 
   /// Automatic sync (6f); null means the real one.
   final AutoSync? autoSync;
+
+  /// Update files opened from other apps; null means the real one.
+  final IncomingFiles? incoming;
+
+  /// Where the partner key lives; null means secure storage.
+  final PartnerStore? partners;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -66,13 +76,56 @@ class _AppShellState extends State<AppShell> {
     // RESULT: no extra permission needed (no alarms, no background work),
     //         and the entries are there whenever you look.
     _lifecycle = AppLifecycleListener(onResume: _onOpen, onHide: _onHide);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onOpen());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _onOpen();
+      _importOpenedFile(); // the file that started the app, if any
+    });
     AutoSync.current = _auto;
+    _incomingSub = _incoming.arrived.listen((_) => _importOpenedFile());
+  }
+
+  late final IncomingFiles _incoming =
+      widget.incoming ?? ChannelIncomingFiles();
+  StreamSubscription<void>? _incomingSub;
+
+  // GOAL: a partner's update file tapped in WhatsApp (or any app) is
+  //       imported at once (Roger, 26 Dec 2026).
+  // HOW:  take the bytes Android passed in, import them exactly like a
+  //       file picked in the Shared tab, show the Shared tab and say what
+  //       happened. Runs only here, behind the app lock.
+  // RESULT: one tap on the file, and her expenses are in.
+  Future<void> _importOpenedFile() async {
+    final bytes = await _incoming.take();
+    if (bytes == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    String text;
+    final link = await (widget.partners ?? PartnerStore()).read();
+    if (link == null) {
+      text = l.openedFileNotPaired;
+    } else if (bytes.isEmpty) {
+      text = l.updateUnreadable;
+    } else {
+      try {
+        final result = await importUpdateFile(widget.db, link, bytes);
+        text = l.updateImported(result.applied);
+      } on UpdateFileError catch (e) {
+        text = updateProblemText(l, e.problem);
+      }
+    }
+    if (!mounted) return;
+    const sharedTab = 4;
+    setState(() => _tab = sharedTab);
+    _pages.jumpToPage(sharedTab);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
   void dispose() {
     _syncTimer?.cancel();
+    _incomingSub?.cancel();
     if (AutoSync.current == _auto) AutoSync.current = null;
     _auto.dispose();
     _pages.dispose();
