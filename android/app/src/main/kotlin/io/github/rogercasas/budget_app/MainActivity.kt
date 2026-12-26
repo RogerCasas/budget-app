@@ -1,5 +1,6 @@
 package io.github.rogercasas.budget_app
 
+import android.Manifest
 import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Intent
@@ -31,6 +32,9 @@ class MainActivity : FlutterFragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
         )
         closeOtherCards()
+        // A leftover "Installing…" from an update that has finished (or
+        // whose app was stopped) must not stay on the phone.
+        UpdateNotification.cancel(this)
         receiveFile(intent)
     }
 
@@ -198,6 +202,30 @@ class MainActivity : FlutterFragmentActivity() {
         }
         channel.setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "notify" -> {
+                        UpdateNotification.show(
+                            this,
+                            call.argument<String>("channel") ?: "",
+                            call.argument<String>("title") ?: "",
+                            call.argument<String>("text"),
+                            call.argument<Double>("progress"),
+                            call.argument<Boolean>("error") ?: false,
+                        )
+                        result.success(null)
+                    }
+                    "cancelNotification" -> {
+                        UpdateNotification.cancel(this)
+                        result.success(null)
+                    }
+                    "askNotifications" -> {
+                        // Asked when you tap Update (rule 1: only when
+                        // needed). Not awaited: the update goes on either
+                        // way, and the notification starts once allowed.
+                        if (!UpdateNotification.allowed(this)) {
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                        }
+                        result.success(null)
+                    }
                     "canInstall" ->
                         result.success(packageManager.canRequestPackageInstalls())
                     "openInstallSettings" -> {

@@ -2040,6 +2040,48 @@ abstract class AppLocalizations {
   /// **'This is an update file from a partner, but this phone isn\'t paired with anyone yet. Pair in the Shared tab first.'**
   String get openedFileNotPaired;
 
+  /// No description provided for @updateNotifChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates'**
+  String get updateNotifChannel;
+
+  /// No description provided for @updateNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating Budget to {version}'**
+  String updateNotifTitle(String version);
+
+  /// No description provided for @updateNotifDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get updateNotifDownloading;
+
+  /// No description provided for @updateNotifConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the update on screen'**
+  String get updateNotifConfirm;
+
+  /// No description provided for @updateNotifInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing… this goes away when it\'s done'**
+  String get updateNotifInstalling;
+
+  /// No description provided for @updateNotifFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget wasn\'t updated'**
+  String get updateNotifFailed;
+
+  /// No description provided for @updateNotifSeeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Budget to see why.'**
+  String get updateNotifSeeWhy;
+
   /// No description provided for @meetSearching.
   ///
   /// In en, this message translates to:

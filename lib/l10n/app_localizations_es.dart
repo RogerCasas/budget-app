@@ -1191,6 +1191,29 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es un archivo de actualización de una pareja, pero este móvil aún no está emparejado con nadie. Empareja primero en la pestaña Compartido.';
 
   @override
+  String get updateNotifChannel => 'Actualizaciones de la app';
+
+  @override
+  String updateNotifTitle(String version) {
+    return 'Actualizando Budget a la $version';
+  }
+
+  @override
+  String get updateNotifDownloading => 'Descargando…';
+
+  @override
+  String get updateNotifConfirm => 'Confirma la actualización en la pantalla';
+
+  @override
+  String get updateNotifInstalling => 'Instalando… desaparecerá al terminar';
+
+  @override
+  String get updateNotifFailed => 'Budget no se ha actualizado';
+
+  @override
+  String get updateNotifSeeWhy => 'Abre Budget para ver por qué.';
+
+  @override
   String meetSearching(String name) {
     return 'Buscando el móvil de $name… Abre también «Intercambiar en persona» en él, en la misma wifi. Tarda unos segundos.';
   }

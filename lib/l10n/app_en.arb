@@ -857,6 +857,20 @@
   "updateNoSpace": "Not enough free space on the phone for the update. Free some space and tap Update again.",
   "updateFailedAndroid": "Android couldn't install the update. Tap Update again, or download it in the browser.",
   "openedFileNotPaired": "This is an update file from a partner, but this phone isn't paired with anyone yet. Pair in the Shared tab first.",
+  "updateNotifChannel": "App updates",
+  "updateNotifTitle": "Updating Budget to {version}",
+  "updateNotifDownloading": "Downloading…",
+  "updateNotifConfirm": "Confirm the update on screen",
+  "updateNotifInstalling": "Installing… this goes away when it's done",
+  "updateNotifFailed": "Budget wasn't updated",
+  "updateNotifSeeWhy": "Open Budget to see why.",
+  "@updateNotifTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "meetSearching": "Looking for {name}'s phone… Open \"Exchange in person\" on it too, on the same Wi-Fi. This takes a few seconds.",
   "meetOrQr": "Not finding each other (another network, a hotspot)? Use a QR code:",
   "@meetSearching": {

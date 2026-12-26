@@ -24,6 +24,17 @@ class FakeInstaller extends AppInstaller {
   @override
   Stream<InstallResult> get results => answer.stream;
 
+  /// What the phone notification showed, in order (null = removed).
+  final notes = <UpdateNote?>[];
+  bool asked = false;
+
+  @override
+  Future<void> askNotifications() async => asked = true;
+  @override
+  Future<void> notify(UpdateNote note) async => notes.add(note);
+  @override
+  Future<void> cancelNotification() async => notes.add(null);
+
   @override
   Future<InstallOutcome> update(
     ApkAsset apk, {
@@ -95,6 +106,20 @@ void main() {
     await tester.tap(find.byKey(const Key('updateHide')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('updateNext')), findsNothing);
+
+    // The phone notification followed every step (asked for on Update).
+    expect(installer.asked, isTrue);
+    final notes = installer.notes.cast<UpdateNote>();
+    expect(notes.first.title, 'Updating Budget to 9.9.9');
+    expect(notes.first.progress, 0);
+    expect(notes.map((n) => n.text), [
+      'Downloading…',
+      'Confirm the update on screen',
+      'Confirm the update on screen',
+      "Installing… this goes away when it's done",
+    ]);
+    expect(notes.skip(1).every((n) => n.progress == -1), isTrue);
+    expect(notes.every((n) => n.channel == 'App updates'), isTrue);
   });
 
   // Roger, 26 Dec 2026: Auto Blocker stopped the update and the app said
@@ -120,6 +145,15 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(find.byKey(Key('updateResult_${r.name}')), findsNothing);
+      // Cancelling removes the notification; a failure says so there too.
+      final last = installer.notes.last;
+      if (r == InstallResult.cancelled) {
+        expect(last, isNull);
+      } else {
+        expect(last!.title, "Budget wasn't updated");
+        expect(last.error, isTrue);
+        expect(last.progress, isNull);
+      }
     });
   }
 
@@ -131,5 +165,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Downloading and checking the update…'), findsNothing);
     expect(find.text('Download'), findsOneWidget);
+    expect(installer.notes.last, isNull, reason: 'no notification left');
   });
 }

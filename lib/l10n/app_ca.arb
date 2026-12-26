@@ -323,6 +323,13 @@
   "updateNoSpace": "No hi ha prou espai lliure al mòbil per a l'actualització. Allibera espai i torna a tocar Actualitza.",
   "updateFailedAndroid": "Android no ha pogut instal·lar l'actualització. Torna a tocar Actualitza, o baixa-la al navegador.",
   "openedFileNotPaired": "És un fitxer d'actualització d'una parella, però aquest mòbil encara no està emparellat amb ningú. Emparella primer a la pestanya Compartit.",
+  "updateNotifChannel": "Actualitzacions de l'app",
+  "updateNotifTitle": "Actualitzant Budget a la {version}",
+  "updateNotifDownloading": "Baixant…",
+  "updateNotifConfirm": "Confirma l'actualització a la pantalla",
+  "updateNotifInstalling": "Instal·lant… desapareixerà quan acabi",
+  "updateNotifFailed": "Budget no s'ha actualitzat",
+  "updateNotifSeeWhy": "Obre Budget per veure per què.",
   "meetSearching": "Buscant el mòbil de {name}… Obre també «Intercanvia en persona» en aquell, a la mateixa wifi. Triga uns segons.",
   "meetOrQr": "No us trobeu (una altra xarxa, un punt d'accés)? Feu servir un codi QR:"
 }
