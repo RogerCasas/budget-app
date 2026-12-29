@@ -70,9 +70,17 @@ jobs:
         run: |
           dart run build_runner build
           git diff --exit-code -- lib/
-      - run: dart format --output=none --set-exit-if-changed lib test device_checks
+      - run: dart format --output=none --set-exit-if-changed lib test device_checks benchmark
       - run: flutter analyze
       - run: flutter test
+      # Performance limits (T4): 10 years of entries in an encrypted file,
+      # each screen's query and the big jobs (first sync, backup) timed;
+      # fails when one is far slower than measured (benchmark/limitsMs).
+      # About 40 s.
+      - name: Performance limits
+        run: flutter test benchmark/db_benchmark_test.dart
+        env:
+          BENCH_LIMITS: "1"
 
   android:
     needs: test
