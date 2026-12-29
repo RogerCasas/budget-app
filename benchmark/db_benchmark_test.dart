@@ -2,7 +2,8 @@
 //
 // Not part of `flutter test` (which only runs test/). Run by hand:
 //   flutter test benchmark/db_benchmark_test.dart
-// Set BENCH_YEARS=<n> for a bigger database (default 10 years).
+// Set BENCH_YEARS=<n> for a bigger database (default 10 years), and
+// BENCH_LIMITS=1 to fail when a timing is over its limit (CI does).
 //
 // GOAL: know how long each screen's data takes with a heavy user's database,
 //       before changing anything ("measure first").
@@ -35,6 +36,29 @@ AppDatabase openEncrypted(File file) => AppDatabase(
     },
   ),
 );
+
+// GOAL: limits that catch a real slowdown without failing on a slow day.
+// HOW:  measured on a 4-core cloud machine on 29 Dec 2026 (10 years,
+//       21,897 entries), then about 5 to 10 times that for the quick
+//       screen queries (a few ms vary a lot in relative terms) and 3 to 5
+//       times for the long ones. GitHub's runners are about as fast as
+//       that machine, sometimes half. What fails is an order of magnitude:
+//       a lost index, a query run once per row, a screen reading every
+//       entry. Lower a limit when something gets faster on purpose.
+// RESULT: the numbers CI checks (BENCH_LIMITS=1); measured value in [].
+const limitsMs = <String, double>{
+  'Month list (watchMonth)': 50, // [1.5]
+  'Month totals (watchMonthTotals)': 50, // [0.4]
+  'Budgets tab (watchBudgetStatus)': 50, // [3.8]
+  'Charts: donut (watchSpendingByCategory)': 50, // [0.5]
+  'Charts: 12 months (watchMonthlyTotals)': 200, // [19.8]
+  'Sync: changes since a recent stamp': 50, // [4.7]
+  'Sync: all changes (first sync)': 1000, // [133]
+  'Backup: export JSON': 1000, // [156]
+  'Sync: apply all changes on a new device': 12000, // [2,678]
+  'Backup: restore JSON': 1500, // [307]
+  'Start-up: open + first screen': 400, // [41]
+};
 
 /// Median milliseconds of [runs] runs of [f].
 Future<double> time(Future<void> Function() f, {int runs = 7}) async {
@@ -181,8 +205,25 @@ void main() {
     await again.close();
 
     for (final e in results.entries) {
+      final limit = limitsMs[e.key];
       // ignore: avoid_print
-      print('${e.value.toStringAsFixed(1).padLeft(9)} ms  ${e.key}');
+      print(
+        '${e.value.toStringAsFixed(1).padLeft(9)} ms  ${e.key}'
+        '${limit == null ? '' : '  (limit $limit ms)'}',
+      );
+    }
+
+    // GOAL: a slow change fails CI (T4 part 2), not Roger's phone.
+    // HOW:  with BENCH_LIMITS=1 (set in CI, for the default 10 years),
+    //       every timing must stay under its limit in [limitsMs].
+    // RESULT: the test fails, naming each operation over its limit.
+    if (Platform.environment['BENCH_LIMITS'] == '1' && years == 10) {
+      final over = [
+        for (final e in results.entries)
+          if (e.value > (limitsMs[e.key] ?? double.infinity))
+            '${e.key}: ${e.value.toStringAsFixed(0)} ms > ${limitsMs[e.key]} ms',
+      ];
+      expect(over, isEmpty, reason: 'slower than the limits in limitsMs');
     }
   }, timeout: const Timeout(Duration(minutes: 20)));
 }

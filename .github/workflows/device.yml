@@ -1,7 +1,8 @@
 # On-device check (roadmap item E): builds the RELEASE APK of a small
 # self-check app (device_checks/), runs it on an Android emulator and
 # checks that ML Kit really reads a receipt and that the encrypted
-# database opens, migrates and saves. Catches problems that only
+# database opens, migrates and saves. Then a performance check (T4):
+# start-up time and scrolling a heavy user's month, with limits. Catches problems that only
 # appear in release builds on a device, which the normal tests (run on a
 # computer, without ML Kit) cannot see.
 #
@@ -18,6 +19,9 @@ on:
       - "lib/util/receipt_parser.dart"
       - "lib/data/**"
       - "device_checks/**"
+      # The performance check (T4) runs the real screens, so any app code.
+      - "lib/**"
+      - "scripts/device_perf.sh"
       - "pubspec.yaml"
       - "pubspec.lock"
       - "scripts/device_selfcheck.sh"
@@ -61,8 +65,10 @@ jobs:
       # Same release settings as the real app (R8 shrinking, our rules),
       # only the entry point differs. Signed with the debug key: this APK
       # is thrown away after the check and never published.
-      - name: Build the self-check release APK
+      - name: Build the self-check and performance release APKs
         run: |
+          flutter build apk --release -t device_checks/perf_check.dart
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/perf.apk"
           flutter build apk --release -t device_checks/ocr_selfcheck.dart
           # Keep only the APK; the build's intermediate files are gigabytes
           # the emulator needs.
@@ -116,4 +122,4 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: ./scripts/device_selfcheck.sh "$RUNNER_TEMP/selfcheck.apk"
+          script: ./scripts/device_selfcheck.sh "$RUNNER_TEMP/selfcheck.apk" && ./scripts/device_perf.sh "$RUNNER_TEMP/perf.apk"
