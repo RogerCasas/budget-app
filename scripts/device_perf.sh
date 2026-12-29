@@ -12,19 +12,20 @@
 #       3. compare with the limits below.
 # RESULT: the numbers in the log, and a failure when one is over.
 #
-# The limits come from the first runs on GitHub's emulator (no GPU: it
-# draws in software, so drawing times are far slower than on a phone and
-# are reported, not limited). Each is about 2-3 times what was measured,
-# so a bad day doesn't fail but a real slowdown does. Values on Roger's
-# phone are much lower.
+# The limits come from the first run on GitHub's emulator (29 Dec 2026,
+# API 34, x86_64): start-up 663 ms, entries on screen 883 ms, building a
+# frame 3.4 ms (90th percentile), drawing 7.2 ms, 0.4 % of 478 frames
+# over 16.7 ms. Each limit is about 3 times what was measured, so a slow
+# runner doesn't fail but a real slowdown does. The emulator has no GPU
+# and draws in software, so drawing times are reported, not limited.
 set -euo pipefail
 
 APK=${1:?perf APK path}
 APP=io.github.rogercasas.budget_app
 
-MAX_START_MS=${MAX_START_MS:-4000}   # Android: tap to first frame
-MAX_DATA_MS=${MAX_DATA_MS:-6000}     # Dart main to entries on screen
-MAX_BUILD_P90_MS=${MAX_BUILD_P90_MS:-16}  # building one frame, 90 % of them
+MAX_START_MS=${MAX_START_MS:-2000}   # Android: tap to first frame [663]
+MAX_DATA_MS=${MAX_DATA_MS:-2500}     # Dart main to entries on screen [883]
+MAX_BUILD_P90_MS=${MAX_BUILD_P90_MS:-10}  # building one frame, 90 % of them [3.4]
 
 wait_for() { # pattern, seconds
   for _ in $(seq 1 "$2"); do
