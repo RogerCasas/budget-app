@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/database.dart';
 import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
@@ -25,7 +26,7 @@ class BudgetsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final now = DateTime.now();
+    final now = appNow();
     final month = DateTime(now.year, now.month);
     return Scaffold(
       appBar: AppBar(
@@ -82,7 +83,7 @@ class BudgetsScreen extends StatelessWidget {
   }
 
   Future<void> _edit(BuildContext context, BudgetStatus s) async {
-    final now = DateTime.now();
+    final now = appNow();
     final income = await db.monthIncomeForBudgets(
       DateTime(now.year, now.month),
     );

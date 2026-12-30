@@ -37,6 +37,15 @@ concurrency:
 
 jobs:
   ocr:
+    # Two Android versions (T5, larger tests): 9, the oldest Budget
+    # supports (minSdk 28), and 14. Older Android has other rules for
+    # tasks, notifications and storage, so a bug can hide on one of them.
+    # The performance check runs on 14 only: its limits were set there.
+    name: ocr (Android API ${{ matrix.api }})
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 34]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -118,8 +127,8 @@ jobs:
       - name: Run on an Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: default
           disable-animations: true
-          script: ./scripts/device_selfcheck.sh "$RUNNER_TEMP/selfcheck.apk" && ./scripts/device_perf.sh "$RUNNER_TEMP/perf.apk"
+          script: ./scripts/device_selfcheck.sh "$RUNNER_TEMP/selfcheck.apk" && if [ "${{ matrix.api }}" = 34 ]; then ./scripts/device_perf.sh "$RUNNER_TEMP/perf.apk"; fi

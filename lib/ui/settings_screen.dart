@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/backup_data.dart';
 import '../data/database.dart';
 import '../l10n/app_localizations.dart';
@@ -608,7 +609,7 @@ Future<void> installUpdate(
   var lastNote = DateTime.fromMillisecondsSinceEpoch(0);
   void onDownload(double v) {
     progress.value = v;
-    final now = DateTime.now();
+    final now = appNow();
     if (v < 1 && now.difference(lastNote).inMilliseconds < 300) return;
     lastNote = now;
     note(

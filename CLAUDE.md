@@ -23,6 +23,9 @@
 - Every visible text goes in lib/l10n/app_en.arb AND app_es.arb AND
   app_ca.arb (test/language_test.dart fails otherwise); never hard-code
   text in widgets. Commit the regenerated app_localizations*.dart.
+- Golden screenshots (test/golden_test.dart, Linux only): after a wanted
+  visual change run `flutter test --update-goldens test/golden_test.dart`,
+  look at the new images in test/goldens/ and commit them.
 - Widget tests: wrap database calls made directly by the test in
   `tester.runAsync`, or they hang on the fake clock.
 - Before pushing: `dart format lib test device_checks`, `flutter analyze`, `flutter test`.
