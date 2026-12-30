@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/database.dart';
 import '../services/appearance.dart';
 import '../l10n/app_localizations.dart';
@@ -311,7 +312,7 @@ class _RecurringFormState extends State<RecurringForm> {
     _note = TextEditingController(text: e?.note ?? '');
     _kind = e?.kind ?? TxKind.expense;
     _frequency = e?.frequency ?? Frequency.monthly;
-    _start = e?.startDate ?? DateUtils.dateOnly(DateTime.now());
+    _start = e?.startDate ?? DateUtils.dateOnly(appNow());
     _dayRule = e?.dayRule;
     _weekday = e?.ruleWeekday ?? DateTime.friday;
     _categoryId = e?.categoryId;
@@ -363,7 +364,7 @@ class _RecurringFormState extends State<RecurringForm> {
       );
     }
     // If the start date is today or earlier, create those entries now.
-    await widget.db.generateDueRecurring(DateTime.now());
+    await widget.db.generateDueRecurring(appNow());
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -386,7 +387,7 @@ class _RecurringFormState extends State<RecurringForm> {
       context: context,
       initialDate: _start,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+      lastDate: appNow().add(const Duration(days: 365 * 5)),
     );
     if (picked != null) setState(() => _start = picked);
   }

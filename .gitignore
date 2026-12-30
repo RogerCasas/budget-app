@@ -51,3 +51,6 @@ app.*.map.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Golden test failure images (flutter test writes them on a mismatch)
+test/failures/

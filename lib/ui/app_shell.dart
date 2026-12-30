@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/database.dart';
 import 'budgets_screen.dart';
 import 'charts_screen.dart';
@@ -28,7 +29,7 @@ class AppShell extends StatefulWidget {
     required this.db,
     required this.lock,
     required this.language,
-    this.clock = DateTime.now,
+    this.clock = appNow,
     this.updates,
     this.autoSync,
     this.incoming,

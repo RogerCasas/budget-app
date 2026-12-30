@@ -4,6 +4,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/database.dart';
 import '../data/shared_expenses.dart';
 import '../l10n/app_localizations.dart';
@@ -90,7 +91,7 @@ class _SharedScreenState extends State<SharedScreen> {
     final link = _link;
     if (link == null) return;
     final bytes = await buildUpdateFile(db, link);
-    final sent = await _files.send(bytes, SharedFiles.fileName(DateTime.now()));
+    final sent = await _files.send(bytes, SharedFiles.fileName(appNow()));
     if (sent && mounted && !_isPhone(context)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).updateSaved)),
@@ -204,7 +205,7 @@ class _SharedScreenState extends State<SharedScreen> {
     await db.addShared(
       title: l.settleUp,
       totalCents: balance.abs(),
-      date: DateUtils.dateOnly(DateTime.now()),
+      date: DateUtils.dateOnly(appNow()),
       paidBy: balance < 0 ? me.syncId : partner.syncId,
       payerShareBp: 0,
       isSettlement: true,

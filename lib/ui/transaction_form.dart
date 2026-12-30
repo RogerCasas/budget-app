@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/database.dart';
 import '../data/shared_expenses.dart';
 import '../l10n/app_localizations.dart';
@@ -75,7 +76,7 @@ class _TransactionFormState extends State<TransactionForm> {
     );
     _note = TextEditingController(text: e?.note ?? '');
     _kind = e?.kind ?? TxKind.expense;
-    _date = e?.date ?? DateUtils.dateOnly(DateTime.now());
+    _date = e?.date ?? DateUtils.dateOnly(appNow());
     _categoryId = e?.categoryId;
     final se = _editShared;
     if (se != null) {
@@ -146,7 +147,7 @@ class _TransactionFormState extends State<TransactionForm> {
       context: context,
       initialDate: _date,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      lastDate: appNow().add(const Duration(days: 365)),
     );
     if (picked != null) setState(() => _date = picked);
   }

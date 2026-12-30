@@ -4,6 +4,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_clock.dart';
 import '../data/database.dart';
 import '../data/shared_expenses.dart';
 import '../services/appearance.dart';
@@ -32,7 +33,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime _month = DateTime(appNow().year, appNow().month);
 
   // GOAL: a small "back to top" button once you have scrolled down (F12).
   // HOW:  listen to the list's scroll position and only rebuild when it
